@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/clock_format.dart';
 import 'package:prayer_times/data/display_settings.dart';
+import 'package:prayer_times/data/extra_times.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/screens/app_theme.dart';
 
@@ -78,6 +79,7 @@ void main() {
       expect(display.colour.value, AppColour.teal);
       expect(display.clock.value, ClockFormat.phone);
       expect(display.hiddenTimes.value, isEmpty);
+      expect(display.hiddenExtras.value, isEmpty);
     });
 
     test('remembers every choice the next time the app starts', () async {
@@ -86,7 +88,8 @@ void main() {
         ..themeMode.value = ThemeMode.dark
         ..colour.value = AppColour.green
         ..clock.value = ClockFormat.twelveHour
-        ..hiddenTimes.value = {Prayer.sunrise};
+        ..hiddenTimes.value = {Prayer.sunrise}
+        ..hiddenExtras.value = {ExtraTime.imsak};
 
       final again = DisplaySettings.saved(storage);
 
@@ -94,6 +97,7 @@ void main() {
       expect(again.colour.value, AppColour.green);
       expect(again.clock.value, ClockFormat.twelveHour);
       expect(again.hiddenTimes.value, {Prayer.sunrise});
+      expect(again.hiddenExtras.value, {ExtraTime.imsak});
     });
   });
 }

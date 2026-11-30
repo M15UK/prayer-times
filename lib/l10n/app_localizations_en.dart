@@ -430,4 +430,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String increase(String name) {
     return 'Increase $name';
   }
+
+  @override
+  String nowPrayer(String prayer) {
+    return 'Now: $prayer';
+  }
+
+  @override
+  String nowUntil(String time, String left) {
+    return 'until $time · $left left';
+  }
+
+  @override
+  String untilTime(String time) {
+    return 'until $time';
+  }
+
+  @override
+  String atMidnight(String time) {
+    return '$time (Islamic midnight)';
+  }
+
+  @override
+  String get ishaPreferredOver =>
+      'Isha\'s preferred time ended at midnight. Many scholars allow it until Fajr.';
+
+  @override
+  String get ishaEndsNote =>
+      'Isha\'s time ends at Islamic midnight, worked out from Maghrib and Fajr; many scholars allow it until Fajr.';
+
+  @override
+  String get workedOut => 'Worked out from these times';
+
+  @override
+  String get workedOutHint =>
+      'Not published by the source. Scholars differ on Imsak and on how long the forbidden times last.';
+
+  @override
+  String get imsak => 'Imsak (precaution)';
+
+  @override
+  String get imsakHint => 'The fast starts at Fajr';
+
+  @override
+  String get suhoorEnd => 'Suhoor ends';
+
+  @override
+  String get forbiddenTimes => 'Forbidden for voluntary prayer';
+
+  @override
+  String get forbiddenNote =>
+      'Also after praying Fajr until sunrise, and after praying Asr until sunset.';
+
+  @override
+  String get forbiddenAfterSunrise => 'After sunrise';
+
+  @override
+  String get forbiddenBeforeDhuhr => 'Before Dhuhr';
+
+  @override
+  String get forbiddenBeforeMaghrib => 'Before Maghrib';
+
+  @override
+  String timeSpan(String from, String to) {
+    return '$from–$to';
+  }
+
+  @override
+  String get islamicMidnight => 'Islamic midnight';
+
+  @override
+  String get lastThird => 'Last third of the night';
+
+  @override
+  String get extraTimesShown => 'Worked-out times shown';
 }

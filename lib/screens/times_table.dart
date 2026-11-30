@@ -14,6 +14,7 @@ class TimesTable extends StatelessWidget {
     required this.highlight,
     required this.is24Hour,
     this.hidden = const {},
+    this.ends = const {},
   });
 
   final DayTimes day;
@@ -23,6 +24,10 @@ class TimesTable extends StatelessWidget {
 
   /// Times the user chose not to show (on the Display page).
   final Set<Prayer> hidden;
+
+  /// When each prayer's time ends ("HH:mm"), shown under its start time;
+  /// Isha's is Islamic midnight.
+  final Map<Prayer, String> ends;
 
   @override
   Widget build(BuildContext context) {
@@ -67,9 +72,25 @@ class TimesTable extends StatelessWidget {
                 prayerName(text, prayer),
                 style: theme.textTheme.titleMedium,
               ),
-              _TimeCell(
-                time: clock(day.startOf(prayer, asr)),
-                column: text.startHeader,
+              // Read out together: "Start 05:04, until 06:39".
+              MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _TimeCell(
+                      time: clock(day.startOf(prayer, asr)),
+                      column: text.startHeader,
+                    ),
+                    if (clock(ends[prayer]) case final end?)
+                      Text(
+                        text.untilTime(
+                          // Isha's end is worked out, so it says what it is.
+                          prayer == Prayer.isha ? text.atMidnight(end) : end,
+                        ),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                  ],
+                ),
               ),
               if (showJamaah)
                 _TimeCell(

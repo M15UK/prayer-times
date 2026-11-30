@@ -427,4 +427,78 @@ class AppLocalizationsAr extends AppLocalizations {
   String increase(String name) {
     return 'زيادة $name';
   }
+
+  @override
+  String nowPrayer(String prayer) {
+    return 'الآن: $prayer';
+  }
+
+  @override
+  String nowUntil(String time, String left) {
+    return 'حتى $time · بقي $left';
+  }
+
+  @override
+  String untilTime(String time) {
+    return 'حتى $time';
+  }
+
+  @override
+  String atMidnight(String time) {
+    return '$time (منتصف الليل الشرعي)';
+  }
+
+  @override
+  String get ishaPreferredOver =>
+      'انتهى الوقت المختار للعشاء عند منتصف الليل، ويجيزه كثير من العلماء حتى الفجر.';
+
+  @override
+  String get ishaEndsNote =>
+      'ينتهي وقت العشاء عند منتصف الليل الشرعي، محسوبًا من المغرب والفجر، ويجيزه كثير من العلماء حتى الفجر.';
+
+  @override
+  String get workedOut => 'محسوبة من هذه الأوقات';
+
+  @override
+  String get workedOutHint =>
+      'لا ينشرها المصدر. يختلف العلماء في الإمساك وفي مدة أوقات النهي.';
+
+  @override
+  String get imsak => 'الإمساك (احتياطًا)';
+
+  @override
+  String get imsakHint => 'يبدأ الصيام عند الفجر';
+
+  @override
+  String get suhoorEnd => 'نهاية السحور';
+
+  @override
+  String get forbiddenTimes => 'أوقات النهي عن صلاة النافلة';
+
+  @override
+  String get forbiddenNote =>
+      'وكذلك بعد صلاة الفجر حتى الشروق، وبعد صلاة العصر حتى الغروب.';
+
+  @override
+  String get forbiddenAfterSunrise => 'بعد الشروق';
+
+  @override
+  String get forbiddenBeforeDhuhr => 'قبل الظهر';
+
+  @override
+  String get forbiddenBeforeMaghrib => 'قبل المغرب';
+
+  @override
+  String timeSpan(String from, String to) {
+    return '$from–$to';
+  }
+
+  @override
+  String get islamicMidnight => 'منتصف الليل الشرعي';
+
+  @override
+  String get lastThird => 'الثلث الأخير من الليل';
+
+  @override
+  String get extraTimesShown => 'الأوقات المحسوبة المعروضة';
 }

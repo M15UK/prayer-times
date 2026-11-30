@@ -189,5 +189,55 @@
   "@increase": {
     "description": "Screen-reader label for a plus button.",
     "placeholders": {"name": {"type": "String", "example": "Fajr"}}
-  }
+  },
+  "nowPrayer": "Now: {prayer}",
+  "@nowPrayer": {
+    "description": "The prayer whose time is running now.",
+    "placeholders": {"prayer": {"type": "String", "example": "Dhuhr"}}
+  },
+  "nowUntil": "until {time} · {left} left",
+  "@nowUntil": {
+    "placeholders": {
+      "time": {"type": "String", "example": "14:17"},
+      "left": {"type": "String", "example": "2:08:00"}
+    }
+  },
+  "untilTime": "until {time}",
+  "@untilTime": {
+    "description": "When a prayer's time ends, under its start time.",
+    "placeholders": {"time": {"type": "String", "example": "06:39"}}
+  },
+  "atMidnight": "{time} (Islamic midnight)",
+  "@atMidnight": {
+    "description": "Isha's end, which is worked out (not from the source), so it says what it is.",
+    "placeholders": {"time": {"type": "String", "example": "22:57"}}
+  },
+  "ishaPreferredOver": "Isha's preferred time ended at midnight. Many scholars allow it until Fajr.",
+  "@ishaPreferredOver": {"description": "Shown from Islamic midnight until Fajr, instead of a current prayer."},
+  "ishaEndsNote": "Isha's time ends at Islamic midnight, worked out from Maghrib and Fajr; many scholars allow it until Fajr.",
+  "@ishaEndsNote": {"description": "Under the times table. Must say midnight is worked out."},
+  "workedOut": "Worked out from these times",
+  "@workedOut": {"description": "Heading over Imsak, the forbidden times and the night times. Must say they are worked out, not the source's."},
+  "workedOutHint": "Not published by the source. Scholars differ on Imsak and on how long the forbidden times last.",
+  "imsak": "Imsak (precaution)",
+  "@imsak": {"description": "A precaution only: the fast itself starts at Fajr."},
+  "imsakHint": "The fast starts at Fajr",
+  "suhoorEnd": "Suhoor ends",
+  "@suhoorEnd": {"description": "The last time to eat before a fast: Fajr."},
+  "forbiddenTimes": "Forbidden for voluntary prayer",
+  "@forbiddenTimes": {"description": "Heading over the times voluntary (nafl) prayer is forbidden."},
+  "forbiddenNote": "Also after praying Fajr until sunrise, and after praying Asr until sunset.",
+  "forbiddenAfterSunrise": "After sunrise",
+  "forbiddenBeforeDhuhr": "Before Dhuhr",
+  "forbiddenBeforeMaghrib": "Before Maghrib",
+  "timeSpan": "{from}–{to}",
+  "@timeSpan": {
+    "placeholders": {
+      "from": {"type": "String", "example": "06:39"},
+      "to": {"type": "String", "example": "06:54"}
+    }
+  },
+  "islamicMidnight": "Islamic midnight",
+  "lastThird": "Last third of the night",
+  "extraTimesShown": "Worked-out times shown"
 }

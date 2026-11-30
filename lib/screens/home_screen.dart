@@ -11,11 +11,13 @@ import 'package:prayer_times/data/alert_scheduler.dart';
 import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/display_settings.dart';
+import 'package:prayer_times/data/extra_times.dart';
 import 'package:prayer_times/data/phone_notifications.dart';
 import 'package:prayer_times/data/place.dart';
 import 'package:prayer_times/data/place_times.dart';
 import 'package:prayer_times/data/prayer_alerts.dart';
 import 'package:prayer_times/data/prayer_clock.dart';
+import 'package:prayer_times/data/prayer_ranges.dart';
 import 'package:prayer_times/data/source_line.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/data/widget_publisher.dart';
@@ -24,12 +26,15 @@ import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/l10n/prayer_name.dart';
 import 'package:prayer_times/screens/alert_permission.dart';
 import 'package:prayer_times/screens/calculation_screen.dart';
+import 'package:prayer_times/screens/extra_times_section.dart';
+import 'package:prayer_times/screens/now_card.dart';
 import 'package:prayer_times/screens/place_screen.dart';
 import 'package:prayer_times/screens/settings_screen.dart';
 import 'package:prayer_times/screens/times_table.dart';
 
-/// Today's prayer times for the chosen place, a countdown to the next
-/// prayer, the Gregorian and Hijri dates, and where the times came from.
+/// Today's prayer times for the chosen place: the prayer whose time it is
+/// now, a countdown to the next, when each ends, the Gregorian and Hijri
+/// dates, the times worked out from them, and where the times came from.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -170,6 +175,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       widget.asrMethod,
       widget.display.clock,
       widget.display.hiddenTimes,
+      widget.display.hiddenExtras,
     ]);
     _times = _load();
     widget.calculation.changes.addListener(_reload);
@@ -279,6 +285,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             phoneIs24Hour: MediaQuery.alwaysUse24HourFormatOf(context),
           ),
           hidden: widget.display.hiddenTimes.value,
+          hiddenExtras: widget.display.hiddenExtras.value,
           onRetry: _reload,
           onChangePlace: _openPlaces,
         ),
@@ -336,6 +343,7 @@ class _TodayView extends StatelessWidget {
     required this.asr,
     required this.is24Hour,
     required this.hidden,
+    required this.hiddenExtras,
     required this.onRetry,
     required this.onChangePlace,
   });
@@ -346,6 +354,7 @@ class _TodayView extends StatelessWidget {
   final AsrMethod asr;
   final bool is24Hour;
   final Set<Prayer> hidden;
+  final Set<ExtraTime> hiddenExtras;
   final VoidCallback onRetry;
   final VoidCallback onChangePlace;
 
@@ -365,6 +374,13 @@ class _TodayView extends StatelessWidget {
     }
 
     final next = nextPrayer(timetable, now, asr: asr);
+    final current = currentPrayer(timetable, now, asr: asr);
+    final extras = dayExtras(timetable, today);
+    final ends = {
+      for (final prayer in Prayer.values)
+        if (prayerEnd(timetable, today, prayer, asr: asr) case final end?)
+          prayer: clockTimeOf(end),
+    };
     // After Isha the next prayer is tomorrow's Fajr: highlight nothing today.
     final nextToday = next != null && dateIn(zone, next.at) == today;
     final smallText = Theme.of(context).textTheme.bodySmall;
@@ -375,6 +391,12 @@ class _TodayView extends StatelessWidget {
           place: times.place,
           automatic: automatic,
           onPressed: onChangePlace,
+        ),
+        NowCard(
+          current: current,
+          ishaOver: current == null && ishaPreferredOver(timetable, now),
+          now: now,
+          is24Hour: is24Hour,
         ),
         if (next != null)
           _Countdown(prayer: next.prayer, left: next.at.difference(now)),
@@ -387,10 +409,20 @@ class _TodayView extends StatelessWidget {
           highlight: nextToday ? next.prayer : null,
           is24Hour: is24Hour,
           hidden: hidden,
+          ends: ends,
         ),
+        if (ends.containsKey(Prayer.isha) && !hidden.contains(Prayer.isha))
+          Text(text.ishaEndsNote, style: smallText),
         // Hanafi chosen, but this source only publishes the standard Asr.
         if (asr == AsrMethod.hanafi && day.asrHanafi == null)
           Text(text.hanafiNotPublished, style: smallText),
+        const SizedBox(height: 16),
+        if (extras != null)
+          ExtraTimesSection(
+            extras: extras,
+            hidden: hiddenExtras,
+            is24Hour: is24Hour,
+          ),
         const SizedBox(height: 16),
         // Official sources are named in Settings; calculated or adjusted
         // times must always say so here.
