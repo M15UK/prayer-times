@@ -239,5 +239,38 @@
   },
   "islamicMidnight": "Islamic midnight",
   "lastThird": "Last third of the night",
-  "extraTimesShown": "Worked-out times shown"
+  "extraTimesShown": "Worked-out times shown",
+  "reminderTitle": "{prayer} in {minutes} min",
+  "@reminderTitle": {
+    "description": "A reminder before a prayer.",
+    "placeholders": {
+      "prayer": {"type": "String", "example": "Asr"},
+      "minutes": {"type": "int"}
+    }
+  },
+  "alertStop": "Stop",
+  "@alertStop": {"description": "Button on a prayer alert: dismisses it and stops its sound."},
+  "alertSnooze": "Snooze",
+  "@alertSnooze": {"description": "Button on a prayer alert: brings it back after the chosen minutes."},
+  "channelSound": "Prayer alerts",
+  "@channelSound": {"description": "Name of the notification channel, shown in Android's settings."},
+  "channelSilent": "Silent prayer alerts",
+  "channelReminder": "Prayer reminders",
+  "alertSettings": "Alert settings",
+  "alertSettingsHint": "Sound, reminders, Snooze, Do Not Disturb and full screen",
+  "alertSound": "Sound",
+  "alertSilent": "Silent",
+  "alertOff": "Off",
+  "@alertOff": {"description": "No alert for this time (not the Stop button)."},
+  "noReminder": "No reminder",
+  "minutesBefore": "{minutes} min before",
+  "@minutesBefore": {"placeholders": {"minutes": {"type": "int"}}},
+  "snoozeFor": "Snooze for",
+  "dndAtPrayer": "Do Not Disturb at prayer",
+  "dndHint": "Silences the phone after each prayer starts. Your own Do Not Disturb is never undone.",
+  "dndFor": "Do Not Disturb for",
+  "dndRefused": "Do Not Disturb access wasn't allowed, so it stays off.",
+  "fullScreenAlert": "Full-screen alert",
+  "fullScreenHint": "Over the lock screen, where Android allows it",
+  "fullScreenRefused": "Android didn't allow full-screen alerts. You'll still get the normal alert."
 }

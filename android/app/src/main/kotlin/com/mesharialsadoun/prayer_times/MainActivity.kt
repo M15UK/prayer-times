@@ -1,5 +1,12 @@
 package com.mesharialsadoun.prayer_times
 
+import android.app.KeyguardManager
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import com.mesharialsadoun.prayer_times.alerts.isOverLockScreenAlert
+import com.mesharialsadoun.prayer_times.dnd.DndScheduler
 import com.mesharialsadoun.prayer_times.widget.refreshWidgets
 import com.mesharialsadoun.prayer_times.widget.storePayload
 import io.flutter.embedding.android.FlutterActivity
@@ -7,26 +14,77 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        showOverLockScreenFor(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        showOverLockScreenFor(intent)
+    }
+
+    // Once the alert's page is gone (closed, or the screen turned off), the
+    // app needs the phone unlocked again.
+    override fun onStop() {
+        super.onStop()
+        showOverLockScreen(false)
+    }
+
+    private fun showOverLockScreenFor(intent: Intent?) {
+        if (isOverLockScreenAlert(intent?.action, intent?.getStringExtra("payload"))) {
+            showOverLockScreen(true)
+        }
+    }
+
+    private fun showOverLockScreen(on: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(on)
+            setTurnScreenOn(on)
+        } else {
+            @Suppress("DEPRECATION")
+            val flags = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            if (on) window.addFlags(flags) else window.clearFlags(flags)
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
         // The app hands the home-screen widgets their times here
         // (lib/data/widget_channel.dart).
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WIDGET_CHANNEL)
-            .setMethodCallHandler { call, result ->
-                val json = call.arguments as? String
-                when {
-                    call.method != "publish" -> result.notImplemented()
-                    json == null -> result.error("bad_payload", "The widget times must be text", null)
+        MethodChannel(messenger, WIDGET_CHANNEL).setMethodCallHandler { call, result ->
+            val json = call.arguments as? String
+            when {
+                call.method != "publish" -> result.notImplemented()
+                json == null -> result.error("bad_payload", "The widget times must be text", null)
+                else -> {
+                    storePayload(this, json)
+                    refreshWidgets(this)
+                    result.success(null)
+                }
+            }
+        }
+        // Do Not Disturb times, and whether the phone is locked
+        // (lib/data/alert_channel.dart).
+        MethodChannel(messenger, ALERTS_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "scheduleDnd" -> when (val json = call.arguments as? String) {
+                    null -> result.error("bad_windows", "The Do Not Disturb times must be text", null)
                     else -> {
-                        storePayload(this, json)
-                        refreshWidgets(this)
+                        DndScheduler.store(this, json)
                         result.success(null)
                     }
                 }
+                "isLocked" -> result.success(getSystemService(KeyguardManager::class.java).isKeyguardLocked)
+                else -> result.notImplemented()
             }
+        }
     }
 
     private companion object {
         const val WIDGET_CHANNEL = "com.mesharialsadoun.prayer_times/widgets"
+        const val ALERTS_CHANNEL = "com.mesharialsadoun.prayer_times/alerts"
     }
 }

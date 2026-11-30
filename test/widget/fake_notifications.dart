@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import 'package:prayer_times/data/alert_payload.dart';
 import 'package:prayer_times/data/phone_notifications.dart';
 import 'package:prayer_times/data/prayer_alerts.dart';
 
@@ -11,7 +13,24 @@ class FakeNotifications implements PhoneNotifications {
     this.exact = true,
     this.exactAfterSwitch = true,
     this.fails = false,
+    this.dndAccess = false,
+    this.dndAfterAsking = true,
+    this.fullScreenAllowed = true,
   });
+
+  /// Whether Do Not Disturb access is allowed now, and after asking.
+  bool dndAccess;
+  final bool dndAfterAsking;
+
+  /// Whether the user allows full-screen alerts when asked.
+  final bool fullScreenAllowed;
+
+  /// Every delivery handed over with a list of alerts.
+  final deliveries = <AlertDelivery>[];
+
+  /// Alerts set one at a time (e.g. snoozed), and ids taken away.
+  final scheduled = <PrayerAlert>[];
+  final cancelled = <int>[];
 
   /// Whether the user allows notifications when asked.
   final bool allowed;
@@ -30,7 +49,10 @@ class FakeNotifications implements PhoneNotifications {
   final replaced = <List<PrayerAlert>>[];
 
   @override
-  Future<void> start() async {}
+  Future<void> start({void Function(OpenedAlert alert)? onOpen}) async {}
+
+  @override
+  Future<OpenedAlert?> openedFrom() async => null;
 
   @override
   Future<bool> askToNotify() async {
@@ -49,6 +71,36 @@ class FakeNotifications implements PhoneNotifications {
   }
 
   @override
-  Future<void> replaceAll(List<PrayerAlert> alerts) async =>
-      replaced.add(alerts);
+  Future<bool> askFullScreen() async {
+    asked.add('full screen');
+    return fullScreenAllowed;
+  }
+
+  @override
+  Future<bool> hasDndAccess() async => dndAccess;
+
+  @override
+  Future<bool> askDndAccess() async {
+    asked.add('dnd access');
+    return dndAccess = dndAfterAsking;
+  }
+
+  @override
+  Future<void> replaceAll(
+    List<PrayerAlert> alerts,
+    AlertDelivery delivery,
+  ) async {
+    replaced.add(alerts);
+    deliveries.add(delivery);
+  }
+
+  @override
+  Future<void> schedule(PrayerAlert alert, AlertDelivery delivery) async =>
+      scheduled.add(alert);
+
+  @override
+  Future<void> cancel(int id) async => cancelled.add(id);
+
+  @override
+  Future<void> snooze(NotificationResponse response) async {}
 }

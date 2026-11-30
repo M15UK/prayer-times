@@ -67,17 +67,19 @@ typedef UpcomingPrayer = ({
 
 /// Every prayer that starts after [now], in order, over [days] calendar days
 /// from today in the timetable's own time zone, with Asr chosen by [asr].
-/// Days missing from the timetable (e.g. after 31 December) are skipped.
+/// [prayers] can add sunrise. Days missing from the timetable (e.g. after
+/// 31 December) are skipped.
 List<UpcomingPrayer> upcomingPrayers(
   Timetable timetable,
   DateTime now, {
   AsrMethod asr = AsrMethod.standard,
   int days = 2,
+  List<Prayer> prayers = countdownPrayers,
 }) {
   final zone = tz.getLocation(timetable.timeZone);
   return [
     for (final date in datesFrom(zone, now, days))
-      ..._prayersOn(timetable, zone, date, asr),
+      ..._prayersOn(timetable, zone, date, asr, prayers),
   ].where((next) => next.at.isAfter(now)).toList();
 }
 
@@ -96,16 +98,17 @@ List<String> datesFrom(tz.Location zone, DateTime now, int days) {
   ];
 }
 
-/// The five prayers on [date], or none if the timetable lacks that day.
+/// [prayers] on [date], or none if the timetable lacks that day.
 Iterable<UpcomingPrayer> _prayersOn(
   Timetable timetable,
   tz.Location zone,
   String date,
   AsrMethod asr,
+  List<Prayer> prayers,
 ) sync* {
   final day = timetable.days[date];
   if (day == null) return;
-  for (final prayer in countdownPrayers) {
+  for (final prayer in prayers) {
     if (day.startOf(prayer, asr) case final time?) {
       yield (
         prayer: prayer,

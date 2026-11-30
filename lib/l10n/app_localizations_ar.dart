@@ -501,4 +501,75 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get extraTimesShown => 'الأوقات المحسوبة المعروضة';
+
+  @override
+  String reminderTitle(String prayer, int minutes) {
+    return '$prayer بعد $minutes د';
+  }
+
+  @override
+  String get alertStop => 'إيقاف';
+
+  @override
+  String get alertSnooze => 'غفوة';
+
+  @override
+  String get channelSound => 'تنبيهات الصلاة';
+
+  @override
+  String get channelSilent => 'تنبيهات الصلاة الصامتة';
+
+  @override
+  String get channelReminder => 'تذكيرات الصلاة';
+
+  @override
+  String get alertSettings => 'إعدادات التنبيهات';
+
+  @override
+  String get alertSettingsHint =>
+      'الصوت والتذكير والغفوة وعدم الإزعاج وملء الشاشة';
+
+  @override
+  String get alertSound => 'صوت';
+
+  @override
+  String get alertSilent => 'صامت';
+
+  @override
+  String get alertOff => 'متوقف';
+
+  @override
+  String get noReminder => 'بلا تذكير';
+
+  @override
+  String minutesBefore(int minutes) {
+    return 'قبل $minutes د';
+  }
+
+  @override
+  String get snoozeFor => 'مدة الغفوة';
+
+  @override
+  String get dndAtPrayer => 'عدم الإزعاج عند الصلاة';
+
+  @override
+  String get dndHint =>
+      'يُسكت الهاتف بعد دخول كل صلاة، ولا يُلغي وضع عدم الإزعاج الذي تضعه بنفسك.';
+
+  @override
+  String get dndFor => 'مدة عدم الإزعاج';
+
+  @override
+  String get dndRefused =>
+      'لم يُسمح بالوصول إلى عدم الإزعاج، لذا يبقى متوقفًا.';
+
+  @override
+  String get fullScreenAlert => 'تنبيه بملء الشاشة';
+
+  @override
+  String get fullScreenHint => 'فوق شاشة القفل، حيث يسمح أندرويد';
+
+  @override
+  String get fullScreenRefused =>
+      'لم يسمح أندرويد بتنبيهات ملء الشاشة. سيصلك التنبيه العادي.';
 }
