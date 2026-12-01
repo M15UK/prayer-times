@@ -847,6 +847,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Worked-out times shown'**
   String get extraTimesShown;
+
+  /// A reminder before a prayer.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} in {minutes} min'**
+  String reminderTitle(String prayer, int minutes);
+
+  /// Button on a prayer alert: dismisses it and stops its sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get alertStop;
+
+  /// Button on a prayer alert: brings it back after the chosen minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get alertSnooze;
+
+  /// Name of the notification channel, shown in Android's settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer alerts'**
+  String get channelSound;
+
+  /// No description provided for @channelSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent prayer alerts'**
+  String get channelSilent;
+
+  /// No description provided for @channelReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer reminders'**
+  String get channelReminder;
+
+  /// No description provided for @alertSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert settings'**
+  String get alertSettings;
+
+  /// No description provided for @alertSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound, reminders, Snooze, Do Not Disturb and full screen'**
+  String get alertSettingsHint;
+
+  /// No description provided for @alertSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get alertSound;
+
+  /// No description provided for @alertSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get alertSilent;
+
+  /// No alert for this time (not the Stop button).
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get alertOff;
+
+  /// No description provided for @noReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder'**
+  String get noReminder;
+
+  /// No description provided for @minutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before'**
+  String minutesBefore(int minutes);
+
+  /// No description provided for @snoozeFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze for'**
+  String get snoozeFor;
+
+  /// No description provided for @dndAtPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb at prayer'**
+  String get dndAtPrayer;
+
+  /// No description provided for @dndHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Silences the phone after each prayer starts. Your own Do Not Disturb is never undone.'**
+  String get dndHint;
+
+  /// No description provided for @dndFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb for'**
+  String get dndFor;
+
+  /// No description provided for @dndRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb access wasn\'t allowed, so it stays off.'**
+  String get dndRefused;
+
+  /// No description provided for @fullScreenAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen alert'**
+  String get fullScreenAlert;
+
+  /// No description provided for @fullScreenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the lock screen, where Android allows it'**
+  String get fullScreenHint;
+
+  /// No description provided for @fullScreenRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Android didn\'t allow full-screen alerts. You\'ll still get the normal alert.'**
+  String get fullScreenRefused;
 }
 
 class _AppLocalizationsDelegate

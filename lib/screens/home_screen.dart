@@ -8,9 +8,11 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/adjusted_timetable.dart';
 import 'package:prayer_times/data/alert_scheduler.dart';
+import 'package:prayer_times/data/alert_settings.dart';
 import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/display_settings.dart';
+import 'package:prayer_times/data/dnd_plan.dart';
 import 'package:prayer_times/data/extra_times.dart';
 import 'package:prayer_times/data/phone_notifications.dart';
 import 'package:prayer_times/data/place.dart';
@@ -47,7 +49,9 @@ class HomeScreen extends StatefulWidget {
     required this.notifications,
     required this.display,
     required this.calculation,
+    required this.alertSettings,
     this.publishWidgets = noWidgets,
+    this.replaceDnd = noDnd,
     this.isFirstLaunch = false,
     this.now = DateTime.now,
   });
@@ -76,6 +80,12 @@ class HomeScreen extends StatefulWidget {
   /// How the times are worked out (the Prayer calculation page). [loadTimes]
   /// reads it; any change loads the times again.
   final CalculationSettings calculation;
+
+  /// Each time's alert, reminders, Snooze, Do Not Disturb and full screen.
+  final AlertSettings alertSettings;
+
+  /// Hands Android the times to switch Do Not Disturb on and off.
+  final Future<void> Function(List<DndWindow> windows) replaceDnd;
 
   /// True on the app's very first run: if there's no location then, the
   /// place list opens by itself.
@@ -162,7 +172,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       asr: widget.asrMethod,
       alerts: widget.alerts,
       clock: widget.display.clock,
+      settings: widget.alertSettings,
       replaceAll: widget.notifications.replaceAll,
+      replaceDnd: widget.replaceDnd,
       now: widget.now,
     );
     _widgets = WidgetPublisher(
@@ -248,6 +260,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         notifications: widget.notifications,
         display: widget.display,
         calculation: widget.calculation,
+        alertSettings: widget.alertSettings,
         timetable: _shown,
       ),
     ),
@@ -594,3 +607,6 @@ class _Notice extends StatelessWidget {
     );
   }
 }
+
+/// For tests and phones without Do Not Disturb control: does nothing.
+Future<void> noDnd(List<DndWindow> windows) async {}

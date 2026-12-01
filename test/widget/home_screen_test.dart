@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'package:prayer_times/data/adjusted_timetable.dart';
+import 'package:prayer_times/data/alert_settings.dart';
 import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/clock_format.dart';
@@ -52,6 +53,7 @@ Future<void> pumpHome(
   Future<void> Function(String json) publishWidgets = noWidgets,
   DisplaySettings? display,
   CalculationSettings? calculation,
+  AlertSettings? alertSettings,
   bool phoneIs24Hour = true,
   DateTime? now,
   Locale locale = const Locale('en'),
@@ -82,6 +84,7 @@ Future<void> pumpHome(
           publishWidgets: publishWidgets,
           display: display ?? DisplaySettings(),
           calculation: calculation ?? CalculationSettings(),
+          alertSettings: alertSettings ?? AlertSettings(),
           now: () => now ?? lunchtime,
         ),
       ),
