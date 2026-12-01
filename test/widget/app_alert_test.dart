@@ -54,11 +54,6 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    debugPrint(
-      'ROUTES: ${find.byType(Scaffold, skipOffstage: false).evaluate().length} '
-      'stop-any: ${find.text('Stop', skipOffstage: false).evaluate().length} '
-      'settings-any: ${find.byTooltip('Settings', skipOffstage: false).evaluate().length}',
-    );
 
     expect(find.text('Stop'), findsOneWidget);
     expect(find.text('Asr'), findsOneWidget);
