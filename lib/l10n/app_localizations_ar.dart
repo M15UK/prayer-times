@@ -494,34 +494,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get privacyPolicy => 'الخصوصية والمصادر';
 
   @override
-  String get privacyKeepsTitle => 'ما يحفظه التطبيق';
-
-  @override
-  String get privacyKeeps =>
-      'إعداداتك والجداول التي ينزّلها، على هذا الهاتف فقط. حذف التطبيق يحذفها.';
-
-  @override
-  String get privacyLocationTitle => 'موقعك';
-
-  @override
-  String get privacyLocation =>
-      'إذا اخترت «استخدام موقعي» يطلب التطبيق من الهاتف موقعًا تقريبيًا، ليجد أقرب مكان أو يحسب الأوقات. ولا يغادر موقعك الهاتف أبدًا.';
-
-  @override
-  String get privacySendsTitle => 'ما يرسله';
-
-  @override
-  String get privacySends =>
-      'لتنزيل الجداول يطلب التطبيق من موقعنا على GitHub Pages ملف المكان الذي اخترته. ومثل أي موقع، يرى GitHub عنوانك على الإنترنت والملف المطلوب.';
-
-  @override
-  String get privacyNeverTitle => 'ما لا يفعله أبدًا';
-
-  @override
-  String get privacyNever =>
-      'لا حسابات ولا إعلانات ولا تتبّع. وتُضبط تنبيهات الصلاة على الهاتف نفسه.';
-
-  @override
   String get anglesUnconfirmed => 'الزوايا غير مؤكدة من الجهة نفسها';
 
   @override
@@ -538,4 +510,81 @@ class AppLocalizationsAr extends AppLocalizations {
   String prayerIn(String prayer) {
     return '$prayer بعد';
   }
+
+  @override
+  String get privacyUpdated => 'آخر تحديث: 2 ديسمبر 2026';
+
+  @override
+  String get privacyIntro =>
+      'مواقيت الصلاة تطبيق مجاني مفتوح المصدر. توضح هذه السياسة المعلومات التي يستخدمها التطبيق وسبب ذلك. وباختصار: لا نجمع أي معلومات شخصية.';
+
+  @override
+  String get privacyCollectTitle => 'المعلومات التي نجمعها';
+
+  @override
+  String get privacyCollect =>
+      'لا شيء. لا يوجد في التطبيق حساب ولا إعلانات ولا أدوات تحليل ولا تتبّع، ولا يرسل إلينا أي شيء عنك.';
+
+  @override
+  String get privacyLocationTitle => 'موقعك';
+
+  @override
+  String get privacyLocation =>
+      'إذا اخترت «استخدام موقعي» يطلب التطبيق من هاتفك موقعك التقريبي. ويُستخدم على هاتفك فقط، لإيجاد أقرب مدينة أو لحساب أوقات الصلاة، ولا يغادر هاتفك أبدًا. ويمكنك إيقاف الموقع في أي وقت من إعدادات هاتفك واختيار مدينة بدلًا منه.';
+
+  @override
+  String get privacyDeviceTitle => 'ما يُحفظ على هاتفك';
+
+  @override
+  String get privacyDevice =>
+      'تُحفظ إعداداتك والمكان الذي اخترته والجداول التي ينزّلها التطبيق على هاتفك، ليعمل التطبيق دون اتصال. وتُضبط تنبيهات الصلاة على هاتفك أيضًا.';
+
+  @override
+  String get privacyInternetTitle => 'استخدام الإنترنت';
+
+  @override
+  String get privacyInternet =>
+      'لتبقى الجداول محدّثة ينزّل التطبيق ملفات من موقعنا المستضاف على GitHub Pages ‏(m15uk.github.io). ومثل أي موقع، يستلم GitHub عنوان IP الخاص بك واسم الملف المطلوب، وهو يدل على المدينة المختارة. وتنطبق على ذلك سياسة الخصوصية لدى GitHub: docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
+
+  @override
+  String get privacyPermissionsTitle => 'الأذونات';
+
+  @override
+  String get privacyPermissions =>
+      'الموقع التقريبي، لخيار «استخدام موقعي» فقط. الإشعارات والمنبّهات، لتنبيهات الصلاة في وقتها، وتُضبط من جديد بعد إعادة تشغيل الهاتف. الوصول إلى «عدم الإزعاج» والتنبيه بملء الشاشة، فقط إذا شغّلتهما. والإنترنت، لتنزيل الجداول. ويمكنك رفض أي منها أو سحبه من إعدادات هاتفك.';
+
+  @override
+  String get privacySharingTitle => 'المشاركة';
+
+  @override
+  String get privacySharing =>
+      'لا نبيع أي معلومات ولا نؤجّرها ولا نشاركها. ولا يحتوي التطبيق على أي شيفرة للإعلانات أو التحليل.';
+
+  @override
+  String get privacyChildrenTitle => 'الأطفال';
+
+  @override
+  String get privacyChildren =>
+      'التطبيق مناسب لجميع الأعمار، ولا يجمع أي معلومات من أي أحد، بمن فيهم الأطفال.';
+
+  @override
+  String get privacyDeleteTitle => 'حذف معلوماتك';
+
+  @override
+  String get privacyDelete =>
+      'امسح بيانات التطبيق أو احذفه، فيُحذف كل ما حفظه على هاتفك.';
+
+  @override
+  String get privacyChangesTitle => 'التغييرات على هذه السياسة';
+
+  @override
+  String get privacyChanges =>
+      'إذا تغيّرت هذه السياسة فستظهر النسخة الجديدة هنا بتاريخ جديد.';
+
+  @override
+  String get privacyContactTitle => 'التواصل';
+
+  @override
+  String get privacyContact =>
+      'لأي سؤال عن هذه السياسة افتح بلاغًا على github.com/M15UK/prayer-times/issues';
 }

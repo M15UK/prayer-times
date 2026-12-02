@@ -495,34 +495,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'Privacy and sources';
 
   @override
-  String get privacyKeepsTitle => 'What the app keeps';
-
-  @override
-  String get privacyKeeps =>
-      'Your settings and the timetables it downloads, on this phone only. Uninstalling the app removes them.';
-
-  @override
-  String get privacyLocationTitle => 'Your location';
-
-  @override
-  String get privacyLocation =>
-      'If you choose \"Use my location\", the app asks the phone for a rough location, to find the nearest place or work out the times. Your location never leaves the phone.';
-
-  @override
-  String get privacySendsTitle => 'What it sends';
-
-  @override
-  String get privacySends =>
-      'To download timetables, the app asks our site on GitHub Pages for the chosen place\'s file. Like any website, GitHub sees your internet address and which file was asked for.';
-
-  @override
-  String get privacyNeverTitle => 'What it never does';
-
-  @override
-  String get privacyNever =>
-      'No accounts, no ads and no tracking. Prayer alerts are set on the phone itself.';
-
-  @override
   String get anglesUnconfirmed => 'angles not confirmed by the organisation';
 
   @override
@@ -539,4 +511,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String prayerIn(String prayer) {
     return '$prayer in';
   }
+
+  @override
+  String get privacyUpdated => 'Last updated 2 December 2026';
+
+  @override
+  String get privacyIntro =>
+      'Prayer Times is a free, open source app. This policy explains what information the app uses and why. In short, we don\'t collect any personal information.';
+
+  @override
+  String get privacyCollectTitle => 'Information we collect';
+
+  @override
+  String get privacyCollect =>
+      'None. The app has no account, no ads, no analytics and no tracking, and it never sends us anything about you.';
+
+  @override
+  String get privacyLocationTitle => 'Your location';
+
+  @override
+  String get privacyLocation =>
+      'If you choose \"Use my location\", the app asks your phone for your approximate location. It\'s used only on your phone, to find the nearest city or work out the prayer times, and it never leaves your phone. You can turn location off at any time in your phone\'s settings and choose a city instead.';
+
+  @override
+  String get privacyDeviceTitle => 'Information kept on your phone';
+
+  @override
+  String get privacyDevice =>
+      'Your settings, your chosen place and the timetables the app downloads are saved on your phone, so the app works offline. Prayer alerts are set on your phone too.';
+
+  @override
+  String get privacyInternetTitle => 'Internet use';
+
+  @override
+  String get privacyInternet =>
+      'To keep timetables up to date, the app downloads files from our website, hosted on GitHub Pages (m15uk.github.io). Like any website, GitHub receives your IP address and the name of the file requested, which shows the city chosen. GitHub\'s privacy statement covers this: docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
+
+  @override
+  String get privacyPermissionsTitle => 'Permissions';
+
+  @override
+  String get privacyPermissions =>
+      'Approximate location, only for \"Use my location\". Notifications and alarms, for prayer alerts on time, set again after the phone restarts. Do Not Disturb access and full screen alerts, only if you turn them on. Internet, for timetable downloads. You can refuse or withdraw any of these in your phone\'s settings.';
+
+  @override
+  String get privacySharingTitle => 'Sharing';
+
+  @override
+  String get privacySharing =>
+      'We don\'t sell, rent or share any information. The app contains no advertising or analytics code.';
+
+  @override
+  String get privacyChildrenTitle => 'Children';
+
+  @override
+  String get privacyChildren =>
+      'The app is suitable for all ages and collects no information from anyone, including children.';
+
+  @override
+  String get privacyDeleteTitle => 'Deleting your information';
+
+  @override
+  String get privacyDelete =>
+      'Clear the app\'s storage or uninstall the app, and everything it saved on your phone is deleted.';
+
+  @override
+  String get privacyChangesTitle => 'Changes to this policy';
+
+  @override
+  String get privacyChanges =>
+      'If this policy changes, the new version will appear here with a new date.';
+
+  @override
+  String get privacyContactTitle => 'Contact';
+
+  @override
+  String get privacyContact =>
+      'For questions about this policy, open an issue at github.com/M15UK/prayer-times/issues';
 }

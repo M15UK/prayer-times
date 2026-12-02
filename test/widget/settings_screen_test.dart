@@ -91,21 +91,29 @@ void main() {
     expect(taps, ['place', 'share']);
   });
 
-  testWidgets('opens the privacy policy, which says the location stays on '
-      'the phone', (tester) async {
+  testWidgets('opens a full privacy policy: nothing collected, location '
+      'kept on the phone, a contact, and the sources', (tester) async {
     await pumpSettings(tester);
 
     await open(tester, 'Privacy and sources');
 
+    for (final heading in [
+      'Information we collect',
+      'Your location',
+      'Internet use',
+      'Permissions',
+      'Children',
+      'Contact',
+      'Where the times come from',
+    ]) {
+      expect(find.text(heading), findsOneWidget, reason: heading);
+    }
+    expect(find.textContaining('never leaves your phone'), findsOneWidget);
     expect(
-      find.textContaining('Your location never leaves the phone'),
+      find.textContaining('github.com/M15UK/prayer-times/issues'),
       findsOneWidget,
     );
-    expect(find.textContaining('No accounts, no ads'), findsOneWidget);
-    expect(
-      find.textContaining('Umm al-Qura Calendar, by King Abdulaziz City'),
-      findsOneWidget, // the full credits
-    );
+    expect(find.textContaining('Last updated'), findsOneWidget);
   });
 
   testWidgets('speaks Arabic', (tester) async {

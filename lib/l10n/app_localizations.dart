@@ -842,54 +842,6 @@ abstract class AppLocalizations {
   /// **'Privacy and sources'**
   String get privacyPolicy;
 
-  /// No description provided for @privacyKeepsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What the app keeps'**
-  String get privacyKeepsTitle;
-
-  /// No description provided for @privacyKeeps.
-  ///
-  /// In en, this message translates to:
-  /// **'Your settings and the timetables it downloads, on this phone only. Uninstalling the app removes them.'**
-  String get privacyKeeps;
-
-  /// No description provided for @privacyLocationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your location'**
-  String get privacyLocationTitle;
-
-  /// No description provided for @privacyLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'If you choose \"Use my location\", the app asks the phone for a rough location, to find the nearest place or work out the times. Your location never leaves the phone.'**
-  String get privacyLocation;
-
-  /// No description provided for @privacySendsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What it sends'**
-  String get privacySendsTitle;
-
-  /// Must stay true to the code: only timetable files are downloaded, from GitHub Pages.
-  ///
-  /// In en, this message translates to:
-  /// **'To download timetables, the app asks our site on GitHub Pages for the chosen place\'s file. Like any website, GitHub sees your internet address and which file was asked for.'**
-  String get privacySends;
-
-  /// No description provided for @privacyNeverTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What it never does'**
-  String get privacyNeverTitle;
-
-  /// No description provided for @privacyNever.
-  ///
-  /// In en, this message translates to:
-  /// **'No accounts, no ads and no tracking. Prayer alerts are set on the phone itself.'**
-  String get privacyNever;
-
   /// Ends a method's hint in the method list when the organisation has not published its angles (see docs/sources.md).
   ///
   /// In en, this message translates to:
@@ -919,6 +871,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{prayer} in'**
   String prayerIn(String prayer);
+
+  /// Top of the privacy policy. Update the date whenever the policy changes, here and in docs/privacy.md.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated 2 December 2026'**
+  String get privacyUpdated;
+
+  /// No description provided for @privacyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Times is a free, open source app. This policy explains what information the app uses and why. In short, we don\'t collect any personal information.'**
+  String get privacyIntro;
+
+  /// No description provided for @privacyCollectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Information we collect'**
+  String get privacyCollectTitle;
+
+  /// No description provided for @privacyCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'None. The app has no account, no ads, no analytics and no tracking, and it never sends us anything about you.'**
+  String get privacyCollect;
+
+  /// No description provided for @privacyLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location'**
+  String get privacyLocationTitle;
+
+  /// No description provided for @privacyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'If you choose \"Use my location\", the app asks your phone for your approximate location. It\'s used only on your phone, to find the nearest city or work out the prayer times, and it never leaves your phone. You can turn location off at any time in your phone\'s settings and choose a city instead.'**
+  String get privacyLocation;
+
+  /// No description provided for @privacyDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Information kept on your phone'**
+  String get privacyDeviceTitle;
+
+  /// No description provided for @privacyDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your settings, your chosen place and the timetables the app downloads are saved on your phone, so the app works offline. Prayer alerts are set on your phone too.'**
+  String get privacyDevice;
+
+  /// No description provided for @privacyInternetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet use'**
+  String get privacyInternetTitle;
+
+  /// No description provided for @privacyInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'To keep timetables up to date, the app downloads files from our website, hosted on GitHub Pages (m15uk.github.io). Like any website, GitHub receives your IP address and the name of the file requested, which shows the city chosen. GitHub\'s privacy statement covers this: docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'**
+  String get privacyInternet;
+
+  /// No description provided for @privacyPermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get privacyPermissionsTitle;
+
+  /// No description provided for @privacyPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate location, only for \"Use my location\". Notifications and alarms, for prayer alerts on time, set again after the phone restarts. Do Not Disturb access and full screen alerts, only if you turn them on. Internet, for timetable downloads. You can refuse or withdraw any of these in your phone\'s settings.'**
+  String get privacyPermissions;
+
+  /// No description provided for @privacySharingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing'**
+  String get privacySharingTitle;
+
+  /// No description provided for @privacySharing.
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t sell, rent or share any information. The app contains no advertising or analytics code.'**
+  String get privacySharing;
+
+  /// No description provided for @privacyChildrenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Children'**
+  String get privacyChildrenTitle;
+
+  /// No description provided for @privacyChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is suitable for all ages and collects no information from anyone, including children.'**
+  String get privacyChildren;
+
+  /// No description provided for @privacyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your information'**
+  String get privacyDeleteTitle;
+
+  /// No description provided for @privacyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the app\'s storage or uninstall the app, and everything it saved on your phone is deleted.'**
+  String get privacyDelete;
+
+  /// No description provided for @privacyChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to this policy'**
+  String get privacyChangesTitle;
+
+  /// No description provided for @privacyChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'If this policy changes, the new version will appear here with a new date.'**
+  String get privacyChanges;
+
+  /// No description provided for @privacyContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get privacyContactTitle;
+
+  /// No description provided for @privacyContact.
+  ///
+  /// In en, this message translates to:
+  /// **'For questions about this policy, open an issue at github.com/M15UK/prayer-times/issues'**
+  String get privacyContact;
 }
 
 class _AppLocalizationsDelegate
