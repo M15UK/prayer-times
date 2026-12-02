@@ -728,18 +728,6 @@ abstract class AppLocalizations {
   /// **'Increase {name}'**
   String increase(String name);
 
-  /// The prayer whose time is running now.
-  ///
-  /// In en, this message translates to:
-  /// **'Now: {prayer}'**
-  String nowPrayer(String prayer);
-
-  /// No description provided for @nowUntil.
-  ///
-  /// In en, this message translates to:
-  /// **'until {time} · {left} left'**
-  String nowUntil(String time, String left);
-
   /// When a prayer's time ends, under its start time.
   ///
   /// In en, this message translates to:
@@ -751,18 +739,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{time} (Islamic midnight)'**
   String atMidnight(String time);
-
-  /// Shown from Islamic midnight until Fajr, instead of a current prayer.
-  ///
-  /// In en, this message translates to:
-  /// **'Isha\'s preferred time ended at midnight. Many scholars allow it until Fajr.'**
-  String get ishaPreferredOver;
-
-  /// Under the times table. Must say midnight is worked out.
-  ///
-  /// In en, this message translates to:
-  /// **'Isha\'s time ends at Islamic midnight, worked out from Maghrib and Fajr; many scholars allow it until Fajr.'**
-  String get ishaEndsNote;
 
   /// Heading over Imsak, the forbidden times and the night times. Must say they are worked out, not the source's.
   ///
@@ -973,6 +949,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Android didn\'t allow full-screen alerts. You\'ll still get the normal alert.'**
   String get fullScreenRefused;
+
+  /// Top tab: today's times.
+  ///
+  /// In en, this message translates to:
+  /// **'Times'**
+  String get tabTimes;
+
+  /// Top tab: the prayer alerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get tabAlerts;
+
+  /// Small heading over the prayer whose time it is now.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get nowLabel;
+
+  /// Small heading over the prayer whose time ended last, when none is running.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get endedLabel;
+
+  /// Small heading over the next prayer and its countdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Next prayer'**
+  String get nextPrayerLabel;
+
+  /// Heading over the list of today's times.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s times'**
+  String get todaysTimes;
+
+  /// Under the times list: the ends are not published by the source.
+  ///
+  /// In en, this message translates to:
+  /// **'End times and Islamic midnight are worked out from the start times.'**
+  String get endsWorkedOut;
+
+  /// Under a prayer's times: its congregation time.
+  ///
+  /// In en, this message translates to:
+  /// **'Jama\'ah {time}'**
+  String jamaahAt(String time);
 }
 
 class _AppLocalizationsDelegate

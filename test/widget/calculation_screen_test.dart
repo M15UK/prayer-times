@@ -96,13 +96,7 @@ void main() {
       find.text('Fajr ${isolated('18.5°')}, Isha 90 min after sunset'),
       findsOneWidget,
     );
-    expect(
-      find.text(
-        'Fajr ${isolated('16°')}, Maghrib ${isolated('4°')}, '
-        'Isha ${isolated('14°')}',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Tehran'), findsNothing); // Sunni methods only
     await tester.tap(find.text('ISNA'));
     await tester.pump();
     await tester.pageBack();

@@ -71,15 +71,31 @@ void main() {
   });
 
   group('DisplaySettings', () {
-    test('starts as the app looks today: following the phone, in teal, '
-        'with every time shown', () {
-      final display = DisplaySettings();
+    test('starts following the phone, in teal, with every prayer and '
+        'midnight shown, and the other worked-out times hidden', () async {
+      for (final display in [
+        DisplaySettings(),
+        DisplaySettings.saved(await storageWith({})),
+      ]) {
+        expect(display.themeMode.value, ThemeMode.system);
+        expect(display.colour.value, AppColour.teal);
+        expect(display.clock.value, ClockFormat.phone);
+        expect(display.hiddenTimes.value, isEmpty);
+        expect(display.hiddenExtras.value, {
+          ExtraTime.imsak,
+          ExtraTime.suhoorEnd,
+          ExtraTime.forbidden,
+          ExtraTime.lastThird,
+        });
+      }
+    });
 
-      expect(display.themeMode.value, ThemeMode.system);
-      expect(display.colour.value, AppColour.teal);
-      expect(display.clock.value, ClockFormat.phone);
-      expect(display.hiddenTimes.value, isEmpty);
-      expect(display.hiddenExtras.value, isEmpty);
+    test('keeps showing every worked-out time once the user has chosen '
+        'to', () async {
+      final storage = await storageWith({});
+      DisplaySettings.saved(storage).hiddenExtras.value = {};
+
+      expect(DisplaySettings.saved(storage).hiddenExtras.value, isEmpty);
     });
 
     test('remembers every choice the next time the app starts', () async {

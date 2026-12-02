@@ -434,16 +434,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String nowPrayer(String prayer) {
-    return 'الآن: $prayer';
-  }
-
-  @override
-  String nowUntil(String time, String left) {
-    return 'حتى $time · بقي $left';
-  }
-
-  @override
   String untilTime(String time) {
     return 'حتى $time';
   }
@@ -452,14 +442,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String atMidnight(String time) {
     return '$time (منتصف الليل الشرعي)';
   }
-
-  @override
-  String get ishaPreferredOver =>
-      'انتهى الوقت المختار للعشاء عند منتصف الليل، ويجيزه كثير من العلماء حتى الفجر.';
-
-  @override
-  String get ishaEndsNote =>
-      'ينتهي وقت العشاء عند منتصف الليل الشرعي، محسوبًا من المغرب والفجر، ويجيزه كثير من العلماء حتى الفجر.';
 
   @override
   String get workedOut => 'محسوبة من هذه الأوقات';
@@ -577,4 +559,31 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get fullScreenRefused =>
       'لم يسمح أندرويد بتنبيهات ملء الشاشة. سيصلك التنبيه العادي.';
+
+  @override
+  String get tabTimes => 'الأوقات';
+
+  @override
+  String get tabAlerts => 'التنبيهات';
+
+  @override
+  String get nowLabel => 'الآن';
+
+  @override
+  String get endedLabel => 'انتهى';
+
+  @override
+  String get nextPrayerLabel => 'الصلاة القادمة';
+
+  @override
+  String get todaysTimes => 'أوقات اليوم';
+
+  @override
+  String get endsWorkedOut =>
+      'أوقات الانتهاء ومنتصف الليل الشرعي محسوبة من أوقات البدء.';
+
+  @override
+  String jamaahAt(String time) {
+    return 'الجماعة $time';
+  }
 }

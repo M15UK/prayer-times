@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+import 'package:prayer_times/data/timetable.dart';
+import 'package:prayer_times/l10n/app_localizations.dart';
+import 'package:prayer_times/screens/now_next_card.dart';
+import 'package:prayer_times/screens/schedule_list.dart';
+
+import '../unit/data/sample_timetable.dart';
+
+Future<void> pumpIn(WidgetTester tester, Widget child) => tester.pumpWidget(
+  MaterialApp(
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: ListView(children: [child])),
+  ),
+);
+
+void main() {
+  setUpAll(tzdata.initializeTimeZones);
+
+  group('the times list', () {
+    final day = sampleTimetable().days['2026-10-25']!;
+    const ends = {
+      Prayer.fajr: '06:39',
+      Prayer.dhuhr: '14:17',
+      Prayer.asr: '16:50',
+      Prayer.maghrib: '18:17',
+      Prayer.isha: '23:01',
+    };
+
+    testWidgets('shows each prayer from start to end, sunrise and midnight '
+        "as one time, and the jama'ah under it", (tester) async {
+      await pumpIn(
+        tester,
+        ScheduleList(
+          day: day,
+          asr: AsrMethod.standard,
+          ends: ends,
+          highlight: Prayer.asr,
+          is24Hour: true,
+          midnight: '23:01',
+        ),
+      );
+
+      expect(find.text('05:04–06:39'), findsOneWidget);
+      expect(find.text('06:39'), findsOneWidget); // sunrise
+      expect(find.text('18:17–23:01'), findsOneWidget); // Isha
+      expect(find.text('Islamic midnight'), findsOneWidget);
+      expect(find.text('23:01'), findsOneWidget);
+      expect(find.text("Jama'ah 05:24"), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r"^Fajr\s+05:04–06:39\s+Jama'ah 05:24$")),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('leaves out hidden prayers and an unknown midnight', (
+      tester,
+    ) async {
+      await pumpIn(
+        tester,
+        ScheduleList(
+          day: day,
+          asr: AsrMethod.standard,
+          ends: ends,
+          highlight: null,
+          is24Hour: true,
+          hidden: const {Prayer.sunrise},
+        ),
+      );
+
+      expect(find.text('Sunrise'), findsNothing);
+      expect(find.text('Islamic midnight'), findsNothing);
+      expect(find.text('Fajr'), findsOneWidget);
+    });
+  });
+
+  group('the now and next card', () {
+    late tz.Location london;
+    setUp(() => london = tz.getLocation('Europe/London'));
+    tz.TZDateTime at(int hour, int minute) =>
+        tz.TZDateTime(london, 2026, 10, 25, hour, minute);
+
+    testWidgets('shows the prayer now with its end, and the next prayer '
+        'with a countdown and its start and end', (tester) async {
+      await pumpIn(
+        tester,
+        NowNextCard(
+          now: at(14, 30),
+          latest: (prayer: Prayer.asr, end: at(16, 50)),
+          running: true,
+          next: (prayer: Prayer.maghrib, start: at(16, 50), end: at(18, 17)),
+          is24Hour: true,
+        ),
+      );
+
+      expect(find.text('Now'), findsOneWidget);
+      expect(find.text('Asr'), findsOneWidget);
+      expect(find.text('until 16:50'), findsOneWidget);
+      expect(find.text('Next prayer'), findsOneWidget);
+      expect(find.text('Maghrib'), findsOneWidget);
+      expect(find.text('2:20:00'), findsOneWidget);
+      expect(find.text('16:50–18:17'), findsOneWidget);
+    });
+
+    testWidgets('shows the prayer that ended last when none is running', (
+      tester,
+    ) async {
+      await pumpIn(
+        tester,
+        NowNextCard(
+          now: at(23, 30),
+          latest: (prayer: Prayer.isha, end: at(23, 1)),
+          running: false,
+          next: null,
+          is24Hour: false,
+        ),
+      );
+
+      expect(find.text('Ended'), findsOneWidget);
+      expect(find.text('Isha'), findsOneWidget);
+      expect(find.text('11:01 PM'), findsOneWidget);
+      expect(find.text('Next prayer'), findsNothing);
+    });
+  });
+}

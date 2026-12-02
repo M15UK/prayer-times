@@ -190,18 +190,6 @@
     "description": "Screen-reader label for a plus button.",
     "placeholders": {"name": {"type": "String", "example": "Fajr"}}
   },
-  "nowPrayer": "Now: {prayer}",
-  "@nowPrayer": {
-    "description": "The prayer whose time is running now.",
-    "placeholders": {"prayer": {"type": "String", "example": "Dhuhr"}}
-  },
-  "nowUntil": "until {time} · {left} left",
-  "@nowUntil": {
-    "placeholders": {
-      "time": {"type": "String", "example": "14:17"},
-      "left": {"type": "String", "example": "2:08:00"}
-    }
-  },
   "untilTime": "until {time}",
   "@untilTime": {
     "description": "When a prayer's time ends, under its start time.",
@@ -212,10 +200,6 @@
     "description": "Isha's end, which is worked out (not from the source), so it says what it is.",
     "placeholders": {"time": {"type": "String", "example": "22:57"}}
   },
-  "ishaPreferredOver": "Isha's preferred time ended at midnight. Many scholars allow it until Fajr.",
-  "@ishaPreferredOver": {"description": "Shown from Islamic midnight until Fajr, instead of a current prayer."},
-  "ishaEndsNote": "Isha's time ends at Islamic midnight, worked out from Maghrib and Fajr; many scholars allow it until Fajr.",
-  "@ishaEndsNote": {"description": "Under the times table. Must say midnight is worked out."},
   "workedOut": "Worked out from these times",
   "@workedOut": {"description": "Heading over Imsak, the forbidden times and the night times. Must say they are worked out, not the source's."},
   "workedOutHint": "Not published by the source. Scholars differ on Imsak and on how long the forbidden times last.",
@@ -272,5 +256,21 @@
   "dndRefused": "Do Not Disturb access wasn't allowed, so it stays off.",
   "fullScreenAlert": "Full-screen alert",
   "fullScreenHint": "Over the lock screen, where Android allows it",
-  "fullScreenRefused": "Android didn't allow full-screen alerts. You'll still get the normal alert."
+  "fullScreenRefused": "Android didn't allow full-screen alerts. You'll still get the normal alert.",
+  "tabTimes": "Times",
+  "@tabTimes": {"description": "Top tab: today's times."},
+  "tabAlerts": "Alerts",
+  "@tabAlerts": {"description": "Top tab: the prayer alerts."},
+  "nowLabel": "Now",
+  "@nowLabel": {"description": "Small heading over the prayer whose time it is now."},
+  "endedLabel": "Ended",
+  "@endedLabel": {"description": "Small heading over the prayer whose time ended last, when none is running."},
+  "nextPrayerLabel": "Next prayer",
+  "@nextPrayerLabel": {"description": "Small heading over the next prayer and its countdown."},
+  "todaysTimes": "Today's times",
+  "@todaysTimes": {"description": "Heading over the list of today's times."},
+  "endsWorkedOut": "End times and Islamic midnight are worked out from the start times.",
+  "@endsWorkedOut": {"description": "Under the times list: the ends are not published by the source."},
+  "jamaahAt": "Jama'ah {time}",
+  "@jamaahAt": {"description": "Under a prayer's times: its congregation time.", "placeholders": {"time": {"type": "String", "example": "05:24"}}}
 }

@@ -91,16 +91,29 @@ void main() {
     });
   });
 
-  group("Isha's preferred time", () {
-    test('is over from midnight until Fajr, across the calendar day', () {
-      expect(ishaPreferredOver(london, at(25, 23, 30)), isTrue);
-      expect(ishaPreferredOver(london, at(26, 4, 0)), isTrue);
+  group('the prayer that ended last', () {
+    test('is Isha from midnight until Fajr, across the calendar day', () {
+      final midnight = prayerEnd(london, '2026-10-25', Prayer.isha);
+
+      for (final now in [at(25, 23, 30), at(26, 4, 0)]) {
+        final ended = lastEnded(london, now);
+        expect(ended?.prayer, Prayer.isha);
+        expect(
+          ended?.end.millisecondsSinceEpoch,
+          midnight?.millisecondsSinceEpoch,
+        );
+      }
+      expect(currentPrayer(london, at(26, 4, 0)), isNull);
     });
 
-    test('is not over before midnight, or once Fajr has started', () {
-      expect(ishaPreferredOver(london, at(25, 22, 0)), isFalse);
-      expect(ishaPreferredOver(london, at(26, 5, 30)), isFalse);
-      expect(currentPrayer(london, at(26, 4, 0)), isNull);
+    test('is Fajr, ended at sunrise, until Dhuhr starts', () {
+      final ended = lastEnded(london, at(26, 9, 0));
+
+      expect(ended?.prayer, Prayer.fajr);
+      expect(
+        ended?.end.millisecondsSinceEpoch,
+        at(26, 6, 41).millisecondsSinceEpoch,
+      );
     });
   });
 
@@ -131,12 +144,10 @@ void main() {
       expect(prayerEnd(north, '2026-06-20', Prayer.isha), isNull);
     });
 
-    test("never says Isha's preferred time is over", () {
-      expect(
-        ishaPreferredOver(north, DateTime.utc(2026, 6, 20, 22, 50)),
-        isFalse,
-      );
-      expect(ishaPreferredOver(north, lateIsha), isFalse);
+    test('never says Isha has ended', () {
+      for (final now in [DateTime.utc(2026, 6, 20, 22, 50), lateIsha]) {
+        expect(lastEnded(north, now)?.prayer, isNot(Prayer.isha));
+      }
     });
   });
 }

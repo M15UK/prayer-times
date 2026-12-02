@@ -437,16 +437,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String nowPrayer(String prayer) {
-    return 'Now: $prayer';
-  }
-
-  @override
-  String nowUntil(String time, String left) {
-    return 'until $time · $left left';
-  }
-
-  @override
   String untilTime(String time) {
     return 'until $time';
   }
@@ -455,14 +445,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String atMidnight(String time) {
     return '$time (Islamic midnight)';
   }
-
-  @override
-  String get ishaPreferredOver =>
-      'Isha\'s preferred time ended at midnight. Many scholars allow it until Fajr.';
-
-  @override
-  String get ishaEndsNote =>
-      'Isha\'s time ends at Islamic midnight, worked out from Maghrib and Fajr; many scholars allow it until Fajr.';
 
   @override
   String get workedOut => 'Worked out from these times';
@@ -580,4 +562,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fullScreenRefused =>
       'Android didn\'t allow full-screen alerts. You\'ll still get the normal alert.';
+
+  @override
+  String get tabTimes => 'Times';
+
+  @override
+  String get tabAlerts => 'Alerts';
+
+  @override
+  String get nowLabel => 'Now';
+
+  @override
+  String get endedLabel => 'Ended';
+
+  @override
+  String get nextPrayerLabel => 'Next prayer';
+
+  @override
+  String get todaysTimes => 'Today\'s times';
+
+  @override
+  String get endsWorkedOut =>
+      'End times and Islamic midnight are worked out from the start times.';
+
+  @override
+  String jamaahAt(String time) {
+    return 'Jama\'ah $time';
+  }
 }
