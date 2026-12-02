@@ -67,6 +67,32 @@ void main() {
       );
     });
 
+    testWidgets('prints the prayers that have passed in a lighter ink', (
+      tester,
+    ) async {
+      await pumpIn(
+        tester,
+        ScheduleList(
+          day: day,
+          asr: AsrMethod.standard,
+          ends: ends,
+          highlight: Prayer.asr,
+          passed: const {Prayer.fajr, Prayer.sunrise},
+          is24Hour: true,
+        ),
+      );
+      final faint = Theme.of(tester.element(find.text('Fajr')))
+          .colorScheme
+          .onSurfaceVariant;
+
+      expect(tester.widget<Text>(find.text('Fajr')).style?.color, faint);
+      expect(tester.widget<Text>(find.text('Sunrise')).style?.color, faint);
+      expect(
+        tester.widget<Text>(find.text('Dhuhr')).style?.color,
+        isNot(faint),
+      );
+    });
+
     testWidgets('leaves out hidden prayers and an unknown midnight', (
       tester,
     ) async {
@@ -117,6 +143,74 @@ void main() {
       await pumpIn(tester, NextPrayerCard(now: at(23, 30), next: null));
 
       expect(find.byType(Card), findsNothing);
+    });
+
+    testWidgets('on Sky, sits edge to edge on the colour of the sky, in '
+        'white', (tester) async {
+      const field = Color(0xFF2F62A0);
+      await pumpIn(
+        tester,
+        NextPrayerCard(
+          now: at(14, 30),
+          next: (prayer: Prayer.maghrib, start: at(16, 50)),
+          field: field,
+        ),
+      );
+
+      expect(find.byType(Card), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is AnimatedContainer &&
+              widget.decoration == const BoxDecoration(color: field),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<Text>(find.text('Maghrib in')).style?.color,
+        Colors.white,
+      );
+    });
+
+    testWidgets('without Sky, is a plain card', (tester) async {
+      await pumpIn(
+        tester,
+        NextPrayerCard(
+          now: at(14, 30),
+          next: (prayer: Prayer.maghrib, start: at(16, 50)),
+        ),
+      );
+
+      expect(find.byType(Card), findsOneWidget);
+    });
+
+    testWidgets('keeps the countdown on one line at the largest text size, '
+        'on a narrow phone', (tester) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final field in [null, const Color(0xFF2F62A0)]) {
+        await pumpIn(
+          tester,
+          MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: NextPrayerCard(
+              now: at(4, 30),
+              next: (prayer: Prayer.isha, start: at(18, 17)),
+              field: field,
+            ),
+          ),
+        );
+
+        expect(
+          find.ancestor(
+            of: find.text('13:47:00'),
+            matching: find.byType(FittedBox),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      }
     });
   });
 

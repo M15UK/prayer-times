@@ -9,6 +9,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'package:prayer_times/data/adjusted_timetable.dart';
 import 'package:prayer_times/data/alert_settings.dart';
+import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/clock_format.dart';
@@ -22,9 +23,11 @@ import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/data/widget_publisher.dart';
 import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
+import 'package:prayer_times/screens/app_theme.dart';
 import 'package:prayer_times/screens/home_screen.dart';
 import 'package:prayer_times/screens/next_prayer_card.dart';
 import 'package:prayer_times/screens/schedule_list.dart';
+import 'package:prayer_times/screens/top_tabs.dart';
 
 import '../unit/data/sample_places.dart';
 import '../unit/data/sample_timetable.dart';
@@ -58,6 +61,7 @@ Future<void> pumpHome(
   bool phoneIs24Hour = true,
   DateTime? now,
   Locale locale = const Locale('en'),
+  ThemeData? theme,
 }) async {
   // A tall, phone-like screen, so the whole page is built without scrolling.
   tester.view.physicalSize = const Size(800, 1600);
@@ -70,6 +74,7 @@ Future<void> pumpHome(
       data: MediaQueryData.fromView(tester.view)
           .copyWith(alwaysUse24HourFormat: phoneIs24Hour),
       child: MaterialApp(
+        theme: theme,
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -142,6 +147,57 @@ void main() {
       find.text('Sun 25 Oct · 14 Jumada al-Ula'),
       findsOneWidget, // both dates on one line
     );
+  });
+
+  group('the two styles', () {
+    testWidgets('on Sky, the tabs and the countdown sit on the colour of the '
+        'sky at the prayer whose time it is', (tester) async {
+      final theme = appTheme(AppColour.sky, Brightness.light, null);
+      await pumpHome(tester, theme: theme); // 12:09: Dhuhr's time
+      final dhuhr = theme.extension<SkyColours>()!.at(Prayer.dhuhr);
+
+      expect(tester.widget<TopTabs>(find.byType(TopTabs)).field, dhuhr);
+      expect(
+        tester.widget<NextPrayerCard>(find.byType(NextPrayerCard)).field,
+        dhuhr,
+      );
+    });
+
+    testWidgets('the other tabs leave the sky behind', (tester) async {
+      await pumpHome(
+        tester,
+        theme: appTheme(AppColour.sky, Brightness.light, null),
+      );
+
+      await tester.tap(find.byTooltip('Alerts'));
+      await tester.pump();
+
+      expect(tester.widget<TopTabs>(find.byType(TopTabs)).field, isNull);
+    });
+
+    testWidgets('Warm has no sky: the countdown is a plain card', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        theme: appTheme(AppColour.warm, Brightness.light, null),
+      );
+
+      expect(tester.widget<TopTabs>(find.byType(TopTabs)).field, isNull);
+      expect(
+        tester.widget<NextPrayerCard>(find.byType(NextPrayerCard)).field,
+        isNull,
+      );
+    });
+
+    testWidgets('marks the prayers that have passed today', (tester) async {
+      await pumpHome(tester); // 12:09: Fajr and sunrise have passed
+
+      expect(tester.widget<ScheduleList>(find.byType(ScheduleList)).passed, {
+        Prayer.fajr,
+        Prayer.sunrise,
+      });
+    });
   });
 
   group('the prayer screen', () {
@@ -267,23 +323,26 @@ void main() {
     });
   });
 
-  testWidgets('every tab fits a narrow phone, in Arabic with 12-hour '
-      'times', (tester) async {
-    await pumpHome(
-      tester,
-      locale: const Locale('ar'),
-      phoneIs24Hour: false,
-      display: DisplaySettings()..hiddenExtras.value = {},
-    );
-    tester.view.physicalSize = const Size(320, 1600); // a small phone
-    await tester.pump();
-
-    for (final tab in ['التنبيهات', 'الإعدادات', 'الأوقات']) {
-      await tester.tap(find.byTooltip(tab));
+  for (final style in AppColour.values) {
+    testWidgets('every tab fits a narrow phone, in Arabic with 12-hour '
+        'times (${style.name})', (tester) async {
+      await pumpHome(
+        tester,
+        locale: const Locale('ar'),
+        phoneIs24Hour: false,
+        display: DisplaySettings()..hiddenExtras.value = {},
+        theme: appTheme(style, Brightness.dark, null),
+      );
+      tester.view.physicalSize = const Size(320, 1600); // a small phone
       await tester.pump();
-      expect(tester.takeException(), isNull, reason: tab);
-    }
-  });
+
+      for (final tab in ['التنبيهات', 'الإعدادات', 'الأوقات']) {
+        await tester.tap(find.byTooltip(tab));
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: tab);
+      }
+    });
+  }
 
   group('display settings', () {
     testWidgets('shows 12-hour times when chosen, for screen readers too', (

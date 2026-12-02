@@ -3,6 +3,7 @@ import 'dart:developer' show log;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/adjusted_timetable.dart';
@@ -22,6 +23,7 @@ import 'package:prayer_times/data/widget_publisher.dart';
 import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/alert_permission.dart';
+import 'package:prayer_times/screens/app_theme.dart';
 import 'package:prayer_times/screens/calculation_screen.dart';
 import 'package:prayer_times/screens/place_screen.dart';
 import 'package:prayer_times/screens/alerts_screen.dart';
@@ -334,51 +336,89 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     };
   }
 
+  /// Sky's colour for the times on screen right now; null in the other
+  /// styles, while loading, or when the timetable lacks today.
+  Color? _skyField(BuildContext context) {
+    final sky = Theme.of(context).extension<SkyColours>();
+    final timetable = _shown.value;
+    if (sky == null || timetable == null) return null;
+    final now = widget.now();
+    final today = dateIn(tz.getLocation(timetable.timeZone), now);
+    if (!timetable.days.containsKey(today)) return null;
+    return sky.at(prayerAt(timetable, today, now, asr: widget.asrMethod.value));
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            TopTabs(
-              tabs: [
-                (icon: Icons.schedule, name: text.tabTimes),
-                (icon: Icons.notifications_none, name: text.tabAlerts),
-                (icon: Icons.settings_outlined, name: text.settings),
+    final theme = Theme.of(context);
+    // On Sky's Times tab the sky runs up behind the tabs and the status bar.
+    return ListenableBuilder(
+      // The sky takes its colour as soon as the times arrive, not at the
+      // next tick.
+      listenable: _shown,
+      builder: (context, _) {
+        final field = _tab == 0 ? _skyField(context) : null;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          // Light status bar icons on the sky or a dark ground.
+          value: field != null || theme.brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
+          child: Scaffold(
+            body: Column(
+              children: [
+                AnimatedContainer(
+                  duration: skyFade(context),
+                  color: field ?? theme.colorScheme.surface,
+                  child: SafeArea(
+                    bottom: false,
+                    child: TopTabs(
+                      tabs: [
+                        (icon: Icons.schedule, name: text.tabTimes),
+                        (icon: Icons.notifications_none, name: text.tabAlerts),
+                        (icon: Icons.settings_outlined, name: text.settings),
+                      ],
+                      selected: _tab,
+                      onSelected: (tab) => setState(() => _tab = tab),
+                      field: field,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: SafeArea(
+                    top: false,
+                    child: IndexedStack(
+                      index: _tab,
+                      children: [
+                        FutureBuilder(future: _times, builder: _content),
+                        AlertsScreen(
+                          settings: widget.alertSettings,
+                          alerts: widget.alerts,
+                          notifications: widget.notifications,
+                          times: _todayStarts(),
+                          is24Hour: _is24Hour(context),
+                        ),
+                        SettingsScreen(
+                          language: widget.language,
+                          asrMethod: widget.asrMethod,
+                          display: widget.display,
+                          calculation: widget.calculation,
+                          onChangePlace: _openPlaces,
+                          // shortcut: Android only until the iOS polish step.
+                          onShare:
+                              defaultTargetPlatform == TargetPlatform.android
+                              ? () => widget.share(text.shareMessage)
+                              : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
-              selected: _tab,
-              onSelected: (tab) => setState(() => _tab = tab),
             ),
-            Expanded(
-              child: IndexedStack(
-                index: _tab,
-                children: [
-                  FutureBuilder(future: _times, builder: _content),
-                  AlertsScreen(
-                    settings: widget.alertSettings,
-                    alerts: widget.alerts,
-                    notifications: widget.notifications,
-                    times: _todayStarts(),
-                    is24Hour: _is24Hour(context),
-                  ),
-                  SettingsScreen(
-                    language: widget.language,
-                    asrMethod: widget.asrMethod,
-                    display: widget.display,
-                    calculation: widget.calculation,
-                    onChangePlace: _openPlaces,
-                    // shortcut: Android only until the iOS polish step.
-                    onShare: defaultTargetPlatform == TargetPlatform.android
-                        ? () => widget.share(text.shareMessage)
-                        : null,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

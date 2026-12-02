@@ -76,23 +76,20 @@ void main() {
     );
   });
 
-  test("gives a fixed colour's widget colours", () {
-    final payload = widgetPayload(
-      times: (timetable: sampleTimetable(), place: london),
-      now: lunchtime,
-      asr: AsrMethod.standard,
-      text: english,
-      colour: AppColour.blue,
-    );
-    final colours = AppColour.blue.widgetColours!;
+  test("leaves the widgets' own colours for Sky and Warm, until the widgets "
+      'get the styles too', () {
+    for (final colour in [AppColour.sky, AppColour.warm]) {
+      final payload = widgetPayload(
+        times: (timetable: sampleTimetable(), place: london),
+        now: lunchtime,
+        asr: AsrMethod.standard,
+        text: english,
+        colour: colour,
+      );
 
-    expect(payload['colours'], {
-      'card': colours.card,
-      'pill': colours.pill,
-      'onPill': colours.onPill,
-      'icon': colours.icon,
-    });
-    expect(payload.containsKey('wallpaper'), isFalse);
+      expect(payload.containsKey('colours'), isFalse);
+      expect(payload.containsKey('wallpaper'), isFalse);
+    }
   });
 
   test('uses the Hanafi Asr time when chosen', () {

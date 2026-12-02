@@ -443,38 +443,20 @@ abstract class AppLocalizations {
   /// No description provided for @colour.
   ///
   /// In en, this message translates to:
-  /// **'Colour'**
+  /// **'Style'**
   String get colour;
 
-  /// No description provided for @colourTeal.
+  /// No description provided for @colourSky.
   ///
   /// In en, this message translates to:
-  /// **'Teal'**
-  String get colourTeal;
+  /// **'Sky'**
+  String get colourSky;
 
-  /// No description provided for @colourBlue.
+  /// No description provided for @colourWarm.
   ///
   /// In en, this message translates to:
-  /// **'Blue'**
-  String get colourBlue;
-
-  /// No description provided for @colourGreen.
-  ///
-  /// In en, this message translates to:
-  /// **'Green'**
-  String get colourGreen;
-
-  /// No description provided for @colourPurple.
-  ///
-  /// In en, this message translates to:
-  /// **'Purple'**
-  String get colourPurple;
-
-  /// No description provided for @colourAmber.
-  ///
-  /// In en, this message translates to:
-  /// **'Amber'**
-  String get colourAmber;
+  /// **'Warm'**
+  String get colourWarm;
 
   /// No description provided for @colourWallpaper.
   ///

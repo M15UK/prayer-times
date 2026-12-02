@@ -267,22 +267,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeDark => 'داكن';
 
   @override
-  String get colour => 'اللون';
+  String get colour => 'النمط';
 
   @override
-  String get colourTeal => 'فيروزي';
+  String get colourSky => 'السماء';
 
   @override
-  String get colourBlue => 'أزرق';
-
-  @override
-  String get colourGreen => 'أخضر';
-
-  @override
-  String get colourPurple => 'بنفسجي';
-
-  @override
-  String get colourAmber => 'كهرماني';
+  String get colourWarm => 'دافئ';
 
   @override
   String get colourWallpaper => 'ألوان الخلفية';

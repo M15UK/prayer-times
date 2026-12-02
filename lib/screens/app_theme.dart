@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:prayer_times/data/app_colour.dart';
+import 'package:prayer_times/data/timetable.dart';
 
 /// The font for Arabic (Readex Pro, SIL Open Font License; the licence ships
 /// with it in assets/fonts/readex_pro). English keeps the phone's own font:
@@ -10,29 +11,150 @@ const appFont = 'ReadexPro';
 
 /// The app's look for [colour] in [brightness]. [wallpaper] is the phone's
 /// own colour scheme, used for AppColour.wallpaper when the phone gives one
-/// (Android 12+); otherwise that choice is teal. Chosen colours stay rich
-/// ("fidelity"): the header card is the colour itself, not a pale tint.
+/// (Android 12+); otherwise that choice looks like Warm. Only Sky carries
+/// [SkyColours].
 ThemeData appTheme(
   AppColour colour,
   Brightness brightness,
   ColorScheme? wallpaper,
 ) {
-  final scheme = colour == AppColour.wallpaper && wallpaper != null
-      ? wallpaper
-      : ColorScheme.fromSeed(
-          seedColor: colour.seed,
-          brightness: brightness,
-          dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-        );
+  final dark = brightness == Brightness.dark;
+  final scheme = switch (colour) {
+    AppColour.sky => _skyScheme(dark: dark),
+    AppColour.wallpaper when wallpaper != null => wallpaper,
+    AppColour.warm || AppColour.wallpaper => _warmScheme(dark: dark),
+  };
   final base = ThemeData(
     colorScheme: scheme,
     fontFamilyFallback: const [appFont],
+    // Flat cards with large, soft corners, set apart by colour, not shadow.
+    cardTheme: const CardThemeData(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(24)),
+      ),
+    ),
+    extensions: [if (colour == AppColour.sky) dark ? _darkSky : _lightSky],
   );
   return base.copyWith(
     textTheme: _weighted(base.textTheme),
     primaryTextTheme: _weighted(base.primaryTextTheme),
   );
 }
+
+/// Sky: calm colours grown from a clear noon blue, on a quiet neutral
+/// ground.
+ColorScheme _skyScheme({required bool dark}) =>
+    ColorScheme.fromSeed(
+      seedColor: const Color(0xFF2F62A0),
+      brightness: dark ? Brightness.dark : Brightness.light,
+    ).copyWith(
+      surface: dark ? const Color(0xFF0E121A) : const Color(0xFFF3F6F9),
+      onSurface: dark ? const Color(0xFFE6EAF0) : const Color(0xFF18202B),
+    );
+
+/// Warm: a warm grey ground, white cards, ink text, and one green kept for
+/// what you can tap.
+ColorScheme _warmScheme({required bool dark}) =>
+    ColorScheme.fromSeed(
+      seedColor: const Color(0xFF0F7A62),
+      brightness: dark ? Brightness.dark : Brightness.light,
+      dynamicSchemeVariant: DynamicSchemeVariant.neutral,
+    ).copyWith(
+      primary: dark ? const Color(0xFF4FBF9F) : const Color(0xFF0F7A62),
+      onPrimary: dark ? const Color(0xFF00382A) : Colors.white,
+      surface: dark ? const Color(0xFF141312) : const Color(0xFFF3F1EE),
+      surfaceContainerLow: dark ? const Color(0xFF1F1E1C) : Colors.white,
+      onSurface: dark ? const Color(0xFFEEEBE6) : const Color(0xFF1C1B1A),
+    );
+
+/// Sky's colours: behind the countdown (and the tabs above it), the colour
+/// of the sky for the time whose part of the day it is. White text is easy
+/// to read on every one (4.5:1 or more).
+@immutable
+class SkyColours extends ThemeExtension<SkyColours> {
+  const SkyColours({
+    required this.night,
+    required this.fajr,
+    required this.morning,
+    required this.dhuhr,
+    required this.asr,
+    required this.maghrib,
+    required this.isha,
+  });
+
+  /// Before Fajr.
+  final Color night;
+  final Color fajr;
+
+  /// After sunrise, until Dhuhr.
+  final Color morning;
+  final Color dhuhr;
+  final Color asr;
+  final Color maghrib;
+  final Color isha;
+
+  /// The sky while it is [now]'s time; null is the night before Fajr.
+  Color at(Prayer? now) => switch (now) {
+    null => night,
+    Prayer.fajr => fajr,
+    Prayer.sunrise => morning,
+    Prayer.dhuhr => dhuhr,
+    Prayer.asr => asr,
+    Prayer.maghrib => maghrib,
+    Prayer.isha => isha,
+  };
+
+  // Fixed for each theme: nothing to change.
+  @override
+  SkyColours copyWith() => this;
+
+  // Light and dark blend smoothly when the theme changes.
+  @override
+  SkyColours lerp(SkyColours? other, double t) {
+    if (other == null) return this;
+    Color mix(Color a, Color b) => Color.lerp(a, b, t) ?? a;
+    return SkyColours(
+      night: mix(night, other.night),
+      fajr: mix(fajr, other.fajr),
+      morning: mix(morning, other.morning),
+      dhuhr: mix(dhuhr, other.dhuhr),
+      asr: mix(asr, other.asr),
+      maghrib: mix(maghrib, other.maghrib),
+      isha: mix(isha, other.isha),
+    );
+  }
+}
+
+/// Indigo night, blue dawn, hazy morning, clear noon, low golden sun,
+/// sunset red and violet dusk.
+const _lightSky = SkyColours(
+  night: Color(0xFF1F2547),
+  fajr: Color(0xFF3D5A8A),
+  morning: Color(0xFF4A7598),
+  dhuhr: Color(0xFF2F62A0),
+  asr: Color(0xFF7E6033),
+  maghrib: Color(0xFF9A4632),
+  isha: Color(0xFF3A2F5E),
+);
+
+/// The same skies, deeper, for the dark theme.
+const _darkSky = SkyColours(
+  night: Color(0xFF141831),
+  fajr: Color(0xFF2A3F63),
+  morning: Color(0xFF2E4A63),
+  dhuhr: Color(0xFF1F4170),
+  asr: Color(0xFF5A4425),
+  maghrib: Color(0xFF6E3224),
+  isha: Color(0xFF282042),
+);
+
+/// How long Sky takes to change colour at a new prayer: a slow fade, or at
+/// once when the phone's animations are off.
+Duration skyFade(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context)
+    ? Duration.zero
+    : const Duration(milliseconds: 600);
 
 /// [style] at [weight]. The font is a variable font, which Flutter only
 /// draws heavier when the weight is also set as a font variation.

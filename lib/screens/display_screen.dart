@@ -7,7 +7,7 @@ import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/choice_section.dart';
 
-/// The Display page: language, theme, colour and time format. Each
+/// The Display page: language, theme, style and time format. Each
 /// choice saves at once and updates the app (and widgets) straight away.
 class DisplayScreen extends StatelessWidget {
   const DisplayScreen({
@@ -53,11 +53,8 @@ class DisplayScreen extends StatelessWidget {
             heading: text.colour,
             setting: display.colour,
             options: [
-              (AppColour.teal, text.colourTeal, null),
-              (AppColour.blue, text.colourBlue, null),
-              (AppColour.green, text.colourGreen, null),
-              (AppColour.purple, text.colourPurple, null),
-              (AppColour.amber, text.colourAmber, null),
+              (AppColour.sky, text.colourSky, null),
+              (AppColour.warm, text.colourWarm, null),
               (AppColour.wallpaper, text.colourWallpaper, null),
             ],
           ),

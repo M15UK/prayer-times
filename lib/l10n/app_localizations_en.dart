@@ -268,22 +268,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
-  String get colour => 'Colour';
+  String get colour => 'Style';
 
   @override
-  String get colourTeal => 'Teal';
+  String get colourSky => 'Sky';
 
   @override
-  String get colourBlue => 'Blue';
-
-  @override
-  String get colourGreen => 'Green';
-
-  @override
-  String get colourPurple => 'Purple';
-
-  @override
-  String get colourAmber => 'Amber';
+  String get colourWarm => 'Warm';
 
   @override
   String get colourWallpaper => 'Wallpaper colours';

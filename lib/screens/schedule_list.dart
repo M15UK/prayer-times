@@ -28,6 +28,7 @@ typedef _Row = ({
   String? end,
   String? jamaah,
   bool highlighted,
+  bool passed,
 });
 
 /// Today's times as a table: an icon, the name, the start and end in two
@@ -44,6 +45,7 @@ class ScheduleList extends StatelessWidget {
     required this.highlight,
     required this.is24Hour,
     this.hidden = const {},
+    this.passed = const {},
     this.midnight,
   });
 
@@ -59,6 +61,9 @@ class ScheduleList extends StatelessWidget {
 
   /// Prayers the user chose not to show.
   final Set<Prayer> hidden;
+
+  /// Prayers whose time has passed today, printed in a lighter ink.
+  final Set<Prayer> passed;
 
   /// Midnight ("HH:mm"), or null to leave its row out.
   final String? midnight;
@@ -85,6 +90,7 @@ class ScheduleList extends StatelessWidget {
                 null => null,
               },
               highlighted: prayer == highlight,
+              passed: passed.contains(prayer),
             ),
       if (midnight case final midnight?)
         (
@@ -94,6 +100,7 @@ class ScheduleList extends StatelessWidget {
           end: null,
           jamaah: null,
           highlighted: false,
+          passed: false,
         ),
     ];
     // Some sources (e.g. the Umm al-Qura Calendar) publish no jama'ah times.
@@ -188,6 +195,7 @@ double _width(BuildContext context, InlineSpan span) {
 typedef _StyleSet = ({
   TextStyle? regular,
   TextStyle? bold,
+  TextStyle? passed,
   TextStyle? faint,
   TextStyle? heading,
 });
@@ -199,6 +207,10 @@ _StyleSet _stylesOf(BuildContext context) {
     regular: withWeight(theme.textTheme.titleMedium, FontWeight.w400),
     // Measured bold, so a bold (next prayer) row never needs more room.
     bold: withWeight(theme.textTheme.titleMedium, FontWeight.w600),
+    passed: withWeight(
+      theme.textTheme.titleMedium,
+      FontWeight.w400,
+    )?.copyWith(color: colours.onSurfaceVariant),
     faint: theme.textTheme.bodyMedium?.copyWith(
       color: colours.onSurfaceVariant,
     ),
@@ -298,7 +310,11 @@ class _ScheduleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final colours = Theme.of(context).colorScheme;
-    final main = row.highlighted ? styles.bold : styles.regular;
+    final main = row.highlighted
+        ? styles.bold
+        : row.passed
+        ? styles.passed
+        : styles.regular;
     final label = switch (row.end) {
       final end? => text.timeSpan(row.start, end),
       null => row.start,

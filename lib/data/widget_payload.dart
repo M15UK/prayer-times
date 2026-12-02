@@ -33,7 +33,7 @@ Map<String, Object> widgetPayload({
   required AppLocalizations text,
   Set<Prayer> hidden = const {},
   ClockFormat clock = ClockFormat.phone,
-  AppColour colour = AppColour.teal,
+  AppColour colour = AppColour.sky,
 }) {
   final timetable = times.timetable;
   final zone = tz.getLocation(timetable.timeZone);
@@ -55,13 +55,8 @@ Map<String, Object> widgetPayload({
     // Display choices, left out when they are the defaults. With no
     // 'is24Hour', the widget follows the phone's own setting at each redraw.
     'is24Hour': ?clock.forced24Hour,
-    if (colour.widgetColours case final colours?)
-      'colours': {
-        'card': colours.card,
-        'pill': colours.pill,
-        'onPill': colours.onPill,
-        'icon': colours.icon,
-      },
+    // shortcut: Sky and Warm leave the widgets their own teal colours; the
+    // widgets step sends the styles' colours again under 'colours'.
     if (colour == AppColour.wallpaper) 'wallpaper': true,
     'days': [
       for (var i = 0; i < widgetDays; i++)

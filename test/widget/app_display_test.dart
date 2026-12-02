@@ -4,6 +4,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/display_settings.dart';
+import 'package:prayer_times/screens/app_theme.dart';
 import 'package:prayer_times/screens/home_screen.dart';
 
 import 'app_language_test.dart' show pumpApp;
@@ -23,33 +24,27 @@ void main() {
     expect(homeTheme(tester).brightness, Brightness.dark);
   });
 
-  testWidgets('grows the whole app from the chosen colour', (tester) async {
-    final display = DisplaySettings()..colour.value = AppColour.blue;
+  testWidgets('starts in Sky', (tester) async {
+    await pumpApp(tester, phoneLanguage: 'en');
+
+    expect(homeTheme(tester).extension<SkyColours>(), isNotNull);
+  });
+
+  testWidgets('dresses the whole app in Warm when chosen', (tester) async {
+    final display = DisplaySettings()..colour.value = AppColour.warm;
 
     await pumpApp(tester, phoneLanguage: 'en', display: display);
 
-    expect(
-      homeTheme(tester).colorScheme.primary,
-      ColorScheme.fromSeed(
-        seedColor: Colors.blue,
-        dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-      ).primary,
-    );
+    expect(homeTheme(tester).extension<SkyColours>(), isNull);
+    expect(homeTheme(tester).colorScheme.primary, const Color(0xFF0F7A62));
   });
 
-  testWidgets('is teal for wallpaper colours where the phone gives none', (
-    tester,
-  ) async {
+  testWidgets('looks like Warm for wallpaper colours where the phone gives '
+      'none', (tester) async {
     final display = DisplaySettings()..colour.value = AppColour.wallpaper;
 
     await pumpApp(tester, phoneLanguage: 'en', display: display);
 
-    expect(
-      homeTheme(tester).colorScheme.primary,
-      ColorScheme.fromSeed(
-        seedColor: Colors.teal,
-        dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-      ).primary,
-    );
+    expect(homeTheme(tester).colorScheme.primary, const Color(0xFF0F7A62));
   });
 }

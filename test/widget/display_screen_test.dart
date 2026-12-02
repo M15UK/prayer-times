@@ -39,14 +39,19 @@ void main() {
     expect(display.themeMode.value, ThemeMode.dark);
   });
 
-  testWidgets('chooses a colour, with no extra explanation', (tester) async {
+  testWidgets('chooses a style: Sky, Warm or wallpaper colours, with no '
+      'extra explanation', (tester) async {
     final display = await pumpDisplay(tester);
 
+    expect(find.text('Style'), findsOneWidget);
+    expect(find.text('Sky'), findsOneWidget);
+    expect(find.text('Wallpaper colours'), findsOneWidget);
+    expect(find.text('Teal'), findsNothing); // the old colours are gone
     expect(find.textContaining('Android 12'), findsNothing);
-    await tester.tap(find.text('Blue'));
+    await tester.tap(find.text('Warm'));
     await tester.pump();
 
-    expect(display.colour.value, AppColour.blue);
+    expect(display.colour.value, AppColour.warm);
   });
 
   testWidgets('chooses 12- or 24-hour time', (tester) async {
