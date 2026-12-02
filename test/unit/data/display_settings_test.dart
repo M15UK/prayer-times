@@ -82,6 +82,21 @@ void main() {
       expect(body?.fontFamilyFallback, contains(appFont));
     });
 
+    test("follows the phone's Bold Text setting, which the Arabic font only "
+        'shows when told', () {
+      final bold = withBoldText(
+        appTheme(AppColour.teal, Brightness.dark, null),
+      );
+
+      for (final style in [
+        bold.textTheme.bodyMedium,
+        bold.textTheme.titleLarge,
+      ]) {
+        expect(style?.fontWeight, FontWeight.w700);
+        expect(style?.fontVariations, [const FontVariation('wght', 700)]);
+      }
+    });
+
     test('keeps the chosen colour rich: the header card is the colour '
         'itself, not a washed-out tint', () {
       final card = appTheme(

@@ -217,6 +217,10 @@ class PrayerTimesApp extends StatelessWidget {
           ),
           // System: the phone's own light/dark setting picks between them.
           themeMode: display.themeMode.value,
+          // The phone's Bold Text setting reaches the Arabic font too.
+          builder: (context, child) => MediaQuery.boldTextOf(context)
+              ? Theme(data: withBoldText(Theme.of(context)), child: child!)
+              : child!,
           // Started by a full-screen alert: its page on top from the first
           // frame, so the home screen is never shown over the lock screen.
           // (Flutter takes either a home page or a list of first pages.)

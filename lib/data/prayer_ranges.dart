@@ -35,7 +35,7 @@ tz.TZDateTime? prayerEnd(
   };
 }
 
-/// Islamic midnight after [date]'s Isha. Null with no next day to find it
+/// Midnight after [date]'s Isha. Null with no next day to find it
 /// from, or on a far-north summer night so short that midnight would come
 /// before Isha even starts.
 tz.TZDateTime? _ishaMidnight(Timetable timetable, String date) {

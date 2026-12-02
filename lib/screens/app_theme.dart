@@ -62,3 +62,30 @@ TextTheme _weighted(TextTheme theme) => TextTheme(
   labelMedium: _matchWeight(theme.labelMedium),
   labelSmall: _matchWeight(theme.labelSmall),
 );
+
+/// [theme] with every style bold, for the phone's Bold Text setting: the
+/// Arabic font is a variable font, so it only draws bolder when told.
+ThemeData withBoldText(ThemeData theme) {
+  TextStyle? bold(TextStyle? style) => withWeight(style, FontWeight.w700);
+  TextTheme bolded(TextTheme t) => TextTheme(
+    displayLarge: bold(t.displayLarge),
+    displayMedium: bold(t.displayMedium),
+    displaySmall: bold(t.displaySmall),
+    headlineLarge: bold(t.headlineLarge),
+    headlineMedium: bold(t.headlineMedium),
+    headlineSmall: bold(t.headlineSmall),
+    titleLarge: bold(t.titleLarge),
+    titleMedium: bold(t.titleMedium),
+    titleSmall: bold(t.titleSmall),
+    bodyLarge: bold(t.bodyLarge),
+    bodyMedium: bold(t.bodyMedium),
+    bodySmall: bold(t.bodySmall),
+    labelLarge: bold(t.labelLarge),
+    labelMedium: bold(t.labelMedium),
+    labelSmall: bold(t.labelSmall),
+  );
+  return theme.copyWith(
+    textTheme: bolded(theme.textTheme),
+    primaryTextTheme: bolded(theme.primaryTextTheme),
+  );
+}

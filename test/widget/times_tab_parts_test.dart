@@ -176,4 +176,35 @@ void main() {
     expect(find.byIcon(midnightIcon), findsOneWidget);
     expect(find.byType(Divider), findsNothing);
   });
+
+  testWidgets("at large text sizes the rows stack, and jama'ah keeps its "
+      'label', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+          child: Scaffold(
+            body: ListView(
+              children: [
+                ScheduleList(
+                  day: sampleTimetable().days['2026-10-25']!,
+                  asr: AsrMethod.standard,
+                  ends: const {Prayer.fajr: '06:39'},
+                  highlight: null,
+                  is24Hour: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text("Jama'ah 05:24"), findsOneWidget);
+    expect(find.text("JAMA'AH"), findsNothing); // no column heading
+    expect(tester.takeException(), isNull);
+  });
 }

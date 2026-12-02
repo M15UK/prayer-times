@@ -1,5 +1,5 @@
 /// Times worked out from a day's prayer times: Imsak, the end of Suhoor,
-/// the times voluntary prayer is forbidden, Islamic midnight and the last
+/// the times voluntary prayer is forbidden, midnight and the last
 /// third of the night. No source publishes them, so the app always shows
 /// them as worked out. The minutes are scholars' estimates, chosen by the
 /// user in Step 11 (see the sources there).

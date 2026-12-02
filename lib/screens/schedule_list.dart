@@ -168,6 +168,8 @@ class _ScheduleRow extends StatelessWidget {
       color: colours.onSurfaceVariant,
     );
     final jamaahCell = switch (jamaah) {
+      // Stacked, there's no column heading, so the time says what it is.
+      final time? when stacked => ClockText(text.jamaahAt(time), style: faint),
       final time? => Semantics(
         label: text.jamaahAt(time),
         excludeSemantics: true,

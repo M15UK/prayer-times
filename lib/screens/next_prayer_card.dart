@@ -24,8 +24,9 @@ class NextPrayerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (:prayer, :start) = next ?? (prayer: null, start: null);
-    if (prayer == null || start == null) return const SizedBox.shrink();
+    final next = this.next;
+    if (next == null) return const SizedBox.shrink();
+    final (:prayer, :start) = next;
     final text = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colour = theme.colorScheme.onPrimaryContainer;

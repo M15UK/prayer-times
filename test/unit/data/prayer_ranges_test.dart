@@ -30,7 +30,7 @@ void main() {
       expect(end(Prayer.dhuhr, asr: AsrMethod.hanafi), '14:57');
     });
 
-    test('Isha at Islamic midnight', () {
+    test('Isha at midnight', () {
       expect(end(Prayer.isha), '22:57');
     });
 
