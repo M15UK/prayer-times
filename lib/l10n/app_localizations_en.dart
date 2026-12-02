@@ -554,13 +554,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextPrayerLabel => 'Next prayer';
 
   @override
-  String get todaysTimes => 'Today\'s times';
-
-  @override
-  String get endsWorkedOut =>
-      'End times and Islamic midnight are worked out from the start times.';
-
-  @override
   String jamaahAt(String time) {
     return 'Jama\'ah $time';
   }
@@ -573,7 +566,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Prayer Times: official timetables in London and Saudi Arabia, and clearly labelled calculated times elsewhere. In English and Arabic. https://github.com/M15UK/prayer-times';
 
   @override
-  String get privacyPolicy => 'Privacy policy';
+  String get privacyPolicy => 'Privacy and sources';
 
   @override
   String get privacyKeepsTitle => 'What the app keeps';
@@ -608,4 +601,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMinuteChanges => 'None';
+
+  @override
+  String get aboutTheseTimes => 'About these times';
+
+  @override
+  String get timesInfo =>
+      'End times and Islamic midnight are worked out from the start times; the source doesn\'t publish them. The faint times at the end of a row are jama\'ah times. Hijri dates follow the Umm al-Qura calendar.';
+
+  @override
+  String get sourcesTitle => 'Where the times come from';
+
+  @override
+  String get sources =>
+      'London: London Unified Prayer Timetable (East London Mosque), used with their permission. Saudi Arabia: Umm al-Qura Calendar, by King Abdulaziz City for Science and Technology (KACST), used with its permission. Anywhere else, the times are worked out on this phone and labelled Calculated.';
 }

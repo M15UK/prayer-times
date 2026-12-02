@@ -4,10 +4,14 @@ import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/l10n/format_clock.dart';
 import 'package:prayer_times/l10n/prayer_name.dart';
+import 'package:prayer_times/screens/clock_text.dart';
+
+/// The jama'ah column's width, so its times line up under its heading.
+const _jamaahWidth = 72.0;
 
 /// Today's times, one row each: a prayer from its start to its end (sunrise
-/// and Islamic midnight are single times), with its jama'ah time under it
-/// where the source publishes one.
+/// and Islamic midnight are single times), with its jama'ah time in a small,
+/// faint column at the end where the source publishes them.
 class ScheduleList extends StatelessWidget {
   const ScheduleList({
     super.key,
@@ -41,8 +45,33 @@ class ScheduleList extends StatelessWidget {
     final text = AppLocalizations.of(context);
     String clock(String time) =>
         formatClock(time, is24Hour: is24Hour, text: text);
+    // Some sources (e.g. the Umm al-Qura Calendar) publish no jama'ah times.
+    final hasJamaah = day.jamaah.isNotEmpty;
+    final faint = Theme.of(context).textTheme.labelSmall?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      letterSpacing: 1.2,
+    );
     return Column(
       children: [
+        if (hasJamaah)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                const Spacer(),
+                SizedBox(
+                  width: _jamaahWidth,
+                  child: ExcludeSemantics(
+                    child: Text(
+                      text.jamaahHeader.toUpperCase(),
+                      style: faint,
+                      textAlign: TextAlign.end,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         for (final prayer in Prayer.values)
           if (!hidden.contains(prayer))
             if (day.startOf(prayer, asr) case final start?)
@@ -53,35 +82,46 @@ class ScheduleList extends StatelessWidget {
                   null => clock(start),
                 },
                 jamaah: switch (day.jamaah[prayer]) {
-                  final time? => text.jamaahAt(clock(time)),
+                  final time? => clock(time),
                   null => null,
                 },
+                jamaahColumn: hasJamaah,
                 highlighted: prayer == highlight,
               ),
         if (midnight case final midnight?)
-          _ScheduleRow(name: text.islamicMidnight, times: clock(midnight)),
+          _ScheduleRow(
+            name: text.islamicMidnight,
+            times: clock(midnight),
+            jamaahColumn: hasJamaah,
+          ),
       ],
     );
   }
 }
 
-/// A dot, the name, and its times on the other side, read out as one.
+/// A dot, the name, its times, and (in its own column) its jama'ah time,
+/// read out as one.
 class _ScheduleRow extends StatelessWidget {
   const _ScheduleRow({
     required this.name,
     required this.times,
     this.jamaah,
+    this.jamaahColumn = false,
     this.highlighted = false,
   });
 
   final String name;
   final String times;
   final String? jamaah;
+
+  /// True when the list has a jama'ah column, so every row leaves room.
+  final bool jamaahColumn;
   final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final text = AppLocalizations.of(context);
     return MergeSemantics(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -91,26 +131,44 @@ class _ScheduleRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               )
             : null,
-        child: Row(
-          children: [
-            ExcludeSemantics(
-              child: Icon(
-                Icons.circle,
-                size: 8,
-                color: theme.colorScheme.primary,
+        child: LayoutBuilder(
+          builder: (context, row) => Row(
+            children: [
+              ExcludeSemantics(
+                child: Icon(
+                  Icons.circle,
+                  size: 8,
+                  color: theme.colorScheme.primary,
+                ),
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(child: Text(name, style: theme.textTheme.titleMedium)),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(times, style: theme.textTheme.titleMedium),
-                if (jamaah case final jamaah?)
-                  Text(jamaah, style: theme.textTheme.bodySmall),
-              ],
-            ),
-          ],
+              const SizedBox(width: 16),
+              Expanded(child: Text(name, style: theme.textTheme.titleMedium)),
+              FitAtEnd(
+                rowWidth: row.maxWidth,
+                child: ClockText(times, style: theme.textTheme.titleMedium),
+              ),
+              if (jamaahColumn)
+                SizedBox(
+                  width: _jamaahWidth,
+                  child: switch (jamaah) {
+                    final time? => Semantics(
+                      label: text.jamaahAt(time),
+                      excludeSemantics: true,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: ClockText(
+                          time,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ),
+                    null => null,
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );

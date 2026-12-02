@@ -65,8 +65,20 @@ void main() {
         ColorScheme.fromSeed(
           seedColor: Colors.blue,
           brightness: Brightness.dark,
+          dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
         ).primary,
       );
+    });
+
+    test('keeps the chosen colour rich: the header card is the colour '
+        'itself, not a washed-out tint', () {
+      final card = appTheme(
+        AppColour.teal,
+        Brightness.dark,
+        null,
+      ).colorScheme.primaryContainer;
+
+      expect(HSVColor.fromColor(card).saturation, greaterThan(0.5));
     });
   });
 

@@ -551,13 +551,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nextPrayerLabel => 'الصلاة القادمة';
 
   @override
-  String get todaysTimes => 'أوقات اليوم';
-
-  @override
-  String get endsWorkedOut =>
-      'أوقات الانتهاء ومنتصف الليل الشرعي محسوبة من أوقات البدء.';
-
-  @override
   String jamaahAt(String time) {
     return 'الجماعة $time';
   }
@@ -570,7 +563,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'مواقيت الصلاة: الجداول الرسمية في لندن والسعودية، وأوقات محسوبة مذكور أنها محسوبة في غيرهما. بالعربية والإنجليزية. https://github.com/M15UK/prayer-times';
 
   @override
-  String get privacyPolicy => 'سياسة الخصوصية';
+  String get privacyPolicy => 'الخصوصية والمصادر';
 
   @override
   String get privacyKeepsTitle => 'ما يحفظه التطبيق';
@@ -605,4 +598,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noMinuteChanges => 'لا يوجد';
+
+  @override
+  String get aboutTheseTimes => 'عن هذه الأوقات';
+
+  @override
+  String get timesInfo =>
+      'أوقات الانتهاء ومنتصف الليل الشرعي محسوبة من أوقات البدء، ولا ينشرها المصدر. والأوقات الباهتة في طرف كل سطر هي أوقات الجماعة. والتاريخ الهجري حسب تقويم أم القرى.';
+
+  @override
+  String get sourcesTitle => 'مصدر الأوقات';
+
+  @override
+  String get sources =>
+      'لندن: جدول لندن الموحد لمواقيت الصلاة (مسجد شرق لندن)، بإذن منهم. السعودية: تقويم أم القرى، من مدينة الملك عبدالعزيز للعلوم والتقنية، بإذنها. وفي غيرهما تُحسب الأوقات على هذا الهاتف ويُذكر أنها محسوبة.';
 }

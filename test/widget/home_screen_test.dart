@@ -126,13 +126,15 @@ void main() {
       findsOneWidget,
     );
     expect(inTable('05:04–06:39'), findsOneWidget); // Fajr until sunrise
-    expect(inTable("Jama'ah 19:30"), findsOneWidget); // Isha jama'ah
+    expect(inTable('19:30'), findsOneWidget); // Isha jama'ah
     expect(inTable('14:17–16:50'), findsOneWidget); // Standard Asr
     expect(find.textContaining('14:57'), findsNothing); // Hanafi by choice
-    expect(find.text('Next prayer'), findsOneWidget);
+    expect(find.text('NEXT PRAYER'), findsOneWidget);
     expect(find.text('2:08:00'), findsOneWidget);
-    expect(find.text('Sunday 25 October 2026'), findsOneWidget);
-    expect(find.textContaining('14 Jumada al-Ula 1448 AH'), findsOneWidget);
+    expect(
+      find.text('Sun 25 Oct · 14 Jumada al-Ula 1448 AH'),
+      findsOneWidget, // both dates on one line
+    );
   });
 
   group('the prayer screen', () {
@@ -146,7 +148,7 @@ void main() {
     ) async {
       await pumpHome(tester); // 12:09: Dhuhr runs until Asr at 14:17
 
-      expect(inCard('Now'), findsOneWidget);
+      expect(inCard('NOW'), findsOneWidget);
       expect(inCard('Dhuhr'), findsOneWidget);
       expect(inCard('until 14:17'), findsOneWidget);
       expect(inCard('14:17–16:50'), findsOneWidget); // Asr, next
@@ -176,7 +178,7 @@ void main() {
         'sunrise', (tester) async {
       await pumpHome(tester, now: DateTime.utc(2026, 10, 25, 9));
 
-      expect(inCard('Ended'), findsOneWidget);
+      expect(inCard('ENDED'), findsOneWidget);
       expect(inCard('Fajr'), findsOneWidget);
       expect(inCard('06:39'), findsOneWidget);
       expect(inCard('2:50:00'), findsOneWidget); // until Dhuhr
@@ -186,7 +188,7 @@ void main() {
         'note about Fajr', (tester) async {
       await pumpHome(tester, now: DateTime.utc(2026, 10, 25, 23, 30));
 
-      expect(inCard('Ended'), findsOneWidget);
+      expect(inCard('ENDED'), findsOneWidget);
       expect(inCard('Isha'), findsOneWidget);
       expect(inCard('22:57'), findsOneWidget);
       expect(find.textContaining('Many scholars'), findsNothing);
@@ -201,14 +203,17 @@ void main() {
       expect(inTable('14:17–16:50'), findsOneWidget); // Asr, until Maghrib
       expect(inTable('16:50–18:17'), findsOneWidget); // Maghrib, until Isha
       expect(inTable('18:17–22:57'), findsOneWidget); // Isha, until midnight
+      expect(find.textContaining('Many scholars'), findsNothing);
+
+      // The info button says the ends are worked out, not published.
+      await tester.tap(find.byTooltip('About these times'));
+      await finishTransition(tester);
       expect(
-        find.text(
-          'End times and Islamic midnight are worked out from the start '
-          'times.',
+        find.textContaining(
+          'End times and Islamic midnight are worked out from the start times',
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('Many scholars'), findsNothing);
     });
 
     testWidgets('shows midnight in the list, and the other worked-out times '
@@ -316,7 +321,7 @@ void main() {
       await pumpHome(tester, display: display);
 
       expect(inTable('2:17 PM–4:50 PM'), findsOneWidget); // Asr
-      expect(inTable("Jama'ah 3:15 PM"), findsOneWidget); // Asr jama'ah
+      expect(inTable('3:15 PM'), findsOneWidget); // Asr jama'ah
       expect(find.textContaining('14:17'), findsNothing);
       expect(
         find.bySemanticsLabel(RegExp(r'^Asr\s+2:17 PM–4:50 PM')),

@@ -111,8 +111,6 @@ class TimesTab extends StatelessWidget {
             _ => null,
           },
         ),
-        const SizedBox(height: 8),
-        Text(text.endsWorkedOut, style: smallText),
         // Hanafi chosen, but this source only publishes the standard Asr.
         if (asr == AsrMethod.hanafi && day.asrHanafi == null)
           Text(text.hanafiNotPublished, style: smallText),
@@ -167,7 +165,12 @@ class _PlaceCard extends StatelessWidget {
           ),
         ),
         title: Text(place?.nameFor(text.localeName) ?? text.yourLocation),
-        subtitle: Text(sourceLine(timetable, text)),
+        // The exact credit London and KACST agreed to, kept whole but quiet.
+        subtitle: Text(
+          sourceLine(timetable, text),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: colours.onSurfaceVariant),
+        ),
         trailing: const Icon(Icons.chevron_right),
         onTap: onPressed,
       ),
@@ -175,8 +178,9 @@ class _PlaceCard extends StatelessWidget {
   }
 }
 
-/// "Today's times", the Gregorian and Umm al-Qura Hijri dates, and a button
-/// to choose which times show.
+/// Today's Gregorian and Umm al-Qura Hijri dates on one line, a button that
+/// explains the times (which are worked out, and the jama'ah column), and a
+/// button to choose which times show.
 class _ScheduleHeading extends StatelessWidget {
   const _ScheduleHeading({required this.date, required this.onChooseTimes});
 
@@ -196,23 +200,33 @@ class _ScheduleHeading extends StatelessWidget {
       hijri.hYear,
     );
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 12, bottom: 8),
+      padding: const EdgeInsetsDirectional.only(start: 12),
       child: Row(
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(text.todaysTimes, style: textTheme.titleSmall),
-                Text(
-                  DateFormat('EEEE d MMMM y', text.localeName).format(date),
-                  style: textTheme.bodyMedium,
-                ),
-                Text(
-                  '$hijriDate · ${text.ummAlQuraCalendar}',
-                  style: textTheme.bodySmall,
-                ),
-              ],
+            child: Text(
+              '${DateFormat('EEE d MMM', text.localeName).format(date)}'
+              ' · $hijriDate',
+              style: textTheme.titleSmall,
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            tooltip: text.aboutTheseTimes,
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(text.aboutTheseTimes),
+                content: Text(text.timesInfo),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(
+                      MaterialLocalizations.of(context).okButtonLabel,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           IconButton(

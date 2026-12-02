@@ -30,7 +30,10 @@ void main() {
 
     expect(
       homeTheme(tester).colorScheme.primary,
-      ColorScheme.fromSeed(seedColor: Colors.blue).primary,
+      ColorScheme.fromSeed(
+        seedColor: Colors.blue,
+        dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+      ).primary,
     );
   });
 
@@ -43,7 +46,10 @@ void main() {
 
     expect(
       homeTheme(tester).colorScheme.primary,
-      ColorScheme.fromSeed(seedColor: Colors.teal).primary,
+      ColorScheme.fromSeed(
+        seedColor: Colors.teal,
+        dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+      ).primary,
     );
   });
 }

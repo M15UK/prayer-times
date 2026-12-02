@@ -7,6 +7,7 @@ import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/l10n/format_clock.dart';
 import 'package:prayer_times/l10n/prayer_name.dart';
+import 'package:prayer_times/screens/clock_text.dart';
 
 /// The next prayer: when it starts and, if known, when its time ends.
 typedef NextPrayerSpan = ({
@@ -93,29 +94,52 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colour = Theme.of(context).colorScheme.onPrimaryContainer;
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: textTheme.labelMedium),
-                  Text(prayer, style: textTheme.headlineSmall),
-                ],
+        child: LayoutBuilder(
+          builder: (context, row) => Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Small, spaced capitals (Arabic has none, so it's unchanged).
+                    Text(
+                      label.toUpperCase(),
+                      style: textTheme.labelMedium?.copyWith(
+                        letterSpacing: 1.4,
+                        color: colour.withValues(alpha: 0.7),
+                      ),
+                    ),
+                    Text(
+                      prayer,
+                      style: textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(lines.first, style: textTheme.titleLarge),
-                for (final line in lines.skip(1))
-                  Text(line, style: textTheme.bodyLarge),
-              ],
-            ),
-          ],
+              FitAtEnd(
+                rowWidth: row.maxWidth,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    ClockText(lines.first, style: textTheme.titleLarge),
+                    for (final line in lines.skip(1))
+                      ClockText(
+                        line,
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: colour.withValues(alpha: 0.8),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

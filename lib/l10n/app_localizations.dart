@@ -938,18 +938,6 @@ abstract class AppLocalizations {
   /// **'Next prayer'**
   String get nextPrayerLabel;
 
-  /// Heading over the list of today's times.
-  ///
-  /// In en, this message translates to:
-  /// **'Today\'s times'**
-  String get todaysTimes;
-
-  /// Under the times list: the ends are not published by the source.
-  ///
-  /// In en, this message translates to:
-  /// **'End times and Islamic midnight are worked out from the start times.'**
-  String get endsWorkedOut;
-
   /// Under a prayer's times: its congregation time.
   ///
   /// In en, this message translates to:
@@ -971,7 +959,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicy.
   ///
   /// In en, this message translates to:
-  /// **'Privacy policy'**
+  /// **'Privacy and sources'**
   String get privacyPolicy;
 
   /// No description provided for @privacyKeepsTitle.
@@ -1033,6 +1021,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None'**
   String get noMinuteChanges;
+
+  /// No description provided for @aboutTheseTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'About these times'**
+  String get aboutTheseTimes;
+
+  /// Shown by the info button on the Times tab. Must say the ends and midnight are worked out, not published.
+  ///
+  /// In en, this message translates to:
+  /// **'End times and Islamic midnight are worked out from the start times; the source doesn\'t publish them. The faint times at the end of a row are jama\'ah times. Hijri dates follow the Umm al-Qura calendar.'**
+  String get timesInfo;
+
+  /// No description provided for @sourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the times come from'**
+  String get sourcesTitle;
+
+  /// Full credits as agreed with London Unified and KACST. Keep the names exact.
+  ///
+  /// In en, this message translates to:
+  /// **'London: London Unified Prayer Timetable (East London Mosque), used with their permission. Saudi Arabia: Umm al-Qura Calendar, by King Abdulaziz City for Science and Technology (KACST), used with its permission. Anywhere else, the times are worked out on this phone and labelled Calculated.'**
+  String get sources;
 }
 
 class _AppLocalizationsDelegate

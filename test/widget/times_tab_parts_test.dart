@@ -5,6 +5,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
+import 'package:prayer_times/screens/clock_text.dart';
 import 'package:prayer_times/screens/now_next_card.dart';
 import 'package:prayer_times/screens/schedule_list.dart';
 
@@ -51,7 +52,9 @@ void main() {
       expect(find.text('18:17–23:01'), findsOneWidget); // Isha
       expect(find.text('Islamic midnight'), findsOneWidget);
       expect(find.text('23:01'), findsOneWidget);
-      expect(find.text("Jama'ah 05:24"), findsOneWidget);
+      // Jama'ah in its own faint column, headed once, and read out in full.
+      expect(find.text("JAMA'AH"), findsOneWidget);
+      expect(find.text('05:24'), findsOneWidget);
       expect(
         find.bySemanticsLabel(RegExp(r"^Fajr\s+05:04–06:39\s+Jama'ah 05:24$")),
         findsOneWidget,
@@ -98,10 +101,10 @@ void main() {
         ),
       );
 
-      expect(find.text('Now'), findsOneWidget);
+      expect(find.text('NOW'), findsOneWidget);
       expect(find.text('Asr'), findsOneWidget);
       expect(find.text('until 16:50'), findsOneWidget);
-      expect(find.text('Next prayer'), findsOneWidget);
+      expect(find.text('NEXT PRAYER'), findsOneWidget);
       expect(find.text('Maghrib'), findsOneWidget);
       expect(find.text('2:20:00'), findsOneWidget);
       expect(find.text('16:50–18:17'), findsOneWidget);
@@ -121,10 +124,23 @@ void main() {
         ),
       );
 
-      expect(find.text('Ended'), findsOneWidget);
+      expect(find.text('ENDED'), findsOneWidget);
       expect(find.text('Isha'), findsOneWidget);
       expect(find.text('11:01 PM'), findsOneWidget);
-      expect(find.text('Next prayer'), findsNothing);
+      expect(find.text('NEXT PRAYER'), findsNothing);
     });
+  });
+
+  testWidgets('shows AM and PM smaller and fainter than the digits', (
+    tester,
+  ) async {
+    await pumpIn(tester, const ClockText('6:00 AM–7:42 AM'));
+
+    final text = tester.widget<Text>(find.text('6:00 AM–7:42 AM'));
+    final spans = (text.textSpan! as TextSpan).children!.cast<TextSpan>();
+    final digits = spans.firstWhere((span) => span.text == '6:00');
+    final marker = spans.firstWhere((span) => span.text == ' AM');
+    expect(marker.style?.fontSize, isNotNull);
+    expect(digits.style, isNull); // the base style, full size
   });
 }

@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:prayer_times/l10n/app_localizations.dart';
 
-/// What the app keeps and sends, in plain words. It must stay true to the
-/// code: a rough location on the phone only, and timetable files from our
-/// GitHub Pages site (lib/data/timetable_repository.dart).
+/// Where the times come from, with each source's full credit, then what the
+/// app keeps and sends, in plain words. It must stay true to the code: a
+/// rough location on the phone only, and timetable files from our GitHub
+/// Pages site (lib/data/timetable_repository.dart).
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
 
@@ -13,6 +14,7 @@ class PrivacyScreen extends StatelessWidget {
     final text = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final sections = [
+      (text.sourcesTitle, text.sources),
       (text.privacyKeepsTitle, text.privacyKeeps),
       (text.privacyLocationTitle, text.privacyLocation),
       (text.privacySendsTitle, text.privacySends),

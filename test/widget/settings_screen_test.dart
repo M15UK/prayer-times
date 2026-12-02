@@ -54,7 +54,7 @@ void main() {
       'Location',
       'Display',
       'Share the app',
-      'Privacy policy',
+      'Privacy and sources',
     ]) {
       expect(find.text(row), findsOneWidget);
     }
@@ -95,19 +95,23 @@ void main() {
       'the phone', (tester) async {
     await pumpSettings(tester);
 
-    await open(tester, 'Privacy policy');
+    await open(tester, 'Privacy and sources');
 
     expect(
       find.textContaining('Your location never leaves the phone'),
       findsOneWidget,
     );
     expect(find.textContaining('No accounts, no ads'), findsOneWidget);
+    expect(
+      find.textContaining('Umm al-Qura Calendar, by King Abdulaziz City'),
+      findsOneWidget, // the full credits
+    );
   });
 
   testWidgets('speaks Arabic', (tester) async {
     await pumpSettings(tester, locale: const Locale('ar'));
 
     expect(find.text('مشاركة التطبيق'), findsOneWidget);
-    expect(find.text('سياسة الخصوصية'), findsOneWidget);
+    expect(find.text('الخصوصية والمصادر'), findsOneWidget);
   });
 }
