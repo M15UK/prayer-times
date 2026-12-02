@@ -72,6 +72,17 @@ void main() {
     );
   });
 
+  test(
+    'a saved Shia method, no longer offered, goes back to automatic',
+    () async {
+      for (final removed in ['tehran', 'jafari']) {
+        final storage = await storageWith({'calculationMethod': removed});
+
+        expect(CalculationSettings.saved(storage).current.method, isNull);
+      }
+    },
+  );
+
   test('ignores minute changes for times it does not know', () async {
     final storage = await storageWith({'minuteChanges': '{"tahajjud": 2}'});
 

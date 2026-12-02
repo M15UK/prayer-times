@@ -32,7 +32,7 @@
   "nextPrayerIn": "{prayer} بعد {countdown}",
   "source": "المصدر: {name}",
   "calculatedWith": "محسوبة على هذا الجهاز (طريقة {method})",
-  "methodName": "{method, select, algerian{الجزائر} dubai{دبي} egyptian{الهيئة المصرية العامة للمساحة} france{اتحاد المنظمات الإسلامية في فرنسا} gulfRegion{منطقة الخليج} indonesian{إندونيسيا} jafari{الجعفرية} jordan{الأردن} karachi{جامعة العلوم الإسلامية بكراتشي} kuwait{الكويت} moonsightingCommittee{لجنة رؤية الهلال} morocco{المغرب} muslimWorldLeague{رابطة العالم الإسلامي} northAmerica{الجمعية الإسلامية لأمريكا الشمالية} portugal{البرتغال} qatar{قطر} russia{روسيا} singapore{سنغافورة} tehran{طهران} tunisia{تونس} turkiye{الشؤون الدينية التركية} ummAlQura{أم القرى} custom{مخصّصة} other{}}",
+  "methodName": "{method, select, algerian{الجزائر} chechnya{الإدارة الدينية لمسلمي الشيشان} dubai{دبي} egyptian{الهيئة المصرية العامة للمساحة} france{اتحاد المنظمات الإسلامية في فرنسا} gulfRegion{منطقة الخليج} indonesian{إندونيسيا} iraqSunniEndowment{ديوان الوقف السني في العراق} jakim{إدارة التنمية الإسلامية الماليزية (جاكيم)} jordan{الأردن} karachi{جامعة العلوم الإسلامية بكراتشي} kurdistan{وزارة الأوقاف في إقليم كوردستان} kuwait{الكويت} moonsightingCommittee{لجنة رؤية الهلال} morocco{المغرب} muslimWorldLeague{رابطة العالم الإسلامي} northAmerica{الجمعية الإسلامية لأمريكا الشمالية} portugal{البرتغال} qatar{قطر} russia{روسيا} russiaDumRf{الإدارة الدينية لمسلمي روسيا الاتحادية} singapore{سنغافورة} tatarstan{الإدارة الدينية لمسلمي تتارستان} tunisia{تونس} turkishCalendar{التقويم التركي التقليدي} turkiye{الشؤون الدينية التركية} ummAlQura{أم القرى} custom{مخصّصة} other{}}",
   "adjustedFrom": "معدّلة: {changes} عن {source}",
   "minuteChange": "{prayer} {change} د",
   "listSeparator": "، ",

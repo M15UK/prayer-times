@@ -293,7 +293,7 @@ abstract class AppLocalizations {
   /// A calculation method's name, as listed and inside calculatedWith; method is its id.
   ///
   /// In en, this message translates to:
-  /// **'{method, select, algerian{Algerian} dubai{Dubai} egyptian{Egyptian} france{French UOIF} gulfRegion{Gulf} indonesian{Indonesian} jafari{Jafari} jordan{Jordanian} karachi{Karachi} kuwait{Kuwaiti} moonsightingCommittee{Moonsighting Committee} morocco{Moroccan} muslimWorldLeague{Muslim World League} northAmerica{ISNA} portugal{Portuguese} qatar{Qatari} russia{Russian} singapore{Singapore} tehran{Tehran} tunisia{Tunisian} turkiye{Turkish Diyanet} ummAlQura{Umm al-Qura} custom{Custom} other{}}'**
+  /// **'{method, select, algerian{Algerian} chechnya{Chechen Republic Muftiate} dubai{Dubai} egyptian{Egyptian} france{French UOIF} gulfRegion{Gulf} indonesian{Indonesian} iraqSunniEndowment{Sunni Endowment Office, Iraq} jakim{JAKIM, Malaysia} jordan{Jordanian} karachi{Karachi} kurdistan{Kurdistan Region Ministry of Endowments} kuwait{Kuwaiti} moonsightingCommittee{Moonsighting Committee} morocco{Moroccan} muslimWorldLeague{Muslim World League} northAmerica{ISNA} portugal{Portuguese} qatar{Qatari} russia{Russian} russiaDumRf{Russian Federation Muftiate (DUM RF)} singapore{Singapore} tatarstan{Tatarstan Muftiate} tunisia{Tunisian} turkishCalendar{Traditional Turkish calendar} turkiye{Turkish Diyanet} ummAlQura{Umm al-Qura} custom{Custom} other{}}'**
   String methodName(String method);
 
   /// Source label for times the user moved by some minutes. Must always say they are adjusted.

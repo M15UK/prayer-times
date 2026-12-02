@@ -69,6 +69,23 @@ Researched 25 October 2026. Every claim links to where it came from. Anything no
 
 - [`adhan_dart`](https://pub.dev/packages/adhan_dart) 2.0.1: a port of the Adhan JavaScript library, MIT licence, published 5 months ago, 160 pub points. It supports Umm al-Qura, Muslim World League, Moonsighting Committee and more, Shafi'i and Hanafi Asr, and three high-latitude rules.
 - Not chosen: [`adhan`](https://pub.dev/packages/adhan), last published about 3 years ago.
+- The app offers the library's Sunni methods only. Its two Shia methods (Tehran and Jafari) were removed on 2 December 2026, at the user's request.
+
+## Methods whose angles are not confirmed (2 December 2026)
+
+The user asked for the extra methods a friend's prayer app offers. The friend agreed that we may study his app's code to learn from it, and the angles below are the ones it uses. We searched for each organisation's own published angles and could not find them, so the method list labels these **"Angles not confirmed by the organisation"**. None of the friend's code, text, icons or logos is used.
+
+| Method | Fajr | Isha | What we could check |
+|---|---|---|---|
+| JAKIM (Malaysia) | 18° | 18° | Fajr: Malaysia's national council (MKI, 116th meeting, November 2019) moved Subuh to 18° ([Berita Harian, 2020](https://www.bharian.com.my/amp/rencana/komentar/2020/05/691723/bhplus)). Isha: not found. |
+| Sunni Endowment Office (Iraq) | 18° | 17° | Iraqi university studies use 18° and 17° for Baghdad ([University of Baghdad, 2022](https://ijs.uobaghdad.edu.iq/index.php/eijs/article/download/5782/2850/74818)); the Endowment's own angles: not found. |
+| Traditional Turkish calendar | 19° | 17° | Fajr at 19° was Turkey's calendar method before 1983 ([Türkiye gazetesi](https://www.turkiyegazetesi.com.tr/yazarlar/prof-dr-ahmet-simsirgil/618288.aspx)). Isha: not found. |
+| Kurdistan Region Ministry of Endowments | 16° | 13° | Not found. The ministry publishes an official timetable but not its angles ([Shafaq News, 2025](https://www.shafaq.com/ar/كوردســتانيات/ا-وقاف-كوردستان-تصدر-10-ا-رشادات-لتنظيم-العبادات-في-رمضان)). |
+| Tatarstan Muftiate | 18° | 15° | Not found. |
+| Russian Federation Muftiate (DUM RF) | 18° | 15° | Not found. |
+| Chechen Republic Muftiate | 14.5° | 17° | Not found. |
+
+The friend's app also adds a few minutes to some of these times. We left those out, because we could not tell with confidence which prayer each one belongs to.
 
 ## UK summer Fajr and Isha (calculated times only)
 
