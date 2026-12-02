@@ -68,7 +68,7 @@ void main() {
 
     await open(tester, 'Prayer calculation');
 
-    expect(find.text('Hanafi'), findsOneWidget);
+    expect(find.text('Asr time'), findsOneWidget);
   });
 
   testWidgets('opens the Display page, which has the language too', (

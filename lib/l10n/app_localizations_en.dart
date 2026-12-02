@@ -333,17 +333,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerCalculation => 'Prayer calculation';
 
   @override
-  String get officialFirst => 'Official timetables first';
-
-  @override
-  String get officialFirstOn =>
-      'Official times where there\'s one (London, Saudi Arabia); your method everywhere else';
-
-  @override
-  String get officialFirstOff =>
-      'Your method everywhere, always labelled Calculated';
-
-  @override
   String get method => 'Method';
 
   @override
@@ -351,7 +340,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get methodAutomaticHint =>
-      'Umm al-Qura in Saudi Arabia, Muslim World League elsewhere';
+      'Official timetables in London and Saudi Arabia, Muslim World League elsewhere';
 
   @override
   String angleOf(String prayer, String angle) {
@@ -613,4 +602,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyNever =>
       'No accounts, no ads and no tracking. Prayer alerts are set on the phone itself.';
+
+  @override
+  String get anglesUnconfirmed => 'angles not confirmed by the organisation';
+
+  @override
+  String get noMinuteChanges => 'None';
 }

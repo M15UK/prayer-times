@@ -136,12 +136,9 @@
   "timesShown": "Times shown",
   "timesShownHint": "Hidden times are still counted down to, and their alerts still come.",
   "prayerCalculation": "Prayer calculation",
-  "officialFirst": "Official timetables first",
-  "officialFirstOn": "Official times where there's one (London, Saudi Arabia); your method everywhere else",
-  "officialFirstOff": "Your method everywhere, always labelled Calculated",
   "method": "Method",
   "methodAutomatic": "Automatic",
-  "methodAutomaticHint": "Umm al-Qura in Saudi Arabia, Muslim World League elsewhere",
+  "methodAutomaticHint": "Official timetables in London and Saudi Arabia, Muslim World League elsewhere",
   "angleOf": "{prayer} {angle}",
   "@angleOf": {
     "placeholders": {
@@ -281,5 +278,8 @@
   "privacySends": "To download timetables, the app asks our site on GitHub Pages for the chosen place's file. Like any website, GitHub sees your internet address and which file was asked for.",
   "@privacySends": {"description": "Must stay true to the code: only timetable files are downloaded, from GitHub Pages."},
   "privacyNeverTitle": "What it never does",
-  "privacyNever": "No accounts, no ads and no tracking. Prayer alerts are set on the phone itself."
+  "privacyNever": "No accounts, no ads and no tracking. Prayer alerts are set on the phone itself.",
+  "anglesUnconfirmed": "angles not confirmed by the organisation",
+  "@anglesUnconfirmed": {"description": "Ends a method's hint in the method list when the organisation has not published its angles (see docs/sources.md)."},
+  "noMinuteChanges": "None"
 }

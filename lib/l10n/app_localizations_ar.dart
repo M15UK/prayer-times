@@ -331,17 +331,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerCalculation => 'حساب أوقات الصلاة';
 
   @override
-  String get officialFirst => 'الجداول الرسمية أولًا';
-
-  @override
-  String get officialFirstOn =>
-      'الأوقات الرسمية حيث تتوفر (لندن والسعودية)، وطريقتك في غيرها';
-
-  @override
-  String get officialFirstOff =>
-      'طريقتك في كل مكان، مع الإشارة دائمًا إلى أنها محسوبة';
-
-  @override
   String get method => 'الطريقة';
 
   @override
@@ -349,7 +338,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get methodAutomaticHint =>
-      'أم القرى في السعودية، ورابطة العالم الإسلامي في غيرها';
+      'الجداول الرسمية في لندن والسعودية، ورابطة العالم الإسلامي في غيرهما';
 
   @override
   String angleOf(String prayer, String angle) {
@@ -610,4 +599,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get privacyNever =>
       'لا حسابات ولا إعلانات ولا تتبّع. وتُضبط تنبيهات الصلاة على الهاتف نفسه.';
+
+  @override
+  String get anglesUnconfirmed => 'الزوايا غير مؤكدة من الجهة نفسها';
+
+  @override
+  String get noMinuteChanges => 'لا يوجد';
 }

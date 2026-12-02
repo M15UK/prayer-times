@@ -289,6 +289,24 @@ void main() {
     });
   });
 
+  testWidgets('every tab fits a narrow phone, in Arabic with 12-hour '
+      'times', (tester) async {
+    await pumpHome(
+      tester,
+      locale: const Locale('ar'),
+      phoneIs24Hour: false,
+      display: DisplaySettings()..hiddenExtras.value = {},
+    );
+    tester.view.physicalSize = const Size(320, 1600); // a small phone
+    await tester.pump();
+
+    for (final tab in ['التنبيهات', 'الإعدادات', 'الأوقات']) {
+      await tester.tap(find.byTooltip(tab));
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: tab);
+    }
+  });
+
   group('display settings', () {
     testWidgets('shows 12-hour times when chosen, for screen readers too', (
       tester,
@@ -406,7 +424,11 @@ void main() {
     await finishTransition(tester);
     await tester.tap(find.text('Prayer calculation'));
     await finishTransition(tester);
+    await tester.tap(find.text('Asr time'));
+    await finishTransition(tester);
     await tester.tap(find.text('Hanafi'));
+    await tester.tap(find.text('OK'));
+    await finishTransition(tester);
     await tester.pageBack();
     await finishTransition(tester);
     await tester.tap(find.byTooltip('Times'));
@@ -658,7 +680,7 @@ void main() {
       await tester.tap(find.text('Prayer calculation'));
       await finishTransition(tester);
 
-      expect(find.text('Official timetables first'), findsOneWidget);
+      expect(find.text('Minute changes'), findsOneWidget); // the page
     });
   });
 
@@ -744,7 +766,7 @@ void main() {
       // The user's own settings can cause it too.
       await tester.tap(find.text('Prayer calculation'));
       await finishTransition(tester);
-      expect(find.text('Official timetables first'), findsOneWidget);
+      expect(find.text('Minute changes'), findsOneWidget); // the page
     });
 
     testWidgets('opens the place list by itself on a first launch', (

@@ -560,24 +560,6 @@ abstract class AppLocalizations {
   /// **'Prayer calculation'**
   String get prayerCalculation;
 
-  /// No description provided for @officialFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Official timetables first'**
-  String get officialFirst;
-
-  /// No description provided for @officialFirstOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Official times where there\'s one (London, Saudi Arabia); your method everywhere else'**
-  String get officialFirstOn;
-
-  /// No description provided for @officialFirstOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Your method everywhere, always labelled Calculated'**
-  String get officialFirstOff;
-
   /// No description provided for @method.
   ///
   /// In en, this message translates to:
@@ -593,7 +575,7 @@ abstract class AppLocalizations {
   /// No description provided for @methodAutomaticHint.
   ///
   /// In en, this message translates to:
-  /// **'Umm al-Qura in Saudi Arabia, Muslim World League elsewhere'**
+  /// **'Official timetables in London and Saudi Arabia, Muslim World League elsewhere'**
   String get methodAutomaticHint;
 
   /// No description provided for @angleOf.
@@ -1039,6 +1021,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No accounts, no ads and no tracking. Prayer alerts are set on the phone itself.'**
   String get privacyNever;
+
+  /// Ends a method's hint in the method list when the organisation has not published its angles (see docs/sources.md).
+  ///
+  /// In en, this message translates to:
+  /// **'angles not confirmed by the organisation'**
+  String get anglesUnconfirmed;
+
+  /// No description provided for @noMinuteChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get noMinuteChanges;
 }
 
 class _AppLocalizationsDelegate
