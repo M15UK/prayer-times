@@ -3,7 +3,7 @@
 library;
 
 import 'package:hijri/hijri_calendar.dart';
-import 'package:intl/intl.dart' show Bidi, DateFormat;
+import 'package:intl/intl.dart' show Bidi;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/app_colour.dart';
@@ -14,6 +14,7 @@ import 'package:prayer_times/data/place_times.dart';
 import 'package:prayer_times/data/prayer_clock.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
+import 'package:prayer_times/l10n/format_clock.dart';
 import 'package:prayer_times/l10n/prayer_name.dart';
 
 /// How many days of times the widgets keep: a month without the app.
@@ -86,7 +87,7 @@ Map<String, Object> _day(
   return {
     'start': _ms(zone, date, '00:00'),
     'end': _ms(zone, nextDate, '00:00'),
-    'date': DateFormat('EEE d MMM', text.localeName).format(calendarDate),
+    'date': shortDate(calendarDate, text.localeName),
     'hijri': '${hijri.hDay} ${text.hijriMonthShort('m${hijri.hMonth}')}',
     'rows': [
       for (final prayer in Prayer.values)

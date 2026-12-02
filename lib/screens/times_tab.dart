@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
-import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/extra_times.dart';
@@ -11,6 +10,7 @@ import 'package:prayer_times/data/prayer_ranges.dart';
 import 'package:prayer_times/data/source_line.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
+import 'package:prayer_times/l10n/format_clock.dart';
 import 'package:prayer_times/screens/extra_times_section.dart';
 import 'package:prayer_times/screens/next_prayer_card.dart';
 import 'package:prayer_times/screens/schedule_list.dart';
@@ -204,7 +204,7 @@ class _ScheduleHeading extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              '${DateFormat('EEE d MMM', text.localeName).format(date)}'
+              '${shortDate(date, text.localeName)}'
               ' · $hijriDate',
               style: textTheme.titleSmall,
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:prayer_times/data/clock_format.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
@@ -42,5 +43,15 @@ void main() {
       expect(ClockFormat.twelveHour.resolve(phoneIs24Hour: true), isFalse);
       expect(ClockFormat.twentyFourHour.resolve(phoneIs24Hour: false), isTrue);
     });
+  });
+
+  test("writes the short date with the app's own digits in Arabic too, so "
+      'it matches the times and the Hijri date', () async {
+    await initializeDateFormatting('ar');
+    final date = DateTime(2026, 10, 25);
+
+    expect(shortDate(date, 'en'), 'Sun 25 Oct');
+    expect(shortDate(date, 'ar'), contains('25'));
+    expect(shortDate(date, 'ar'), isNot(contains('٢')));
   });
 }

@@ -101,7 +101,14 @@ Future<void> pumpHome(
 /// at Fajr).
 Finder inTable(String text) => find.descendant(
   of: find.byType(ScheduleList),
-  matching: find.textContaining(text),
+  matching: find.byWidgetPredicate(
+    (widget) => switch (widget) {
+      TimeRange(:final label) => label.contains(text),
+      Text(:final data?) => data.contains(text),
+      Text(:final textSpan?) => textSpan.toPlainText().contains(text),
+      _ => false,
+    },
+  ),
 );
 
 /// Lets a page transition finish. (pumpAndSettle would wait forever: the

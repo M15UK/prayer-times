@@ -7,6 +7,7 @@ import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/clock_text.dart';
 import 'package:prayer_times/screens/next_prayer_card.dart';
+import 'package:prayer_times/screens/prayer_icons.dart';
 import 'package:prayer_times/screens/schedule_list.dart';
 
 import '../unit/data/sample_timetable.dart';
@@ -18,6 +19,11 @@ Future<void> pumpIn(WidgetTester tester, Widget child) => tester.pumpWidget(
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(body: ListView(children: [child])),
   ),
+);
+
+/// The start and end (or single time) of a row, by what it reads out.
+Finder range(String label) => find.byWidgetPredicate(
+  (widget) => widget is TimeRange && widget.label == label,
 );
 
 void main() {
@@ -47,11 +53,11 @@ void main() {
         ),
       );
 
-      expect(find.text('05:04–06:39'), findsOneWidget);
-      expect(find.text('06:39'), findsOneWidget); // sunrise
-      expect(find.text('18:17–23:01'), findsOneWidget); // Isha
+      expect(range('05:04–06:39'), findsOneWidget);
+      expect(range('06:39'), findsOneWidget); // sunrise
+      expect(range('18:17–23:01'), findsOneWidget); // Isha
       expect(find.text('Midnight'), findsOneWidget);
-      expect(find.text('23:01'), findsOneWidget);
+      expect(range('23:01'), findsOneWidget);
       // Jama'ah in its own faint column, headed once, and read out in full.
       expect(find.text("JAMA'AH"), findsOneWidget);
       expect(find.text('05:24'), findsOneWidget);
@@ -170,10 +176,8 @@ void main() {
       ),
     );
 
-    for (final icon in prayerIcons.values) {
-      expect(find.byIcon(icon), findsOneWidget);
-    }
-    expect(find.byIcon(midnightIcon), findsOneWidget);
+    // One icon per row, the same shapes as the home-screen widgets.
+    expect(find.byType(PrayerIcon), findsNWidgets(7));
     expect(find.byType(Divider), findsNothing);
   });
 
@@ -206,5 +210,13 @@ void main() {
     expect(find.text("Jama'ah 05:24"), findsOneWidget);
     expect(find.text("JAMA'AH"), findsNothing); // no column heading
     expect(tester.takeException(), isNull);
+  });
+
+  test('reads the icon paths, and refuses commands it does not know', () {
+    expect(
+      symbolPath('M0,0L960,0L960,960Q480,480 0,960Z').getBounds().width,
+      960,
+    );
+    expect(() => symbolPath('M0,0C1,1 2,2 3,3'), throwsFormatException);
   });
 }
