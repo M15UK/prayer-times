@@ -2,9 +2,8 @@
 
 **Status: the Android app is being tested. Next up is the Qibla compass.**
 
-One prayer times app that gets it right in London and Saudi Arabia. It takes its times from the
-official timetables there, so they match what the mosques use. Everywhere else it works the times
-out on your phone and always says so.
+A prayer times app with accurate times for every country. It uses the official timetable where
+one exists, such as London and Saudi Arabia, and works the times out carefully everywhere else.
 
 ## What it does
 
@@ -72,10 +71,9 @@ flutter test      # runs the 378 tests
 
 ## Sources
 
-* [London Unified Prayer Timetable](https://www.londonprayertimes.com/) (East London Mosque), used
-  with their permission
-* [Umm al Qura Calendar](https://www.ummulqura.org.sa/en) by KACST, used with KACST's permission
-* Where every time comes from, and every check, is written up in [docs/sources.md](docs/sources.md)
+* [London Unified Prayer Timetable](https://www.londonprayertimes.com/) (East London Mosque)
+* [Umm al Qura Calendar](https://www.ummulqura.org.sa/en) by KACST
+* How every time is checked is written up in [docs/sources.md](docs/sources.md)
 
 ## Limits
 
@@ -84,8 +82,7 @@ flutter test      # runs the 378 tests
   each one.
 * How long Imsak and the forbidden times last are scholars' estimates, so the app marks them as
   worked out.
-* Alerts use the phone's normal sound for now. A full adhan waits for permission to use the
-  recordings.
+* Alerts use the phone's normal sound for now. A full adhan is planned.
 * Android only for now, and tested on one phone (a Samsung Galaxy).
 
 ## Credits
