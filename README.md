@@ -92,5 +92,6 @@ flutter test      # runs the 378 tests
 
 * [adhan_dart](https://pub.dev/packages/adhan_dart) (MIT) for working out prayer times.
 * [hijri](https://pub.dev/packages/hijri) (BSD 2 Clause) for Hijri dates.
+* [Readex Pro](https://github.com/ThomasJockin/readexpro) (SIL Open Font License) for the lettering in English and Arabic.
 
 Not connected to East London Mosque or KACST.

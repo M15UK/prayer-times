@@ -12,7 +12,7 @@ import 'package:prayer_times/data/source_line.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/extra_times_section.dart';
-import 'package:prayer_times/screens/now_next_card.dart';
+import 'package:prayer_times/screens/next_prayer_card.dart';
 import 'package:prayer_times/screens/schedule_list.dart';
 
 /// The Times tab: the prayer now and the next one, the place and where its
@@ -59,7 +59,6 @@ class TimesTab extends StatelessWidget {
       );
     }
 
-    final current = currentPrayer(timetable, now, asr: asr);
     final next = nextPrayer(timetable, now, asr: asr);
     final extras = dayExtras(timetable, today);
     final ends = {
@@ -71,45 +70,53 @@ class TimesTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        NowNextCard(
+        NextPrayerCard(
           now: now,
-          latest: current ?? lastEnded(timetable, now, asr: asr),
-          running: current != null,
           next: switch (next) {
-            (:final prayer, :final date, :final at, time: _) => (
+            (:final prayer, :final at, date: _, time: _) => (
               prayer: prayer,
               start: at,
-              end: prayerEnd(timetable, date, prayer, asr: asr),
             ),
             null => null,
           },
-          is24Hour: is24Hour,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
         _PlaceCard(
           place: times.place,
           automatic: automatic,
           timetable: timetable,
           onPressed: onChangePlace,
         ),
-        const SizedBox(height: 16),
-        _ScheduleHeading(
-          date: DateTime.parse(today),
-          onChooseTimes: onChooseTimes,
-        ),
-        ScheduleList(
-          day: day,
-          asr: asr,
-          ends: ends,
-          // After Isha the next prayer is tomorrow's Fajr: mark nothing.
-          highlight: next?.date == today ? next?.prayer : null,
-          is24Hour: is24Hour,
-          hidden: hidden,
-          midnight: switch (extras?.midnight) {
-            final midnight? when !hiddenExtras.contains(ExtraTime.midnight) =>
-              clockTimeOf(midnight),
-            _ => null,
-          },
+        const SizedBox(height: 8),
+        // One container for the whole list, with space (not lines)
+        // between the rows.
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+            child: Column(
+              children: [
+                _ScheduleHeading(
+                  date: DateTime.parse(today),
+                  onChooseTimes: onChooseTimes,
+                ),
+                ScheduleList(
+                  day: day,
+                  asr: asr,
+                  ends: ends,
+                  // After Isha the next prayer is tomorrow's Fajr: mark nothing.
+                  highlight: next?.date == today ? next?.prayer : null,
+                  is24Hour: is24Hour,
+                  hidden: hidden,
+                  midnight: switch (extras?.midnight) {
+                    final midnight?
+                        when !hiddenExtras.contains(ExtraTime.midnight) =>
+                      clockTimeOf(midnight),
+                    _ => null,
+                  },
+                ),
+              ],
+            ),
+          ),
         ),
         // Hanafi chosen, but this source only publishes the standard Asr.
         if (asr == AsrMethod.hanafi && day.asrHanafi == null)
@@ -128,8 +135,8 @@ class TimesTab extends StatelessWidget {
   }
 }
 
-/// The place, with where its times come from underneath (calculated or
-/// adjusted times say so); tap to choose another place.
+/// The place, with no box around it, and where its times come from faint
+/// underneath (calculated or adjusted times say so); tap to choose another.
 class _PlaceCard extends StatelessWidget {
   const _PlaceCard({
     required this.place,
@@ -153,34 +160,29 @@ class _PlaceCard extends StatelessWidget {
         : (place?.isMosque ?? false)
         ? Icons.mosque
         : Icons.place_outlined;
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: CircleAvatar(
-          backgroundColor: colours.secondaryContainer,
-          // Screen readers hear "Use my location" for automatic mode.
-          child: Icon(
-            icon,
-            semanticLabel: automatic ? text.useMyLocation : null,
-          ),
-        ),
-        title: Text(place?.nameFor(text.localeName) ?? text.yourLocation),
-        // The exact credit London and KACST agreed to, kept whole but quiet.
-        subtitle: Text(
-          sourceLine(timetable, text),
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: colours.onSurfaceVariant),
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onPressed,
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      // Screen readers hear "Use my location" for automatic mode.
+      leading: Icon(
+        icon,
+        color: colours.onSurfaceVariant,
+        semanticLabel: automatic ? text.useMyLocation : null,
       ),
+      title: Text(place?.nameFor(text.localeName) ?? text.yourLocation),
+      // The exact credit London and KACST agreed to, kept whole but quiet.
+      subtitle: Text(
+        sourceLine(timetable, text),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: colours.onSurfaceVariant),
+      ),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onPressed,
     );
   }
 }
 
-/// Today's Gregorian and Umm al-Qura Hijri dates on one line, a button that
-/// explains the times (which are worked out, and the jama'ah column), and a
-/// button to choose which times show.
+/// Today's Gregorian and Umm al-Qura Hijri dates on one line, and a button
+/// to choose which times show.
 class _ScheduleHeading extends StatelessWidget {
   const _ScheduleHeading({required this.date, required this.onChooseTimes});
 
@@ -197,7 +199,7 @@ class _ScheduleHeading extends StatelessWidget {
     final hijri = HijriCalendar.fromDate(date);
     final hijriDate = '${hijri.hDay} ${text.hijriMonth('m${hijri.hMonth}')}';
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 12),
+      padding: const EdgeInsetsDirectional.only(start: 16),
       child: Row(
         children: [
           Expanded(
@@ -205,25 +207,6 @@ class _ScheduleHeading extends StatelessWidget {
               '${DateFormat('EEE d MMM', text.localeName).format(date)}'
               ' · $hijriDate',
               style: textTheme.titleSmall,
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.info_outline),
-            tooltip: text.aboutTheseTimes,
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: Text(text.aboutTheseTimes),
-                content: Text(text.timesInfo),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(
-                      MaterialLocalizations.of(context).okButtonLabel,
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
           IconButton(

@@ -43,8 +43,12 @@ class ClockText extends StatelessWidget {
 /// narrow phone (or long Arabic or 12-hour times) it shrinks a little
 /// rather than push the row past the screen edge.
 class FitAtEnd extends StatelessWidget {
-  const FitAtEnd({super.key, required this.rowWidth, required this.child})
-    : share = 0.55;
+  const FitAtEnd({
+    super.key,
+    required this.rowWidth,
+    required this.child,
+    this.share = 0.55,
+  });
 
   final double rowWidth;
   final double share;

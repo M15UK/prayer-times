@@ -920,24 +920,6 @@ abstract class AppLocalizations {
   /// **'Alerts'**
   String get tabAlerts;
 
-  /// Small heading over the prayer whose time it is now.
-  ///
-  /// In en, this message translates to:
-  /// **'Now'**
-  String get nowLabel;
-
-  /// Small heading over the prayer whose time ended last, when none is running.
-  ///
-  /// In en, this message translates to:
-  /// **'Ended'**
-  String get endedLabel;
-
-  /// Small heading over the next prayer and its countdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Next prayer'**
-  String get nextPrayerLabel;
-
   /// Under a prayer's times: its congregation time.
   ///
   /// In en, this message translates to:
@@ -1021,18 +1003,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None'**
   String get noMinuteChanges;
-
-  /// No description provided for @aboutTheseTimes.
-  ///
-  /// In en, this message translates to:
-  /// **'About these times'**
-  String get aboutTheseTimes;
-
-  /// Shown by the info button on the Times tab. Must say the ends and midnight are worked out, not published.
-  ///
-  /// In en, this message translates to:
-  /// **'Each prayer\'s end comes from the source\'s own times: Fajr ends at sunrise, and the others when the next prayer starts. Isha ends at midnight, halfway between Maghrib and the next Fajr. The faint times at the end of a row are jama\'ah times. Hijri dates follow the Umm al-Qura calendar.'**
-  String get timesInfo;
 
   /// No description provided for @sourcesTitle.
   ///

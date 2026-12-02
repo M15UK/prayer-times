@@ -3,6 +3,8 @@ import 'dart:developer' show log;
 import 'dart:io';
 
 import 'package:dynamic_color/dynamic_color.dart';
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -35,6 +37,12 @@ import 'package:prayer_times/screens/home_screen.dart';
 Future<void> main() async {
   // Plugins (like the storage folder lookup) need Flutter started first.
   WidgetsFlutterBinding.ensureInitialized();
+  // The font's licence must travel with it: list it with the others.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Readex Pro',
+    ], await rootBundle.loadString('assets/fonts/readex_pro/OFL.txt'));
+  });
   // Time zone rules (clock changes) for every place, past and future.
   tzdata.initializeTimeZones();
   // The app's private folder, kept until the app is uninstalled.

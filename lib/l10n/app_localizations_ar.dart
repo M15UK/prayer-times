@@ -542,15 +542,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tabAlerts => 'التنبيهات';
 
   @override
-  String get nowLabel => 'الآن';
-
-  @override
-  String get endedLabel => 'انتهى';
-
-  @override
-  String get nextPrayerLabel => 'الصلاة القادمة';
-
-  @override
   String jamaahAt(String time) {
     return 'الجماعة $time';
   }
@@ -598,13 +589,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noMinuteChanges => 'لا يوجد';
-
-  @override
-  String get aboutTheseTimes => 'عن هذه الأوقات';
-
-  @override
-  String get timesInfo =>
-      'تأتي نهاية كل صلاة من أوقات المصدر نفسه: ينتهي الفجر عند الشروق، وغيره عند دخول الصلاة التالية. وينتهي وقت العشاء عند منتصف الليل، في منتصف ما بين المغرب والفجر. والأوقات الباهتة في طرف كل سطر هي أوقات الجماعة. والتاريخ الهجري حسب تقويم أم القرى.';
 
   @override
   String get sourcesTitle => 'مصدر الأوقات';

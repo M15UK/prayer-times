@@ -6,7 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/clock_text.dart';
-import 'package:prayer_times/screens/now_next_card.dart';
+import 'package:prayer_times/screens/next_prayer_card.dart';
 import 'package:prayer_times/screens/schedule_list.dart';
 
 import '../unit/data/sample_timetable.dart';
@@ -82,53 +82,35 @@ void main() {
     });
   });
 
-  group('the now and next card', () {
+  group('the next prayer card', () {
     late tz.Location london;
     setUp(() => london = tz.getLocation('Europe/London'));
     tz.TZDateTime at(int hour, int minute) =>
         tz.TZDateTime(london, 2026, 10, 25, hour, minute);
 
-    testWidgets('shows the prayer now with its end, and the next prayer '
-        'with a countdown and its start and end', (tester) async {
+    testWidgets('shows only the next prayer and the time left, read out as '
+        'one sentence', (tester) async {
+      final semantics = tester.ensureSemantics();
       await pumpIn(
         tester,
-        NowNextCard(
+        NextPrayerCard(
           now: at(14, 30),
-          latest: (prayer: Prayer.asr, end: at(16, 50)),
-          running: true,
-          next: (prayer: Prayer.maghrib, start: at(16, 50), end: at(18, 17)),
-          is24Hour: true,
+          next: (prayer: Prayer.maghrib, start: at(16, 50)),
         ),
       );
 
-      expect(find.text('NOW'), findsOneWidget);
-      expect(find.text('Asr'), findsOneWidget);
-      expect(find.text('until 16:50'), findsOneWidget);
-      expect(find.text('NEXT PRAYER'), findsOneWidget);
       expect(find.text('Maghrib'), findsOneWidget);
       expect(find.text('2:20:00'), findsOneWidget);
-      expect(find.text('16:50–18:17'), findsOneWidget);
+      expect(find.textContaining('until'), findsNothing);
+      expect(find.textContaining('–'), findsNothing); // no start–end range
+      expect(find.bySemanticsLabel('Maghrib in 2:20:00'), findsOneWidget);
+      semantics.dispose();
     });
 
-    testWidgets('shows the prayer that ended last when none is running', (
-      tester,
-    ) async {
-      await pumpIn(
-        tester,
-        NowNextCard(
-          now: at(23, 30),
-          latest: (prayer: Prayer.isha, end: at(23, 1)),
-          running: false,
-          next: null,
-          is24Hour: false,
-        ),
-      );
+    testWidgets('shows nothing when there is no next prayer', (tester) async {
+      await pumpIn(tester, NextPrayerCard(now: at(23, 30), next: null));
 
-      expect(find.text('ENDED'), findsOneWidget);
-      expect(find.text('Isha'), findsOneWidget);
-      // Isha's end is midnight, so it says so.
-      expect(find.text('11:01 PM (midnight)'), findsOneWidget);
-      expect(find.text('NEXT PRAYER'), findsNothing);
+      expect(find.byType(Card), findsNothing);
     });
   });
 
@@ -147,9 +129,10 @@ void main() {
 
   testWidgets('spaces the small capitals in English but never in Arabic, '
       'where spacing breaks the joined letters', (tester) async {
-    for (final (locale, label, spacing) in [
-      (const Locale('en'), 'NEXT PRAYER', 1.3),
-      (const Locale('ar'), 'الصلاة القادمة', 0.0),
+    final day = sampleTimetable().days['2026-10-25']!;
+    for (final (locale, heading, spacing) in [
+      (const Locale('en'), "JAMA'AH", 1.3),
+      (const Locale('ar'), 'الإقامة', 0.0),
     ]) {
       await tester.pumpWidget(
         MaterialApp(
@@ -157,25 +140,40 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: NowNextCard(
-              now: DateTime.utc(2026, 10, 25, 12),
-              latest: null,
-              running: false,
-              next: (
-                prayer: Prayer.asr,
-                start: tz.TZDateTime.utc(2026, 10, 25, 14, 17),
-                end: null,
-              ),
+            body: ScheduleList(
+              day: day,
+              asr: AsrMethod.standard,
+              ends: const {},
+              highlight: null,
               is24Hour: true,
             ),
           ),
         ),
       );
 
-      expect(
-        tester.widget<Text>(find.text(label)).style?.letterSpacing,
-        spacing,
-      );
+      final style = tester.widget<Text>(find.text(heading)).style;
+      expect(style?.letterSpacing, spacing, reason: '$locale');
     }
+  });
+
+  testWidgets('marks each time with its own icon, with no lines between '
+      'them', (tester) async {
+    await pumpIn(
+      tester,
+      ScheduleList(
+        day: sampleTimetable().days['2026-10-25']!,
+        asr: AsrMethod.standard,
+        ends: const {},
+        highlight: null,
+        is24Hour: true,
+        midnight: '22:57',
+      ),
+    );
+
+    for (final icon in prayerIcons.values) {
+      expect(find.byIcon(icon), findsOneWidget);
+    }
+    expect(find.byIcon(midnightIcon), findsOneWidget);
+    expect(find.byType(Divider), findsNothing);
   });
 }

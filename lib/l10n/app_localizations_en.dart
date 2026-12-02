@@ -545,15 +545,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabAlerts => 'Alerts';
 
   @override
-  String get nowLabel => 'Now';
-
-  @override
-  String get endedLabel => 'Ended';
-
-  @override
-  String get nextPrayerLabel => 'Next prayer';
-
-  @override
   String jamaahAt(String time) {
     return 'Jama\'ah $time';
   }
@@ -601,13 +592,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMinuteChanges => 'None';
-
-  @override
-  String get aboutTheseTimes => 'About these times';
-
-  @override
-  String get timesInfo =>
-      'Each prayer\'s end comes from the source\'s own times: Fajr ends at sunrise, and the others when the next prayer starts. Isha ends at midnight, halfway between Maghrib and the next Fajr. The faint times at the end of a row are jama\'ah times. Hijri dates follow the Umm al-Qura calendar.';
 
   @override
   String get sourcesTitle => 'Where the times come from';
