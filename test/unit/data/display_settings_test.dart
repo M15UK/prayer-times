@@ -70,6 +70,18 @@ void main() {
       );
     });
 
+    test("keeps the phone's own font for English, and uses Readex Pro only "
+        'for the Arabic letters it lacks', () {
+      final body = appTheme(
+        AppColour.teal,
+        Brightness.dark,
+        null,
+      ).textTheme.bodyMedium;
+
+      expect(body?.fontFamily, isNot(appFont));
+      expect(body?.fontFamilyFallback, contains(appFont));
+    });
+
     test('keeps the chosen colour rich: the header card is the colour '
         'itself, not a washed-out tint', () {
       final card = appTheme(

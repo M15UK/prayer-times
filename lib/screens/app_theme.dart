@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:prayer_times/data/app_colour.dart';
 
-/// The app's one font, for English and Arabic alike (Readex Pro, SIL Open
-/// Font License; the licence ships with it in assets/fonts/readex_pro).
+/// The font for Arabic (Readex Pro, SIL Open Font License; the licence ships
+/// with it in assets/fonts/readex_pro). English keeps the phone's own font:
+/// Readex Pro is only the fallback, so only the Arabic letters the phone's
+/// font lacks are drawn in it.
 const appFont = 'ReadexPro';
 
 /// The app's look for [colour] in [brightness]. [wallpaper] is the phone's
@@ -22,7 +24,10 @@ ThemeData appTheme(
           brightness: brightness,
           dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
         );
-  final base = ThemeData(colorScheme: scheme, fontFamily: appFont);
+  final base = ThemeData(
+    colorScheme: scheme,
+    fontFamilyFallback: const [appFont],
+  );
   return base.copyWith(
     textTheme: _weighted(base.textTheme),
     primaryTextTheme: _weighted(base.primaryTextTheme),
