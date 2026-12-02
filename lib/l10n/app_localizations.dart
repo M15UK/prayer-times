@@ -727,6 +727,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Increase {name}'**
   String increase(String name);
+
+  /// The prayer whose time is running now.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {prayer}'**
+  String nowPrayer(String prayer);
+
+  /// No description provided for @nowUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {time} · {left} left'**
+  String nowUntil(String time, String left);
+
+  /// When a prayer's time ends, under its start time.
+  ///
+  /// In en, this message translates to:
+  /// **'until {time}'**
+  String untilTime(String time);
+
+  /// Isha's end, which is worked out (not from the source), so it says what it is.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} (Islamic midnight)'**
+  String atMidnight(String time);
+
+  /// Shown from Islamic midnight until Fajr, instead of a current prayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Isha\'s preferred time ended at midnight. Many scholars allow it until Fajr.'**
+  String get ishaPreferredOver;
+
+  /// Under the times table. Must say midnight is worked out.
+  ///
+  /// In en, this message translates to:
+  /// **'Isha\'s time ends at Islamic midnight, worked out from Maghrib and Fajr; many scholars allow it until Fajr.'**
+  String get ishaEndsNote;
+
+  /// Heading over Imsak, the forbidden times and the night times. Must say they are worked out, not the source's.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out from these times'**
+  String get workedOut;
+
+  /// No description provided for @workedOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not published by the source. Scholars differ on Imsak and on how long the forbidden times last.'**
+  String get workedOutHint;
+
+  /// A precaution only: the fast itself starts at Fajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Imsak (precaution)'**
+  String get imsak;
+
+  /// No description provided for @imsakHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The fast starts at Fajr'**
+  String get imsakHint;
+
+  /// The last time to eat before a fast: Fajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Suhoor ends'**
+  String get suhoorEnd;
+
+  /// Heading over the times voluntary (nafl) prayer is forbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Forbidden for voluntary prayer'**
+  String get forbiddenTimes;
+
+  /// No description provided for @forbiddenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Also after praying Fajr until sunrise, and after praying Asr until sunset.'**
+  String get forbiddenNote;
+
+  /// No description provided for @forbiddenAfterSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'After sunrise'**
+  String get forbiddenAfterSunrise;
+
+  /// No description provided for @forbiddenBeforeDhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'Before Dhuhr'**
+  String get forbiddenBeforeDhuhr;
+
+  /// No description provided for @forbiddenBeforeMaghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'Before Maghrib'**
+  String get forbiddenBeforeMaghrib;
+
+  /// No description provided for @timeSpan.
+  ///
+  /// In en, this message translates to:
+  /// **'{from}–{to}'**
+  String timeSpan(String from, String to);
+
+  /// No description provided for @islamicMidnight.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic midnight'**
+  String get islamicMidnight;
+
+  /// No description provided for @lastThird.
+  ///
+  /// In en, this message translates to:
+  /// **'Last third of the night'**
+  String get lastThird;
+
+  /// No description provided for @extraTimesShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked-out times shown'**
+  String get extraTimesShown;
 }
 
 class _AppLocalizationsDelegate
