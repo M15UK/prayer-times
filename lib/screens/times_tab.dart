@@ -193,12 +193,9 @@ class _ScheduleHeading extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     // Only the numbers come from the library; month names are our own,
     // checked in English and Arabic.
+    // Day and month only, so both dates fit on one line.
     final hijri = HijriCalendar.fromDate(date);
-    final hijriDate = text.hijriDate(
-      hijri.hDay,
-      text.hijriMonth('m${hijri.hMonth}'),
-      hijri.hYear,
-    );
+    final hijriDate = '${hijri.hDay} ${text.hijriMonth('m${hijri.hMonth}')}';
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: 12),
       child: Row(

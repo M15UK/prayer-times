@@ -132,7 +132,7 @@ void main() {
     expect(find.text('NEXT PRAYER'), findsOneWidget);
     expect(find.text('2:08:00'), findsOneWidget);
     expect(
-      find.text('Sun 25 Oct · 14 Jumada al-Ula 1448 AH'),
+      find.text('Sun 25 Oct · 14 Jumada al-Ula'),
       findsOneWidget, // both dates on one line
     );
   });
