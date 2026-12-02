@@ -1031,7 +1031,7 @@ abstract class AppLocalizations {
   /// Shown by the info button on the Times tab. Must say the ends and midnight are worked out, not published.
   ///
   /// In en, this message translates to:
-  /// **'End times and Islamic midnight are worked out from the start times; the source doesn\'t publish them. The faint times at the end of a row are jama\'ah times. Hijri dates follow the Umm al-Qura calendar.'**
+  /// **'Each prayer\'s end comes from the source\'s own times: Fajr ends at sunrise, and the others when the next prayer starts. Isha ends at Islamic midnight, which is worked out from Maghrib and Fajr. The faint times at the end of a row are jama\'ah times. Hijri dates follow the Umm al-Qura calendar.'**
   String get timesInfo;
 
   /// No description provided for @sourcesTitle.
@@ -1045,6 +1045,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'London: London Unified Prayer Timetable (East London Mosque), used with their permission. Saudi Arabia: Umm al-Qura Calendar, by King Abdulaziz City for Science and Technology (KACST), used with its permission. Anywhere else, the times are worked out on this phone and labelled Calculated.'**
   String get sources;
+
+  /// The midnight row in today's times list. Must say it is worked out: the source doesn't publish it.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic midnight (worked out)'**
+  String get midnightWorkedOut;
 }
 
 class _AppLocalizationsDelegate

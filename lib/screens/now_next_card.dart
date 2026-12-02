@@ -50,7 +50,15 @@ class NowNextCard extends StatelessWidget {
         _Row(
           label: running ? text.nowLabel : text.endedLabel,
           prayer: prayerName(text, prayer),
-          lines: [running ? text.untilTime(clock(end)) : clock(end)],
+          lines: [
+            // Isha's end is Islamic midnight, which is worked out.
+            switch ((prayer == Prayer.isha, running)) {
+              (true, true) => text.untilTime(text.atMidnight(clock(end))),
+              (true, false) => text.atMidnight(clock(end)),
+              (false, true) => text.untilTime(clock(end)),
+              (false, false) => clock(end),
+            },
+          ],
         ),
       if (next case (:final prayer, :final start, :final end))
         _Row(
@@ -105,18 +113,20 @@ class _Row extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Small, spaced capitals (Arabic has none, so it's unchanged).
                     Text(
                       label.toUpperCase(),
-                      style: textTheme.labelMedium?.copyWith(
-                        letterSpacing: 1.4,
-                        color: colour.withValues(alpha: 0.7),
+                      style: smallCaps(
+                        context,
+                        textTheme.labelMedium?.copyWith(
+                          color: colour.withValues(alpha: 0.8),
+                        ),
                       ),
                     ),
                     Text(
                       prayer,
                       style: textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.w600,
+                        color: colour,
                       ),
                     ),
                   ],
@@ -127,13 +137,14 @@ class _Row extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    ClockText(lines.first, style: textTheme.titleLarge),
+                    ClockText(
+                      lines.first,
+                      style: textTheme.titleLarge?.copyWith(color: colour),
+                    ),
                     for (final line in lines.skip(1))
                       ClockText(
                         line,
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: colour.withValues(alpha: 0.8),
-                        ),
+                        style: textTheme.bodyLarge?.copyWith(color: colour),
                       ),
                   ],
                 ),

@@ -160,7 +160,7 @@ void main() {
       await pumpHome(tester, now: DateTime.utc(2026, 10, 25, 19));
 
       expect(inCard('Isha'), findsOneWidget);
-      expect(inCard('until 22:57'), findsOneWidget);
+      expect(inCard('until 22:57 (Islamic midnight)'), findsOneWidget);
     });
 
     testWidgets('reads each row out as one', (tester) async {
@@ -190,7 +190,7 @@ void main() {
 
       expect(inCard('ENDED'), findsOneWidget);
       expect(inCard('Isha'), findsOneWidget);
-      expect(inCard('22:57'), findsOneWidget);
+      expect(inCard('22:57 (Islamic midnight)'), findsOneWidget);
       expect(find.textContaining('Many scholars'), findsNothing);
     });
 
@@ -209,9 +209,7 @@ void main() {
       await tester.tap(find.byTooltip('About these times'));
       await finishTransition(tester);
       expect(
-        find.textContaining(
-          'End times and Islamic midnight are worked out from the start times',
-        ),
+        find.textContaining('worked out from Maghrib and Fajr'),
         findsOneWidget,
       );
     });
@@ -241,7 +239,7 @@ void main() {
       expect(find.text('06:39–06:54'), findsOneWidget); // after sunrise
       expect(find.text('11:45–11:50'), findsOneWidget); // before Dhuhr
       expect(find.text('16:30–16:50'), findsOneWidget); // before Maghrib
-      expect(find.text('Islamic midnight'), findsOneWidget); // in the list
+      expect(find.text('Islamic midnight (worked out)'), findsOneWidget);
       expect(find.text('Last third of the night'), findsOneWidget);
       expect(find.text('01:00'), findsOneWidget);
     });
@@ -270,7 +268,7 @@ void main() {
 
       expect(find.text('Imsak (precaution)'), findsNothing);
       expect(find.text('06:39–06:54'), findsNothing);
-      expect(find.text('Islamic midnight'), findsOneWidget);
+      expect(find.text('Islamic midnight (worked out)'), findsOneWidget);
     });
 
     testWidgets('the sliders button chooses which times show', (tester) async {
@@ -290,7 +288,7 @@ void main() {
 
       expect(inCard('الآن'), findsOneWidget);
       expect(inCard('الظهر'), findsOneWidget);
-      expect(find.text('منتصف الليل الشرعي'), findsOneWidget);
+      expect(find.text('منتصف الليل الشرعي (محسوب)'), findsOneWidget);
     });
   });
 

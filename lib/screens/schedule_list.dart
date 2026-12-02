@@ -6,8 +6,10 @@ import 'package:prayer_times/l10n/format_clock.dart';
 import 'package:prayer_times/l10n/prayer_name.dart';
 import 'package:prayer_times/screens/clock_text.dart';
 
-/// The jama'ah column's width, so its times line up under its heading.
-const _jamaahWidth = 72.0;
+/// The jama'ah column's width, so its times line up under its heading. It
+/// grows with the phone's text size.
+double _jamaahWidthFor(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(72);
 
 /// Today's times, one row each: a prayer from its start to its end (sunrise
 /// and Islamic midnight are single times), with its jama'ah time in a small,
@@ -47,9 +49,10 @@ class ScheduleList extends StatelessWidget {
         formatClock(time, is24Hour: is24Hour, text: text);
     // Some sources (e.g. the Umm al-Qura Calendar) publish no jama'ah times.
     final hasJamaah = day.jamaah.isNotEmpty;
-    final faint = Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-      letterSpacing: 1.2,
+    final faint = smallCaps(
+      context,
+      Theme.of(context).textTheme.labelSmall
+          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
     );
     return Column(
       children: [
@@ -60,7 +63,7 @@ class ScheduleList extends StatelessWidget {
               children: [
                 const Spacer(),
                 SizedBox(
-                  width: _jamaahWidth,
+                  width: _jamaahWidthFor(context),
                   child: ExcludeSemantics(
                     child: Text(
                       text.jamaahHeader.toUpperCase(),
@@ -90,7 +93,7 @@ class ScheduleList extends StatelessWidget {
               ),
         if (midnight case final midnight?)
           _ScheduleRow(
-            name: text.islamicMidnight,
+            name: text.midnightWorkedOut,
             times: clock(midnight),
             jamaahColumn: hasJamaah,
           ),
@@ -149,12 +152,13 @@ class _ScheduleRow extends StatelessWidget {
               ),
               if (jamaahColumn)
                 SizedBox(
-                  width: _jamaahWidth,
+                  width: _jamaahWidthFor(context),
                   child: switch (jamaah) {
                     final time? => Semantics(
                       label: text.jamaahAt(time),
                       excludeSemantics: true,
-                      child: Align(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerEnd,
                         child: ClockText(
                           time,

@@ -50,7 +50,8 @@ void main() {
       expect(find.text('05:04–06:39'), findsOneWidget);
       expect(find.text('06:39'), findsOneWidget); // sunrise
       expect(find.text('18:17–23:01'), findsOneWidget); // Isha
-      expect(find.text('Islamic midnight'), findsOneWidget);
+      // The one end the source doesn't publish says it is worked out.
+      expect(find.text('Islamic midnight (worked out)'), findsOneWidget);
       expect(find.text('23:01'), findsOneWidget);
       // Jama'ah in its own faint column, headed once, and read out in full.
       expect(find.text("JAMA'AH"), findsOneWidget);
@@ -77,7 +78,7 @@ void main() {
       );
 
       expect(find.text('Sunrise'), findsNothing);
-      expect(find.text('Islamic midnight'), findsNothing);
+      expect(find.textContaining('Islamic midnight'), findsNothing);
       expect(find.text('Fajr'), findsOneWidget);
     });
   });
@@ -126,7 +127,8 @@ void main() {
 
       expect(find.text('ENDED'), findsOneWidget);
       expect(find.text('Isha'), findsOneWidget);
-      expect(find.text('11:01 PM'), findsOneWidget);
+      // Isha's end is worked out, so it says what it is.
+      expect(find.text('11:01 PM (Islamic midnight)'), findsOneWidget);
       expect(find.text('NEXT PRAYER'), findsNothing);
     });
   });
@@ -142,5 +144,39 @@ void main() {
     final marker = spans.firstWhere((span) => span.text == ' AM');
     expect(marker.style?.fontSize, isNotNull);
     expect(digits.style, isNull); // the base style, full size
+  });
+
+  testWidgets('spaces the small capitals in English but never in Arabic, '
+      'where spacing breaks the joined letters', (tester) async {
+    for (final (locale, label, spacing) in [
+      (const Locale('en'), 'NEXT PRAYER', 1.3),
+      (const Locale('ar'), 'الصلاة القادمة', 0.0),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: NowNextCard(
+              now: DateTime.utc(2026, 10, 25, 12),
+              latest: null,
+              running: false,
+              next: (
+                prayer: Prayer.asr,
+                start: tz.TZDateTime.utc(2026, 10, 25, 14, 17),
+                end: null,
+              ),
+              is24Hour: true,
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        tester.widget<Text>(find.text(label)).style?.letterSpacing,
+        spacing,
+      );
+    }
   });
 }

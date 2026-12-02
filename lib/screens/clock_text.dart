@@ -18,7 +18,7 @@ class ClockText extends StatelessWidget {
     final base = DefaultTextStyle.of(context).style.merge(style);
     final marker = TextStyle(
       fontSize: (base.fontSize ?? 14) * 0.7,
-      color: base.color?.withValues(alpha: 0.6),
+      color: base.color?.withValues(alpha: 0.75),
     );
     final markers = RegExp(
       ' (${RegExp.escape(text.am)}|${RegExp.escape(text.pm)})',
@@ -60,3 +60,10 @@ class FitAtEnd extends StatelessWidget {
     ),
   );
 }
+
+/// Small, spaced capitals for a short heading ("NEXT PRAYER"). Arabic has no
+/// capitals, and spacing would pull its joined letters apart, so it gets
+/// none.
+TextStyle? smallCaps(BuildContext context, TextStyle? style) => style?.copyWith(
+  letterSpacing: Localizations.localeOf(context).languageCode == 'ar' ? 0 : 1.3,
+);
