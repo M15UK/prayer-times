@@ -440,12 +440,6 @@ abstract class AppLocalizations {
   /// **'Display'**
   String get display;
 
-  /// No description provided for @displayHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme, colour, time format and times shown'**
-  String get displayHint;
-
   /// No description provided for @theme.
   ///
   /// In en, this message translates to:
@@ -565,12 +559,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prayer calculation'**
   String get prayerCalculation;
-
-  /// No description provided for @prayerCalculationHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Method, Asr, high latitudes and minute changes'**
-  String get prayerCalculationHint;
 
   /// No description provided for @officialFirst.
   ///
@@ -860,18 +848,6 @@ abstract class AppLocalizations {
   /// **'Prayer reminders'**
   String get channelReminder;
 
-  /// No description provided for @alertSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Alert settings'**
-  String get alertSettings;
-
-  /// No description provided for @alertSettingsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Sound, reminders, Snooze, Do Not Disturb and full screen'**
-  String get alertSettingsHint;
-
   /// No description provided for @alertSound.
   ///
   /// In en, this message translates to:
@@ -997,6 +973,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Jama\'ah {time}'**
   String jamaahAt(String time);
+
+  /// No description provided for @shareApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the app'**
+  String get shareApp;
+
+  /// Sent through the phone's share sheet. Keep the link as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Times: prayer times from official sources, in English and Arabic. https://github.com/M15UK/prayer-times'**
+  String get shareMessage;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyKeepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app keeps'**
+  String get privacyKeepsTitle;
+
+  /// No description provided for @privacyKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Your settings and the timetables it downloads, on this phone only. Uninstalling the app removes them.'**
+  String get privacyKeeps;
+
+  /// No description provided for @privacyLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location'**
+  String get privacyLocationTitle;
+
+  /// No description provided for @privacyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'If you choose \"Use my location\", the app asks the phone for a rough location, to find the nearest place or work out the times. Your location never leaves the phone.'**
+  String get privacyLocation;
+
+  /// No description provided for @privacySendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What it sends'**
+  String get privacySendsTitle;
+
+  /// Must stay true to the code: only timetable files are downloaded, from GitHub Pages.
+  ///
+  /// In en, this message translates to:
+  /// **'To download timetables, the app asks our site on GitHub Pages for the chosen place\'s file. Like any website, GitHub sees your internet address and which file was asked for.'**
+  String get privacySends;
+
+  /// No description provided for @privacyNeverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What it never does'**
+  String get privacyNeverTitle;
+
+  /// No description provided for @privacyNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts, no ads and no tracking. Prayer alerts are set on the phone itself.'**
+  String get privacyNever;
 }
 
 class _AppLocalizationsDelegate

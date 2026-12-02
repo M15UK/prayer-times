@@ -21,6 +21,7 @@ import 'package:prayer_times/data/place_times.dart';
 import 'package:prayer_times/data/prayer_alerts.dart';
 import 'package:prayer_times/data/saved_place.dart';
 import 'package:prayer_times/data/saved_setting.dart';
+import 'package:prayer_times/data/share_channel.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/data/timetable_repository.dart';
 import 'package:prayer_times/data/widget_channel.dart';
@@ -100,6 +101,7 @@ Future<void> main() async {
       calculation: calculation,
       alertSettings: AlertSettings.saved(storage),
       replaceDnd: replaceDndWindows,
+      share: shareText,
       navigatorKey: _navigator,
       openedWith: openedWith,
     ),
@@ -124,6 +126,7 @@ class PrayerTimesApp extends StatelessWidget {
     required this.alertSettings,
     this.publishWidgets = noWidgets,
     this.replaceDnd = noDnd,
+    this.share = noShare,
     this.isFirstLaunch = false,
     this.navigatorKey,
     this.openedWith,
@@ -161,6 +164,9 @@ class PrayerTimesApp extends StatelessWidget {
 
   /// Hands Android the times to switch Do Not Disturb on and off.
   final Future<void> Function(List<DndWindow> windows) replaceDnd;
+
+  /// Opens the phone's share sheet with a message.
+  final Future<void> Function(String text) share;
 
   /// The app's page stack, for alerts that open their own page.
   final GlobalKey<NavigatorState>? navigatorKey;
@@ -235,5 +241,6 @@ class PrayerTimesApp extends StatelessWidget {
     calculation: calculation,
     alertSettings: alertSettings,
     replaceDnd: replaceDnd,
+    share: share,
   );
 }

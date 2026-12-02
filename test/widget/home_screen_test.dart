@@ -360,14 +360,8 @@ void main() {
     });
   });
 
-  testWidgets('shows the source of the times on screen in Settings', (
-    tester,
-  ) async {
+  testWidgets('names the source of the times under the place', (tester) async {
     await pumpHome(tester);
-
-    await tester.tap(find.byTooltip('Settings'));
-    await finishTransition(tester);
-
     expect(
       find.textContaining(
         'Source: ${String.fromCharCode(0x2068)}London Unified Prayer '
@@ -376,6 +370,23 @@ void main() {
       findsOneWidget,
     );
   });
+
+  for (final (locale, credit) in [
+    (const Locale('en'), 'Source: Umm al-Qura Calendar'),
+    (const Locale('ar'), 'المصدر: تقويم أم القرى'),
+  ]) {
+    testWidgets('credits the Umm al-Qura Calendar under the place '
+        '(${locale.languageCode})', (tester) async {
+      await pumpHome(
+        tester,
+        place: ValueNotifier(riyadh),
+        loadTimes: showing(sampleSaudiTimetable(), place: riyadh),
+        locale: locale,
+      );
+
+      expect(find.text(credit), findsOneWidget);
+    });
+  }
 
   testWidgets('shows the Hanafi Asr time when chosen', (tester) async {
     await pumpHome(tester, asr: AsrMethod.hanafi);

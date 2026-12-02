@@ -81,10 +81,24 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        // Sharing the app (lib/data/share_channel.dart).
+        MethodChannel(messenger, APP_CHANNEL).setMethodCallHandler { call, result ->
+            val text = call.arguments as? String
+            when {
+                call.method != "share" -> result.notImplemented()
+                text == null -> result.error("bad_text", "The text to share must be text", null)
+                else -> {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                    startActivity(Intent.createChooser(send, null))
+                    result.success(null)
+                }
+            }
+        }
     }
 
     private companion object {
         const val WIDGET_CHANNEL = "com.mesharialsadoun.prayer_times/widgets"
         const val ALERTS_CHANNEL = "com.mesharialsadoun.prayer_times/alerts"
+        const val APP_CHANNEL = "com.mesharialsadoun.prayer_times/app"
     }
 }

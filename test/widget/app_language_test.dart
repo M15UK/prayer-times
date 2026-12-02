@@ -94,15 +94,22 @@ void main() {
     expectTitle('Times', TextDirection.ltr, tester);
   });
 
-  testWidgets('switches to Arabic from the settings screen', (tester) async {
+  testWidgets('switches to Arabic from the Display page', (tester) async {
     await pumpApp(tester, phoneLanguage: 'en');
 
     await tester.tap(find.byTooltip('Settings'));
+    await tester.pump();
+    await tester.tap(find.text('Display'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('العربية'));
     await tester.pump();
 
-    expectTitle('الأوقات', TextDirection.rtl, tester);
+    // The page itself turns Arabic and right-to-left straight away.
+    expect(find.text('اللغة'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.text('اللغة'))),
+      TextDirection.rtl,
+    );
   });
 }

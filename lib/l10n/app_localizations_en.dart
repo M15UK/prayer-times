@@ -270,9 +270,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get display => 'Display';
 
   @override
-  String get displayHint => 'Theme, colour, time format and times shown';
-
-  @override
   String get theme => 'Theme';
 
   @override
@@ -334,10 +331,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerCalculation => 'Prayer calculation';
-
-  @override
-  String get prayerCalculationHint =>
-      'Method, Asr, high latitudes and minute changes';
 
   @override
   String get officialFirst => 'Official timetables first';
@@ -513,13 +506,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get channelReminder => 'Prayer reminders';
 
   @override
-  String get alertSettings => 'Alert settings';
-
-  @override
-  String get alertSettingsHint =>
-      'Sound, reminders, Snooze, Do Not Disturb and full screen';
-
-  @override
   String get alertSound => 'Sound';
 
   @override
@@ -589,4 +575,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String jamaahAt(String time) {
     return 'Jama\'ah $time';
   }
+
+  @override
+  String get shareApp => 'Share the app';
+
+  @override
+  String get shareMessage =>
+      'Prayer Times: prayer times from official sources, in English and Arabic. https://github.com/M15UK/prayer-times';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyKeepsTitle => 'What the app keeps';
+
+  @override
+  String get privacyKeeps =>
+      'Your settings and the timetables it downloads, on this phone only. Uninstalling the app removes them.';
+
+  @override
+  String get privacyLocationTitle => 'Your location';
+
+  @override
+  String get privacyLocation =>
+      'If you choose \"Use my location\", the app asks the phone for a rough location, to find the nearest place or work out the times. Your location never leaves the phone.';
+
+  @override
+  String get privacySendsTitle => 'What it sends';
+
+  @override
+  String get privacySends =>
+      'To download timetables, the app asks our site on GitHub Pages for the chosen place\'s file. Like any website, GitHub sees your internet address and which file was asked for.';
+
+  @override
+  String get privacyNeverTitle => 'What it never does';
+
+  @override
+  String get privacyNever =>
+      'No accounts, no ads and no tracking. Prayer alerts are set on the phone itself.';
 }

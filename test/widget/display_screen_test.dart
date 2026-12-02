@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/clock_format.dart';
 import 'package:prayer_times/data/display_settings.dart';
+import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/display_screen.dart';
 
@@ -20,7 +21,10 @@ void main() {
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: DisplayScreen(display: display),
+        home: DisplayScreen(
+          display: display,
+          language: ValueNotifier(AppLanguage.phone),
+        ),
       ),
     );
     return display;

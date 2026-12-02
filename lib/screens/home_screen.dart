@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer' show log;
 
 import 'package:flutter/material.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/adjusted_timetable.dart';
 import 'package:prayer_times/data/alert_scheduler.dart';
@@ -13,6 +14,7 @@ import 'package:prayer_times/data/dnd_plan.dart';
 import 'package:prayer_times/data/phone_notifications.dart';
 import 'package:prayer_times/data/place.dart';
 import 'package:prayer_times/data/place_times.dart';
+import 'package:prayer_times/data/prayer_clock.dart';
 import 'package:prayer_times/data/prayer_alerts.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/data/widget_publisher.dart';
@@ -45,6 +47,7 @@ class HomeScreen extends StatefulWidget {
     required this.alertSettings,
     this.publishWidgets = noWidgets,
     this.replaceDnd = noDnd,
+    this.share = noShare,
     this.isFirstLaunch = false,
     this.now = DateTime.now,
   });
@@ -79,6 +82,9 @@ class HomeScreen extends StatefulWidget {
 
   /// Hands Android the times to switch Do Not Disturb on and off.
   final Future<void> Function(List<DndWindow> windows) replaceDnd;
+
+  /// Opens the phone's share sheet with a message.
+  final Future<void> Function(String text) share;
 
   /// True on the app's very first run: if there's no location then, the
   /// place list opens by itself.
@@ -256,6 +262,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ),
   );
 
+  /// 12- or 24-hour times, as chosen on the Display page or by the phone.
+  bool _is24Hour(BuildContext context) => widget.display.clock.value.resolve(
+    phoneIs24Hour: MediaQuery.alwaysUse24HourFormatOf(context),
+  );
+
+  /// Today's start times on screen, for the Alerts tab's cards (none until
+  /// the times load).
+  Map<Prayer, String> _todayStarts() {
+    final timetable = _shown.value;
+    if (timetable == null) return const {};
+    final today = dateIn(tz.getLocation(timetable.timeZone), widget.now());
+    final day = timetable.days[today];
+    return {
+      for (final prayer in Prayer.values)
+        prayer: ?day?.startOf(prayer, widget.asrMethod.value),
+    };
+  }
+
   /// What to show while loading, with times, or with a message instead.
   Widget _content(BuildContext context, AsyncSnapshot<ResolvedTimes> loaded) {
     final text = AppLocalizations.of(context);
@@ -275,9 +299,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           automatic: widget.place.value == null,
           now: widget.now(),
           asr: widget.asrMethod.value,
-          is24Hour: widget.display.clock.value.resolve(
-            phoneIs24Hour: MediaQuery.alwaysUse24HourFormatOf(context),
-          ),
+          is24Hour: _is24Hour(context),
           hidden: widget.display.hiddenTimes.value,
           hiddenExtras: widget.display.hiddenExtras.value,
           onRetry: _reload,
@@ -334,17 +356,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   FutureBuilder(future: _times, builder: _content),
                   AlertsScreen(
                     settings: widget.alertSettings,
+                    alerts: widget.alerts,
                     notifications: widget.notifications,
+                    times: _todayStarts(),
+                    is24Hour: _is24Hour(context),
                   ),
                   SettingsScreen(
                     language: widget.language,
                     asrMethod: widget.asrMethod,
-                    alerts: widget.alerts,
-                    notifications: widget.notifications,
                     display: widget.display,
                     calculation: widget.calculation,
-                    alertSettings: widget.alertSettings,
-                    timetable: _shown,
+                    onChangePlace: _openPlaces,
+                    onShare: () => widget.share(text.shareMessage),
                   ),
                 ],
               ),
@@ -358,3 +381,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
 /// For tests and phones without Do Not Disturb control: does nothing.
 Future<void> noDnd(List<DndWindow> windows) async {}
+
+/// For tests and phones that cannot share: does nothing.
+Future<void> noShare(String text) async {}

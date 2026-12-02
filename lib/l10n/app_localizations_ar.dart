@@ -268,9 +268,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get display => 'العرض';
 
   @override
-  String get displayHint => 'المظهر واللون وصيغة الوقت والمواقيت المعروضة';
-
-  @override
   String get theme => 'المظهر';
 
   @override
@@ -332,10 +329,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayerCalculation => 'حساب أوقات الصلاة';
-
-  @override
-  String get prayerCalculationHint =>
-      'الطريقة والعصر وخطوط العرض العليا وتعديل الدقائق';
 
   @override
   String get officialFirst => 'الجداول الرسمية أولًا';
@@ -510,13 +503,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get channelReminder => 'تذكيرات الصلاة';
 
   @override
-  String get alertSettings => 'إعدادات التنبيهات';
-
-  @override
-  String get alertSettingsHint =>
-      'الصوت والتذكير والغفوة وعدم الإزعاج وملء الشاشة';
-
-  @override
   String get alertSound => 'صوت';
 
   @override
@@ -586,4 +572,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String jamaahAt(String time) {
     return 'الجماعة $time';
   }
+
+  @override
+  String get shareApp => 'مشاركة التطبيق';
+
+  @override
+  String get shareMessage =>
+      'مواقيت الصلاة: أوقات الصلاة من مصادر رسمية، بالعربية والإنجليزية. https://github.com/M15UK/prayer-times';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get privacyKeepsTitle => 'ما يحفظه التطبيق';
+
+  @override
+  String get privacyKeeps =>
+      'إعداداتك والجداول التي ينزّلها، على هذا الهاتف فقط. حذف التطبيق يحذفها.';
+
+  @override
+  String get privacyLocationTitle => 'موقعك';
+
+  @override
+  String get privacyLocation =>
+      'إذا اخترت «استخدام موقعي» يطلب التطبيق من الهاتف موقعًا تقريبيًا، ليجد أقرب مكان أو يحسب الأوقات. ولا يغادر موقعك الهاتف أبدًا.';
+
+  @override
+  String get privacySendsTitle => 'ما يرسله';
+
+  @override
+  String get privacySends =>
+      'لتنزيل الجداول يطلب التطبيق من موقعنا على GitHub Pages ملف المكان الذي اخترته. ومثل أي موقع، يرى GitHub عنوانك على الإنترنت والملف المطلوب.';
+
+  @override
+  String get privacyNeverTitle => 'ما لا يفعله أبدًا';
+
+  @override
+  String get privacyNever =>
+      'لا حسابات ولا إعلانات ولا تتبّع. وتُضبط تنبيهات الصلاة على الهاتف نفسه.';
 }
