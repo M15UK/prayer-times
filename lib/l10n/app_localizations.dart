@@ -1015,6 +1015,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'London: London Unified Prayer Timetable (East London Mosque), used with their permission. Saudi Arabia: Umm al-Qura Calendar, by King Abdulaziz City for Science and Technology (KACST), used with its permission. Anywhere else, the times are worked out on this phone and labelled Calculated.'**
   String get sources;
+
+  /// Over the countdown in the top card, so it reads as a sentence: Asr in 2:08:00.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} in'**
+  String prayerIn(String prayer);
 }
 
 class _AppLocalizationsDelegate

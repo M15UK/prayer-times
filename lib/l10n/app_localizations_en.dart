@@ -599,4 +599,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sources =>
       'London: London Unified Prayer Timetable (East London Mosque), used with their permission. Saudi Arabia: Umm al-Qura Calendar, by King Abdulaziz City for Science and Technology (KACST), used with its permission. Anywhere else, the times are worked out on this phone and labelled Calculated.';
+
+  @override
+  String prayerIn(String prayer) {
+    return '$prayer in';
+  }
 }

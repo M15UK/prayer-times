@@ -274,5 +274,7 @@
   "noMinuteChanges": "None",
   "sourcesTitle": "Where the times come from",
   "sources": "London: London Unified Prayer Timetable (East London Mosque), used with their permission. Saudi Arabia: Umm al-Qura Calendar, by King Abdulaziz City for Science and Technology (KACST), used with its permission. Anywhere else, the times are worked out on this phone and labelled Calculated.",
-  "@sources": {"description": "Full credits as agreed with London Unified and KACST. Keep the names exact."}
+  "@sources": {"description": "Full credits as agreed with London Unified and KACST. Keep the names exact."},
+  "prayerIn": "{prayer} in",
+  "@prayerIn": {"description": "Over the countdown in the top card, so it reads as a sentence: Asr in 2:08:00.", "placeholders": {"prayer": {"type": "String", "example": "Asr"}}}
 }

@@ -148,7 +148,7 @@ void main() {
     ) async {
       await pumpHome(tester); // 12:09: Asr starts at 14:17
 
-      expect(inCard('Asr'), findsOneWidget);
+      expect(inCard('Asr in'), findsOneWidget);
       expect(inCard('2:08:00'), findsOneWidget);
       expect(find.textContaining('until'), findsNothing);
     });
@@ -168,7 +168,7 @@ void main() {
         'Isha', (tester) async {
       await pumpHome(tester, now: DateTime.utc(2026, 10, 25, 23, 30));
 
-      expect(inCard('Fajr'), findsOneWidget);
+      expect(inCard('Fajr in'), findsOneWidget);
       expect(find.textContaining('Many scholars'), findsNothing);
     });
 
@@ -256,7 +256,7 @@ void main() {
     testWidgets('speaks Arabic', (tester) async {
       await pumpHome(tester, locale: const Locale('ar'));
 
-      expect(inCard('العصر'), findsOneWidget); // next: Asr
+      expect(inCard('العصر بعد'), findsOneWidget); // next: Asr
       expect(find.text('منتصف الليل'), findsOneWidget);
     });
   });

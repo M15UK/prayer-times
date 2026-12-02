@@ -596,4 +596,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sources =>
       'لندن: جدول لندن الموحد لمواقيت الصلاة (مسجد شرق لندن)، بإذن منهم. السعودية: تقويم أم القرى، من مدينة الملك عبدالعزيز للعلوم والتقنية، بإذنها. وفي غيرهما تُحسب الأوقات على هذا الهاتف ويُذكر أنها محسوبة.';
+
+  @override
+  String prayerIn(String prayer) {
+    return '$prayer بعد';
+  }
 }

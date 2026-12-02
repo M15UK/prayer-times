@@ -11,9 +11,9 @@ import 'package:prayer_times/screens/clock_text.dart';
 /// The next prayer and when it starts.
 typedef NextPrayerStart = ({Prayer prayer, tz.TZDateTime start});
 
-/// The card at the top of the Times tab: only the next prayer and the time
-/// left until it, the countdown the largest thing on screen. Screen readers
-/// hear it as one sentence ("Asr in 2:08:00").
+/// The card at the top of the Times tab: "Asr in" over the time left, the
+/// countdown the largest thing on screen. Screen readers hear it as one
+/// sentence ("Asr in 2:08:00").
 class NextPrayerCard extends StatelessWidget {
   const NextPrayerCard({super.key, required this.now, required this.next});
 
@@ -43,7 +43,7 @@ class NextPrayerCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                name,
+                text.prayerIn(name),
                 style: withWeight(
                   theme.textTheme.titleLarge?.copyWith(color: colour),
                   FontWeight.w500,

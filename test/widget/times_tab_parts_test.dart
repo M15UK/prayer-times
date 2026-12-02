@@ -99,7 +99,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Maghrib'), findsOneWidget);
+      expect(find.text('Maghrib in'), findsOneWidget); // reads as a countdown
       expect(find.text('2:20:00'), findsOneWidget);
       expect(find.textContaining('until'), findsNothing);
       expect(find.textContaining('–'), findsNothing); // no start–end range
