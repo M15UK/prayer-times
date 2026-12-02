@@ -20,7 +20,7 @@ class SettingsScreen extends StatelessWidget {
     required this.display,
     required this.calculation,
     required this.onChangePlace,
-    required this.onShare,
+    this.onShare,
   });
 
   /// Setting any of these saves it and updates the whole app at once.
@@ -37,8 +37,9 @@ class SettingsScreen extends StatelessWidget {
   /// Opens the choice of place (the Times tab's place card does the same).
   final VoidCallback onChangePlace;
 
-  /// Opens the phone's share sheet with the app's link.
-  final VoidCallback onShare;
+  /// Opens the phone's share sheet with the app's link (null: the phone
+  /// can't share yet, so the row is left out).
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -71,11 +72,12 @@ class SettingsScreen extends StatelessWidget {
         ]),
         const SizedBox(height: 16),
         _Group([
-          _Row(
-            icon: Icons.share_outlined,
-            title: text.shareApp,
-            onTap: onShare,
-          ),
+          if (onShare case final share?)
+            _Row(
+              icon: Icons.share_outlined,
+              title: text.shareApp,
+              onTap: share,
+            ),
           _Row(
             icon: Icons.privacy_tip_outlined,
             title: text.privacyPolicy,

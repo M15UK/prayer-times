@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' show log;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -367,7 +368,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     display: widget.display,
                     calculation: widget.calculation,
                     onChangePlace: _openPlaces,
-                    onShare: () => widget.share(text.shareMessage),
+                    // shortcut: Android only until the iOS polish step.
+                    onShare: defaultTargetPlatform == TargetPlatform.android
+                        ? () => widget.share(text.shareMessage)
+                        : null,
                   ),
                 ],
               ),

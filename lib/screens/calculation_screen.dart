@@ -222,10 +222,7 @@ class _MethodScreen extends StatelessWidget {
                 title: text.methodAutomatic,
                 hint: text.methodAutomaticHint,
                 selected: chosen == null,
-                onTap: () {
-                  calculation.officialFirst.value = true;
-                  calculation.method.value = null;
-                },
+                onTap: () => calculation.method.value = null,
               ),
               for (final method in CalculatedMethod.values)
                 _MethodCard(
@@ -236,7 +233,6 @@ class _MethodScreen extends StatelessWidget {
                   hint: _methodHint(text, method, calculation.custom.value),
                   selected: chosen == method,
                   onTap: () {
-                    calculation.officialFirst.value = false;
                     calculation.method.value = method;
                     if (method == CalculatedMethod.custom) {
                       _openCustom(context);

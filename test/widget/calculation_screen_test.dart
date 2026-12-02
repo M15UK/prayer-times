@@ -65,12 +65,12 @@ void main() {
     await openRow(tester, 'Method');
     await tester.tap(find.text('ISNA'));
     await tester.pump();
-    expect(calculation.officialFirst.value, isFalse);
+    expect(calculation.current.officialFirst, isFalse);
     expect(calculation.method.value, CalculatedMethod.northAmerica);
 
     await tester.tap(find.text('Automatic'));
     await tester.pump();
-    expect(calculation.officialFirst.value, isTrue);
+    expect(calculation.current.officialFirst, isTrue);
     expect(calculation.method.value, isNull);
   });
 

@@ -567,7 +567,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareMessage =>
-      'مواقيت الصلاة: أوقات الصلاة من مصادر رسمية، بالعربية والإنجليزية. https://github.com/M15UK/prayer-times';
+      'مواقيت الصلاة: الجداول الرسمية في لندن والسعودية، وأوقات محسوبة مذكور أنها محسوبة في غيرهما. بالعربية والإنجليزية. https://github.com/M15UK/prayer-times';
 
   @override
   String get privacyPolicy => 'سياسة الخصوصية';

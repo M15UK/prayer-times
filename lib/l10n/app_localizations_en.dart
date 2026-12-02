@@ -570,7 +570,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareMessage =>
-      'Prayer Times: prayer times from official sources, in English and Arabic. https://github.com/M15UK/prayer-times';
+      'Prayer Times: official timetables in London and Saudi Arabia, and clearly labelled calculated times elsewhere. In English and Arabic. https://github.com/M15UK/prayer-times';
 
   @override
   String get privacyPolicy => 'Privacy policy';

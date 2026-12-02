@@ -1,3 +1,5 @@
+import 'dart:developer' show log;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -9,5 +11,10 @@ const _channel = MethodChannel('com.mesharialsadoun.prayer_times/app');
 // shortcut: Android only; add iOS's share sheet with the iOS polish step.
 Future<void> shareText(String text) async {
   if (defaultTargetPlatform != TargetPlatform.android) return;
-  await _channel.invokeMethod<void>('share', text);
+  try {
+    await _channel.invokeMethod<void>('share', text);
+  } on PlatformException catch (error, stack) {
+    // Nothing is lost: the user can tap Share again.
+    log('Sharing failed', error: error, stackTrace: stack);
+  }
 }

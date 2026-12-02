@@ -33,14 +33,13 @@ void main() {
     );
 
     CalculationSettings.saved(storage)
-      ..officialFirst.value = false
       ..method.value = CalculatedMethod.northAmerica
       ..custom.value = angles
       ..highLatitude.value = HighLatitude.twilightAngle
       ..minutes.value = {Prayer.fajr: 2, Prayer.isha: -3};
     final again = CalculationSettings.saved(storage).current;
 
-    expect(again.officialFirst, isFalse);
+    expect(again.officialFirst, isFalse); // a chosen method is used everywhere
     expect(again.method, CalculatedMethod.northAmerica);
     expect(again.custom, angles);
     expect(again.highLatitude, HighLatitude.twilightAngle);
@@ -58,7 +57,6 @@ void main() {
 
   test('ignores saved values that are broken or out of range', () async {
     final storage = await storageWith({
-      'officialFirst': 'perhaps',
       'calculationMethod': 'notAMethod',
       'customAngles':
           '{"fajrAngle": 45, "ishaAngle": 17, '
@@ -83,6 +81,16 @@ void main() {
     },
   );
 
+  test('Automatic always uses official timetables first, even if an older '
+      'version saved that switch off', () async {
+    final storage = await storageWith({'officialFirst': 'false'});
+
+    final current = CalculationSettings.saved(storage).current;
+
+    expect(current.method, isNull);
+    expect(current.officialFirst, isTrue);
+  });
+
   test('ignores minute changes for times it does not know', () async {
     final storage = await storageWith({'minuteChanges': '{"tahajjud": 2}'});
 
@@ -102,7 +110,7 @@ void main() {
     var heard = 0;
     settings.changes.addListener(() => heard++);
 
-    settings.officialFirst.value = false;
+    settings.method.value = CalculatedMethod.karachi;
     settings.minutes.value = {Prayer.asr: 1};
 
     expect(heard, 2);

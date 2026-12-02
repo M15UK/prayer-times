@@ -267,7 +267,7 @@
   "jamaahAt": "Jama'ah {time}",
   "@jamaahAt": {"description": "Under a prayer's times: its congregation time.", "placeholders": {"time": {"type": "String", "example": "05:24"}}},
   "shareApp": "Share the app",
-  "shareMessage": "Prayer Times: prayer times from official sources, in English and Arabic. https://github.com/M15UK/prayer-times",
+  "shareMessage": "Prayer Times: official timetables in London and Saudi Arabia, and clearly labelled calculated times elsewhere. In English and Arabic. https://github.com/M15UK/prayer-times",
   "@shareMessage": {"description": "Sent through the phone's share sheet. Keep the link as it is."},
   "privacyPolicy": "Privacy policy",
   "privacyKeepsTitle": "What the app keeps",
