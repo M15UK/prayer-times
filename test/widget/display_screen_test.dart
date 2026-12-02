@@ -39,19 +39,10 @@ void main() {
     expect(display.themeMode.value, ThemeMode.dark);
   });
 
-  testWidgets('chooses a colour, noting where wallpaper colours work', (
-    tester,
-  ) async {
+  testWidgets('chooses a colour, with no extra explanation', (tester) async {
     final display = await pumpDisplay(tester);
 
-    expect(
-      find.text('Widgets change colour on Android 12 and newer'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Android 12 and newer; other phones show teal'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Android 12'), findsNothing);
     await tester.tap(find.text('Blue'));
     await tester.pump();
 
@@ -60,10 +51,6 @@ void main() {
 
   testWidgets('chooses 12- or 24-hour time', (tester) async {
     final display = await pumpDisplay(tester);
-    expect(
-      find.text('A change on the phone shows when the app next starts'),
-      findsOneWidget,
-    );
 
     await tester.tap(find.text('12-hour (5:53 PM)'));
     await tester.pump();

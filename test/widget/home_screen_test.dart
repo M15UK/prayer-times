@@ -211,7 +211,6 @@ void main() {
       expect(find.text('Worked out from these times'), findsOneWidget);
       expect(find.text('Imsak (precaution)'), findsOneWidget);
       expect(find.text('04:54'), findsOneWidget);
-      expect(find.text('The fast starts at Fajr'), findsOneWidget);
       expect(find.text('Suhoor ends'), findsOneWidget);
       expect(find.text('06:39–06:54'), findsOneWidget); // after sunrise
       expect(find.text('11:45–11:50'), findsOneWidget); // before Dhuhr

@@ -38,7 +38,6 @@ class _PlaceScreenState extends State<PlaceScreen> {
           ListTile(
             leading: const Icon(Icons.my_location),
             title: Text(text.useMyLocation),
-            subtitle: Text(text.useMyLocationHint),
             selected: widget.place.value == null,
             onTap: () => _choose(null),
           ),

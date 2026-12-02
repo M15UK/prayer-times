@@ -70,16 +70,8 @@ class CalculationScreen extends StatelessWidget {
                         heading: text.asrTime,
                         setting: asrMethod,
                         options: [
-                          (
-                            AsrMethod.standard,
-                            text.asrStandard,
-                            text.asrStandardHint,
-                          ),
-                          (
-                            AsrMethod.hanafi,
-                            text.asrHanafiOption,
-                            text.asrHanafiHint,
-                          ),
+                          (AsrMethod.standard, text.asrStandard, null),
+                          (AsrMethod.hanafi, text.asrHanafiOption, null),
                         ],
                       ),
                     ),
@@ -93,15 +85,10 @@ class CalculationScreen extends StatelessWidget {
                       context,
                       ChoiceSection(
                         heading: text.highLatitude,
-                        hint: text.highLatitudeHint,
                         setting: calculation.highLatitude,
                         options: [
                           for (final rule in HighLatitude.values)
-                            (
-                              rule,
-                              _latitudeName(text, rule),
-                              _latitudeHint(text, rule),
-                            ),
+                            (rule, _latitudeName(text, rule), null),
                         ],
                       ),
                     ),
@@ -308,13 +295,6 @@ String _latitudeName(AppLocalizations text, HighLatitude rule) =>
       HighLatitude.middleOfTheNight => text.middleOfTheNight,
       HighLatitude.seventhOfTheNight => text.seventhOfTheNight,
       HighLatitude.twilightAngle => text.twilightAngle,
-    };
-
-String? _latitudeHint(AppLocalizations text, HighLatitude rule) =>
-    switch (rule) {
-      HighLatitude.automatic => text.highLatitudeAutomaticHint,
-      HighLatitude.middleOfTheNight => text.middleOfTheNightHint,
-      _ => null,
     };
 
 /// "Fajr 18°, Isha 17°, Dhuhr +1 min": [method]'s angles (or Isha minutes,

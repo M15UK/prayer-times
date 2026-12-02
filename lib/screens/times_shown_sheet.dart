@@ -24,7 +24,6 @@ Future<void> showTimesShownSheet(
         children: [
           _TimesShown(
             heading: text.timesShown,
-            hint: text.timesShownHint,
             hidden: display.hiddenTimes,
             times: Prayer.values,
             nameOf: (prayer) => prayerName(text, prayer),

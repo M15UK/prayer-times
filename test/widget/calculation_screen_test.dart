@@ -241,10 +241,6 @@ void main() {
   testWidgets('chooses the high-latitude rule', (tester) async {
     final calculation = await pumpCalculation(tester);
     await openRow(tester, 'High-latitude rule');
-    expect(
-      find.text('Not for UK summers: Isha would fall after midnight'),
-      findsOneWidget,
-    );
 
     await tester.tap(find.text('Twilight angle'));
     await tester.pump();

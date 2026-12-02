@@ -176,12 +176,6 @@ abstract class AppLocalizations {
   /// **'Use my location'**
   String get useMyLocation;
 
-  /// No description provided for @useMyLocationHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Official or calculated times for where you are, as set in Prayer calculation'**
-  String get useMyLocationHint;
-
   /// No description provided for @searchPlaces.
   ///
   /// In en, this message translates to:
@@ -254,23 +248,11 @@ abstract class AppLocalizations {
   /// **'Standard (Shafi\'i, Maliki, Hanbali)'**
   String get asrStandard;
 
-  /// No description provided for @asrStandardHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The earlier Asr time'**
-  String get asrStandardHint;
-
   /// No description provided for @asrHanafiOption.
   ///
   /// In en, this message translates to:
   /// **'Hanafi'**
   String get asrHanafiOption;
-
-  /// No description provided for @asrHanafiHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The later Asr time'**
-  String get asrHanafiHint;
 
   /// Countdown to the next prayer.
   ///
@@ -367,12 +349,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prayer alerts'**
   String get prayerAlerts;
-
-  /// No description provided for @prayerAlertsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'A notification when each of the five prayers starts'**
-  String get prayerAlertsHint;
 
   /// No description provided for @exactAlarmExplain.
   ///
@@ -506,24 +482,6 @@ abstract class AppLocalizations {
   /// **'Wallpaper colours'**
   String get colourWallpaper;
 
-  /// No description provided for @colourWallpaperHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Android 12 and newer; other phones show teal'**
-  String get colourWallpaperHint;
-
-  /// No description provided for @colourHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Widgets change colour on Android 12 and newer'**
-  String get colourHint;
-
-  /// No description provided for @asPhoneClockHint.
-  ///
-  /// In en, this message translates to:
-  /// **'A change on the phone shows when the app next starts'**
-  String get asPhoneClockHint;
-
   /// No description provided for @timeFormat.
   ///
   /// In en, this message translates to:
@@ -548,12 +506,6 @@ abstract class AppLocalizations {
   /// **'Times shown'**
   String get timesShown;
 
-  /// No description provided for @timesShownHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Hidden times are still counted down to, and their alerts still come.'**
-  String get timesShownHint;
-
   /// No description provided for @prayerCalculation.
   ///
   /// In en, this message translates to:
@@ -575,7 +527,7 @@ abstract class AppLocalizations {
   /// No description provided for @methodAutomaticHint.
   ///
   /// In en, this message translates to:
-  /// **'Official timetables in London and Saudi Arabia, Muslim World League elsewhere'**
+  /// **'Official times where available'**
   String get methodAutomaticHint;
 
   /// No description provided for @angleOf.
@@ -602,12 +554,6 @@ abstract class AppLocalizations {
   /// **'Custom angles'**
   String get customAngles;
 
-  /// No description provided for @customAnglesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'How far the sun is below the horizon at each time'**
-  String get customAnglesHint;
-
   /// No description provided for @byAngle.
   ///
   /// In en, this message translates to:
@@ -632,29 +578,11 @@ abstract class AppLocalizations {
   /// **'High-latitude rule'**
   String get highLatitude;
 
-  /// No description provided for @highLatitudeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'For places far from the equator, where the sky doesn\'t get dark enough, such as UK summers'**
-  String get highLatitudeHint;
-
-  /// No description provided for @highLatitudeAutomaticHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Seventh of the night beyond 48°, middle of the night nearer the equator'**
-  String get highLatitudeAutomaticHint;
-
   /// No description provided for @middleOfTheNight.
   ///
   /// In en, this message translates to:
   /// **'Middle of the night'**
   String get middleOfTheNight;
-
-  /// No description provided for @middleOfTheNightHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Not for UK summers: Isha would fall after midnight'**
-  String get middleOfTheNightHint;
 
   /// No description provided for @seventhOfTheNight.
   ///
@@ -673,12 +601,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Minute changes'**
   String get minuteChanges;
-
-  /// No description provided for @minuteChangesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Move a time earlier or later, by up to {max} minutes. Changed times are labelled Adjusted.'**
-  String minuteChangesHint(int max);
 
   /// No description provided for @minutesValue.
   ///
@@ -716,23 +638,11 @@ abstract class AppLocalizations {
   /// **'Worked out from these times'**
   String get workedOut;
 
-  /// No description provided for @workedOutHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Not published by the source. Scholars differ on Imsak and on how long the forbidden times last.'**
-  String get workedOutHint;
-
   /// A precaution only: the fast itself starts at Fajr.
   ///
   /// In en, this message translates to:
   /// **'Imsak (precaution)'**
   String get imsak;
-
-  /// No description provided for @imsakHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The fast starts at Fajr'**
-  String get imsakHint;
 
   /// The last time to eat before a fast: Fajr.
   ///
@@ -872,12 +782,6 @@ abstract class AppLocalizations {
   /// **'Do Not Disturb at prayer'**
   String get dndAtPrayer;
 
-  /// No description provided for @dndHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Silences the phone after each prayer starts. Your own Do Not Disturb is never undone.'**
-  String get dndHint;
-
   /// No description provided for @dndFor.
   ///
   /// In en, this message translates to:
@@ -895,12 +799,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full-screen alert'**
   String get fullScreenAlert;
-
-  /// No description provided for @fullScreenHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Over the lock screen, where Android allows it'**
-  String get fullScreenHint;
 
   /// No description provided for @fullScreenRefused.
   ///

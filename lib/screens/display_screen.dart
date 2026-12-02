@@ -51,7 +51,6 @@ class DisplayScreen extends StatelessWidget {
           const Divider(),
           ChoiceSection(
             heading: text.colour,
-            hint: text.colourHint,
             setting: display.colour,
             options: [
               (AppColour.teal, text.colourTeal, null),
@@ -59,11 +58,7 @@ class DisplayScreen extends StatelessWidget {
               (AppColour.green, text.colourGreen, null),
               (AppColour.purple, text.colourPurple, null),
               (AppColour.amber, text.colourAmber, null),
-              (
-                AppColour.wallpaper,
-                text.colourWallpaper,
-                text.colourWallpaperHint,
-              ),
+              (AppColour.wallpaper, text.colourWallpaper, null),
             ],
           ),
           const Divider(),
@@ -73,7 +68,7 @@ class DisplayScreen extends StatelessWidget {
             options: [
               // Flutter learns of a change to the phone's own setting only
               // when the app next starts (the widgets see it at once).
-              (ClockFormat.phone, text.asPhone, text.asPhoneClockHint),
+              (ClockFormat.phone, text.asPhone, null),
               (ClockFormat.twelveHour, text.timeFormat12, null),
               (ClockFormat.twentyFourHour, text.timeFormat24, null),
             ],

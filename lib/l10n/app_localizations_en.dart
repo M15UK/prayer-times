@@ -49,10 +49,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get useMyLocation => 'Use my location';
 
   @override
-  String get useMyLocationHint =>
-      'Official or calculated times for where you are, as set in Prayer calculation';
-
-  @override
   String get searchPlaces => 'Search for a city or mosque';
 
   @override
@@ -92,13 +88,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get asrStandard => 'Standard (Shafi\'i, Maliki, Hanbali)';
 
   @override
-  String get asrStandardHint => 'The earlier Asr time';
-
-  @override
   String get asrHanafiOption => 'Hanafi';
-
-  @override
-  String get asrHanafiHint => 'The later Asr time';
 
   @override
   String nextPrayerIn(String prayer, String countdown) {
@@ -213,10 +203,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerAlerts => 'Prayer alerts';
 
   @override
-  String get prayerAlertsHint =>
-      'A notification when each of the five prayers starts';
-
-  @override
   String get exactAlarmExplain =>
       'To alert you exactly when each prayer starts, Android asks you to allow \"Alarms and reminders\" for this app. Without it, alerts may come late.';
 
@@ -303,17 +289,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colourWallpaper => 'Wallpaper colours';
 
   @override
-  String get colourWallpaperHint =>
-      'Android 12 and newer; other phones show teal';
-
-  @override
-  String get colourHint => 'Widgets change colour on Android 12 and newer';
-
-  @override
-  String get asPhoneClockHint =>
-      'A change on the phone shows when the app next starts';
-
-  @override
   String get timeFormat => 'Time format';
 
   @override
@@ -326,10 +301,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timesShown => 'Times shown';
 
   @override
-  String get timesShownHint =>
-      'Hidden times are still counted down to, and their alerts still come.';
-
-  @override
   String get prayerCalculation => 'Prayer calculation';
 
   @override
@@ -339,8 +310,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get methodAutomatic => 'Automatic';
 
   @override
-  String get methodAutomaticHint =>
-      'Official timetables in London and Saudi Arabia, Muslim World League elsewhere';
+  String get methodAutomaticHint => 'Official times where available';
 
   @override
   String angleOf(String prayer, String angle) {
@@ -359,10 +329,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customAngles => 'Custom angles';
 
   @override
-  String get customAnglesHint =>
-      'How far the sun is below the horizon at each time';
-
-  @override
   String get byAngle => 'Angle';
 
   @override
@@ -375,19 +341,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get highLatitude => 'High-latitude rule';
 
   @override
-  String get highLatitudeHint =>
-      'For places far from the equator, where the sky doesn\'t get dark enough, such as UK summers';
-
-  @override
-  String get highLatitudeAutomaticHint =>
-      'Seventh of the night beyond 48°, middle of the night nearer the equator';
-
-  @override
   String get middleOfTheNight => 'Middle of the night';
-
-  @override
-  String get middleOfTheNightHint =>
-      'Not for UK summers: Isha would fall after midnight';
 
   @override
   String get seventhOfTheNight => 'Seventh of the night';
@@ -397,11 +351,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get minuteChanges => 'Minute changes';
-
-  @override
-  String minuteChangesHint(int max) {
-    return 'Move a time earlier or later, by up to $max minutes. Changed times are labelled Adjusted.';
-  }
 
   @override
   String minutesValue(String minutes) {
@@ -432,14 +381,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workedOut => 'Worked out from these times';
 
   @override
-  String get workedOutHint =>
-      'Not published by the source. Scholars differ on Imsak and on how long the forbidden times last.';
-
-  @override
   String get imsak => 'Imsak (precaution)';
-
-  @override
-  String get imsakHint => 'The fast starts at Fajr';
 
   @override
   String get suhoorEnd => 'Suhoor ends';
@@ -518,10 +460,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dndAtPrayer => 'Do Not Disturb at prayer';
 
   @override
-  String get dndHint =>
-      'Silences the phone after each prayer starts. Your own Do Not Disturb is never undone.';
-
-  @override
   String get dndFor => 'Do Not Disturb for';
 
   @override
@@ -530,9 +468,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fullScreenAlert => 'Full-screen alert';
-
-  @override
-  String get fullScreenHint => 'Over the lock screen, where Android allows it';
 
   @override
   String get fullScreenRefused =>

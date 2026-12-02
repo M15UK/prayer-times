@@ -49,7 +49,6 @@ class AlertsScreen extends StatelessWidget {
             valueListenable: alerts,
             builder: (context, choice, _) => SwitchListTile(
               title: Text(text.prayerAlerts),
-              subtitle: Text(text.prayerAlertsHint),
               // Not yet asked counts as on.
               value: choice != PrayerAlerts.off,
               onChanged: (on) => on
@@ -85,7 +84,6 @@ class AlertsScreen extends StatelessWidget {
               ),
               _AskingSwitch(
                 title: text.dndAtPrayer,
-                hint: text.dndHint,
                 setting: settings.dnd,
                 ask: () async =>
                     await notifications.hasDndAccess() ||
@@ -104,7 +102,6 @@ class AlertsScreen extends StatelessWidget {
               ),
               _AskingSwitch(
                 title: text.fullScreenAlert,
-                hint: text.fullScreenHint,
                 setting: settings.fullScreen,
                 ask: notifications.askFullScreen,
                 refused: text.fullScreenRefused,
@@ -309,14 +306,12 @@ class _MinutesChoice extends StatelessWidget {
 class _AskingSwitch extends StatelessWidget {
   const _AskingSwitch({
     required this.title,
-    required this.hint,
     required this.setting,
     required this.ask,
     required this.refused,
   });
 
   final String title;
-  final String hint;
   final ValueNotifier<bool> setting;
 
   /// True if the phone allows it (asking the user if needed).
@@ -344,7 +339,6 @@ class _AskingSwitch extends StatelessWidget {
     valueListenable: setting,
     builder: (context, on, _) => SwitchListTile(
       title: Text(title),
-      subtitle: Text(hint),
       value: on,
       onChanged: (turnOn) => turnOn ? _turnOn(context) : setting.value = false,
     ),
