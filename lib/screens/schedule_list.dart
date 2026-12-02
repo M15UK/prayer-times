@@ -93,7 +93,7 @@ class ScheduleList extends StatelessWidget {
               ),
         if (midnight case final midnight?)
           _ScheduleRow(
-            name: text.midnightWorkedOut,
+            name: text.islamicMidnight,
             times: clock(midnight),
             jamaahColumn: hasJamaah,
           ),

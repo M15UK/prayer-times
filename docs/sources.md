@@ -87,6 +87,20 @@ The user asked for the extra methods a friend's prayer app offers. The friend ag
 
 The friend's app also adds a few minutes to some of these times. We left those out, because we could not tell with confidence which prayer each one belongs to.
 
+## Midnight and the last third of the night (2 December 2026)
+
+The app splits the night from Maghrib to the next Fajr, by the real hours (so a clock change in the night is counted right). Midnight is halfway, and the last third starts two thirds of the way through. Both drop the seconds.
+
+This matches the night calculator the user relies on, [th22-7d79b.firebaseapp.com](https://th22-7d79b.firebaseapp.com/) ("حساب الثلث الاخير من الليل"), which also takes Maghrib and Fajr. Checked on 2 December 2026:
+
+| Maghrib | Fajr | Midnight | Last third |
+|---|---|---|---|
+| 15:58 | 06:01 | 22:59 | 01:20 |
+| 17:19 | 04:39 | 22:59 | 00:52 |
+| 16:50 | 05:05 | 22:57 | 01:00 |
+
+The app used to round the last third up (00:53 in the second row); it now drops the seconds like the calculator, so the two always agree.
+
 ## UK summer Fajr and Isha (calculated times only)
 
 - **There is no single agreed UK standard.** Methods in use include one-seventh of the night ([Salahtimes](https://www.salahtimes.com/faq/latitude), its UK default), a fixed 65 minutes for Isha ([SeekersGuidance](https://seekersguidance.org/answers/hanafi-fiqh/what-are-the-alternative-methods-to-isha-time-in-high-latitudes-when-isha-prayer-does-not-come-in/)), and others.

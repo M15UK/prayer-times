@@ -50,8 +50,7 @@ void main() {
       expect(find.text('05:04–06:39'), findsOneWidget);
       expect(find.text('06:39'), findsOneWidget); // sunrise
       expect(find.text('18:17–23:01'), findsOneWidget); // Isha
-      // The one end the source doesn't publish says it is worked out.
-      expect(find.text('Islamic midnight (worked out)'), findsOneWidget);
+      expect(find.text('Midnight'), findsOneWidget);
       expect(find.text('23:01'), findsOneWidget);
       // Jama'ah in its own faint column, headed once, and read out in full.
       expect(find.text("JAMA'AH"), findsOneWidget);
@@ -78,7 +77,7 @@ void main() {
       );
 
       expect(find.text('Sunrise'), findsNothing);
-      expect(find.textContaining('Islamic midnight'), findsNothing);
+      expect(find.text('Midnight'), findsNothing);
       expect(find.text('Fajr'), findsOneWidget);
     });
   });
@@ -127,8 +126,8 @@ void main() {
 
       expect(find.text('ENDED'), findsOneWidget);
       expect(find.text('Isha'), findsOneWidget);
-      // Isha's end is worked out, so it says what it is.
-      expect(find.text('11:01 PM (Islamic midnight)'), findsOneWidget);
+      // Isha's end is midnight, so it says so.
+      expect(find.text('11:01 PM (midnight)'), findsOneWidget);
       expect(find.text('NEXT PRAYER'), findsNothing);
     });
   });

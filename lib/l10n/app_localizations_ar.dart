@@ -422,7 +422,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String atMidnight(String time) {
-    return '$time (منتصف الليل الشرعي)';
+    return '$time (منتصف الليل)';
   }
 
   @override
@@ -463,7 +463,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get islamicMidnight => 'منتصف الليل الشرعي';
+  String get islamicMidnight => 'منتصف الليل';
 
   @override
   String get lastThird => 'الثلث الأخير من الليل';
@@ -604,7 +604,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get timesInfo =>
-      'تأتي نهاية كل صلاة من أوقات المصدر نفسه: ينتهي الفجر عند الشروق، وغيره عند دخول الصلاة التالية. وينتهي وقت العشاء عند منتصف الليل الشرعي، وهو محسوب من المغرب والفجر. والأوقات الباهتة في طرف كل سطر هي أوقات الجماعة. والتاريخ الهجري حسب تقويم أم القرى.';
+      'تأتي نهاية كل صلاة من أوقات المصدر نفسه: ينتهي الفجر عند الشروق، وغيره عند دخول الصلاة التالية. وينتهي وقت العشاء عند منتصف الليل، في منتصف ما بين المغرب والفجر. والأوقات الباهتة في طرف كل سطر هي أوقات الجماعة. والتاريخ الهجري حسب تقويم أم القرى.';
 
   @override
   String get sourcesTitle => 'مصدر الأوقات';
@@ -612,7 +612,4 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sources =>
       'لندن: جدول لندن الموحد لمواقيت الصلاة (مسجد شرق لندن)، بإذن منهم. السعودية: تقويم أم القرى، من مدينة الملك عبدالعزيز للعلوم والتقنية، بإذنها. وفي غيرهما تُحسب الأوقات على هذا الهاتف ويُذكر أنها محسوبة.';
-
-  @override
-  String get midnightWorkedOut => 'منتصف الليل الشرعي (محسوب)';
 }

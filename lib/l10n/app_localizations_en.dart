@@ -425,7 +425,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String atMidnight(String time) {
-    return '$time (Islamic midnight)';
+    return '$time (midnight)';
   }
 
   @override
@@ -466,7 +466,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get islamicMidnight => 'Islamic midnight';
+  String get islamicMidnight => 'Midnight';
 
   @override
   String get lastThird => 'Last third of the night';
@@ -607,7 +607,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timesInfo =>
-      'Each prayer\'s end comes from the source\'s own times: Fajr ends at sunrise, and the others when the next prayer starts. Isha ends at Islamic midnight, which is worked out from Maghrib and Fajr. The faint times at the end of a row are jama\'ah times. Hijri dates follow the Umm al-Qura calendar.';
+      'Each prayer\'s end comes from the source\'s own times: Fajr ends at sunrise, and the others when the next prayer starts. Isha ends at midnight, halfway between Maghrib and the next Fajr. The faint times at the end of a row are jama\'ah times. Hijri dates follow the Umm al-Qura calendar.';
 
   @override
   String get sourcesTitle => 'Where the times come from';
@@ -615,7 +615,4 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sources =>
       'London: London Unified Prayer Timetable (East London Mosque), used with their permission. Saudi Arabia: Umm al-Qura Calendar, by King Abdulaziz City for Science and Technology (KACST), used with its permission. Anywhere else, the times are worked out on this phone and labelled Calculated.';
-
-  @override
-  String get midnightWorkedOut => 'Islamic midnight (worked out)';
 }

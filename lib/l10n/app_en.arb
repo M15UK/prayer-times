@@ -190,7 +190,7 @@
     "description": "When a prayer's time ends, under its start time.",
     "placeholders": {"time": {"type": "String", "example": "06:39"}}
   },
-  "atMidnight": "{time} (Islamic midnight)",
+  "atMidnight": "{time} (midnight)",
   "@atMidnight": {
     "description": "Isha's end, which is worked out (not from the source), so it says what it is.",
     "placeholders": {"time": {"type": "String", "example": "22:57"}}
@@ -216,7 +216,7 @@
       "to": {"type": "String", "example": "06:54"}
     }
   },
-  "islamicMidnight": "Islamic midnight",
+  "islamicMidnight": "Midnight",
   "lastThird": "Last third of the night",
   "extraTimesShown": "Worked-out times shown",
   "reminderTitle": "{prayer} in {minutes} min",
@@ -279,11 +279,9 @@
   "@anglesUnconfirmed": {"description": "Ends a method's hint in the method list when the organisation has not published its angles (see docs/sources.md)."},
   "noMinuteChanges": "None",
   "aboutTheseTimes": "About these times",
-  "timesInfo": "Each prayer's end comes from the source's own times: Fajr ends at sunrise, and the others when the next prayer starts. Isha ends at Islamic midnight, which is worked out from Maghrib and Fajr. The faint times at the end of a row are jama'ah times. Hijri dates follow the Umm al-Qura calendar.",
+  "timesInfo": "Each prayer's end comes from the source's own times: Fajr ends at sunrise, and the others when the next prayer starts. Isha ends at midnight, halfway between Maghrib and the next Fajr. The faint times at the end of a row are jama'ah times. Hijri dates follow the Umm al-Qura calendar.",
   "@timesInfo": {"description": "Shown by the info button on the Times tab. Must say the ends and midnight are worked out, not published."},
   "sourcesTitle": "Where the times come from",
   "sources": "London: London Unified Prayer Timetable (East London Mosque), used with their permission. Saudi Arabia: Umm al-Qura Calendar, by King Abdulaziz City for Science and Technology (KACST), used with its permission. Anywhere else, the times are worked out on this phone and labelled Calculated.",
-  "@sources": {"description": "Full credits as agreed with London Unified and KACST. Keep the names exact."},
-  "midnightWorkedOut": "Islamic midnight (worked out)",
-  "@midnightWorkedOut": {"description": "The midnight row in today's times list. Must say it is worked out: the source doesn't publish it."}
+  "@sources": {"description": "Full credits as agreed with London Unified and KACST. Keep the names exact."}
 }
