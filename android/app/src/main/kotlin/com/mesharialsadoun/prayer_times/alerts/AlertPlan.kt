@@ -32,8 +32,12 @@ const val REMINDER_CHANNEL = "prayer_reminders"
 private const val SNOOZE_OFFSET = 25
 private const val REMINDER_OFFSET = 50
 
-/** Each time's name in Arabic, written in calligraphy on the alert. */
-private val PRAYER_ART = listOf("الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء")
+/**
+ * Each time's name in Arabic, written in calligraphy on the alert. Aref Ruqaa
+ * draws a word-final ق without its dots, so Sunrise ends with a zero-width
+ * joiner, which makes it use the joined ق that has them.
+ */
+private val PRAYER_ART = listOf("الفجر", "الشروق\u200D", "الظهر", "العصر", "المغرب", "العشاء")
 
 /** Which time an id is for, as the app's Prayer index: 0 Fajr to 5 Isha. */
 fun slotOf(id: Int): Int = id % SNOOZE_OFFSET

@@ -149,7 +149,7 @@ class _FullScreenAlertState extends State<_FullScreenAlert>
         Prayer.dhuhr;
     final sky = skyOf(prayer, Theme.of(context).brightness);
     // The name in calligraphy is always Arabic; in Arabic it is the title.
-    final art = prayerName(lookupAppLocalizations(const Locale('ar')), prayer);
+    final name = prayerName(lookupAppLocalizations(const Locale('ar')), prayer);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     const white = Colors.white;
     final still = MediaQuery.disableAnimationsOf(context);
@@ -191,7 +191,7 @@ class _FullScreenAlertState extends State<_FullScreenAlert>
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    art,
+                                    _calligraphy(name),
                                     textDirection: TextDirection.rtl,
                                     style: const TextStyle(
                                       fontFamily: 'ArefRuqaa',
@@ -209,7 +209,7 @@ class _FullScreenAlertState extends State<_FullScreenAlert>
                                   ),
                                 ),
                               ),
-                              if (payload.title != art)
+                              if (payload.title != name)
                                 rise(
                                   1,
                                   Text(
@@ -313,6 +313,11 @@ class _FullScreenAlertState extends State<_FullScreenAlert>
     );
   }
 }
+
+/// [name] as the calligraphy font should be given it: Aref Ruqaa draws a
+/// word-final ق without its dots, and a zero-width joiner makes it use the
+/// joined ق that has them (as alerts/AlertPlan.kt does for the notification).
+String _calligraphy(String name) => name.endsWith('ق') ? '$name\u200d' : name;
 
 /// [child] rising 8 px into place as it fades in, [order] steps after the
 /// first (about 50 ms each), so the page arrives one piece at a time.

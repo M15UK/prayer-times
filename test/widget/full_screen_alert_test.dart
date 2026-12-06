@@ -129,6 +129,17 @@ void main() {
     expect(appClosed, 1);
   });
 
+  testWidgets("writes Sunrise's ق with its dots: the font drops them at the "
+      'end of a word unless it is told to join', (tester) async {
+    await pumpAlert(
+      tester,
+      locked: false,
+      alert: (id: 2026102501, payload: asr.payload),
+    );
+
+    expect(find.text('الشروق\u200d'), findsOneWidget);
+  });
+
   testWidgets('in Arabic, the calligraphy is the name, so it is not '
       'repeated', (tester) async {
     await pumpAlert(
