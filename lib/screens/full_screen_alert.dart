@@ -180,8 +180,12 @@ class _FullScreenAlertState extends State<_FullScreenAlert>
                     height: horizon,
                     child: SafeArea(
                       bottom: false,
-                      child: Center(
-                        child: Padding(
+                      // Shrinks as one piece when the sky is too short for it,
+                      // as on a small phone or one turned sideways.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Container(
+                          width: box.maxWidth,
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,

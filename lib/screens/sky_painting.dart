@@ -137,15 +137,9 @@ class SkyPainting extends StatelessWidget {
             child: softSides
                 ? ShaderMask(
                     blendMode: BlendMode.dstIn,
-                    shaderCallback: (bounds) => const LinearGradient(
-                      colors: [
-                        Color(0x00FFFFFF),
-                        Colors.white,
-                        Colors.white,
-                        Color(0x00FFFFFF),
-                      ],
-                      stops: [0, _feather, 1 - _feather, 1],
-                    ).createShader(bounds),
+                    // One function, not a new one each second as the
+                    // countdown ticks, so the blur isn't drawn again.
+                    shaderCallback: _featherSides,
                     child: picture,
                   )
                 : picture,
@@ -171,3 +165,9 @@ class SkyPainting extends StatelessWidget {
     },
   );
 }
+
+/// Fades a zoomed-out painting's sides into its soft, blurred copy.
+Shader _featherSides(Rect bounds) => const LinearGradient(
+  colors: [Color(0x00FFFFFF), Colors.white, Colors.white, Color(0x00FFFFFF)],
+  stops: [0, _feather, 1 - _feather, 1],
+).createShader(bounds);

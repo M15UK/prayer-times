@@ -354,7 +354,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final body = _body.currentContext?.findRenderObject();
     final countdown = _countdown.currentContext;
     final times = _timesTop.currentContext;
-    if (!mounted || body is! RenderBox || countdown == null || times == null) {
+    if (!mounted || body is! RenderBox) return;
+    if (countdown == null || times == null) {
+      // No countdown (after the timetable's last prayer): estimate instead.
+      _marks.value = null;
       return;
     }
     final scrolled = Scrollable.maybeOf(countdown)?.position.pixels ?? 0;

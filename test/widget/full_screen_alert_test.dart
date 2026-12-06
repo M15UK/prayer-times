@@ -117,6 +117,21 @@ void main() {
     });
   }
 
+  testWidgets('fits above the horizon on a phone turned sideways, '
+      'shrinking rather than spilling over', (tester) async {
+    tester.view.physicalSize = const Size(800, 360);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 24);
+    addTearDown(tester.view.reset);
+    await pumpAlert(tester, locked: false);
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(find.text('London')).bottom,
+      lessThanOrEqualTo(360 * horizonAt),
+    );
+  });
+
   testWidgets('closes itself after a minute: the app too on a locked phone, '
       'leaving the alert in the notification list', (tester) async {
     await pumpAlert(tester, locked: true);

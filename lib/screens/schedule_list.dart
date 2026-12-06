@@ -154,7 +154,7 @@ class ScheduleList extends StatelessWidget {
           minutes: widest(parts.map((part) => part.minutes), time),
           marker: widest(
             parts.map((part) => part.marker),
-            clockMarkerStyle(time),
+            time.merge(clockMarkerStyle(time)),
           ),
         );
         final oneTime =
@@ -339,7 +339,7 @@ class AlignedTime extends StatelessWidget {
           slots.marker,
           parts.marker,
           rtl ? Alignment.centerRight : Alignment.centerLeft,
-          clockMarkerStyle(base),
+          base.merge(clockMarkerStyle(base)),
         ),
       ],
     ];
