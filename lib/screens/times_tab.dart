@@ -122,7 +122,7 @@ class TimesTab extends StatelessWidget {
         Padding(
           // On Sky's painting the list sits a little lower, so the town
           // shows between the countdown and the times.
-          padding: EdgeInsets.fromLTRB(16, picture == null ? 8 : 64, 16, 0),
+          padding: EdgeInsets.fromLTRB(16, picture == null ? 8 : 96, 16, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

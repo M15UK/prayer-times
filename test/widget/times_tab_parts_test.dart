@@ -68,27 +68,48 @@ void main() {
       );
     });
 
-    testWidgets('writes each row\'s times as one piece, every row ending at '
-        'the same edge, single times too', (tester) async {
-      await pumpIn(
-        tester,
-        ScheduleList(
-          day: day,
-          asr: AsrMethod.standard,
-          ends: ends,
-          highlight: Prayer.asr,
-          is24Hour: true,
-          midnight: '23:01',
-        ),
-      );
-      Finder drawn(String label) =>
-          find.descendant(of: range(label), matching: find.byType(RichText));
+    testWidgets('centres every row\'s time in one column, in English and '
+        'Arabic', (tester) async {
+      for (final (locale, am, pm) in const [
+        (Locale('en'), 'AM', 'PM'),
+        (Locale('ar'), 'ص', 'م'),
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ListView(
+                children: [
+                  ScheduleList(
+                    day: day,
+                    asr: AsrMethod.standard,
+                    ends: const {},
+                    highlight: Prayer.asr,
+                    is24Hour: false, // times of different widths
+                    midnight: '23:01',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        double centre(String label) => tester
+            .getRect(
+              find.descendant(
+                of: range(label),
+                matching: find.byType(RichText),
+              ),
+            )
+            .center
+            .dx;
 
-      expect(drawn('05:04–06:39'), findsOneWidget);
-      final edge = tester.getRect(drawn('05:04–06:39')).right;
-      expect(tester.getRect(drawn('06:39')).right, edge); // sunrise
-      expect(tester.getRect(drawn('23:01')).right, edge); // midnight
-      expect(tester.getRect(drawn('18:17–23:01')).right, edge); // Isha
+        final fajr = centre('5:04 $am');
+        expect(centre('6:39 $am'), closeTo(fajr, 0.5), reason: '$locale');
+        expect(centre('2:17 $pm'), closeTo(fajr, 0.5), reason: '$locale');
+        expect(centre('11:01 $pm'), closeTo(fajr, 0.5), reason: '$locale');
+      }
     });
 
     testWidgets('prints the prayers that have passed in a lighter ink', (

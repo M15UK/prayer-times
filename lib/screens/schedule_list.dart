@@ -31,11 +31,10 @@ typedef _Row = ({
   bool passed,
 });
 
-/// Today's times, one row each: an icon, the name, the prayer from its start
-/// to its end as one piece (sunrise and midnight have one time), every row's
-/// times ending at the same edge, and the jama'ah time centred in its own
-/// faint column where the source publishes them. The next prayer is tinted
-/// and bold.
+/// Today's times, one row each: an icon, the name, the prayer's time (or
+/// its start and end as one piece) centred in its own column, and the
+/// jama'ah time centred in its own faint column where the source publishes
+/// them. The next prayer is tinted and bold.
 class ScheduleList extends StatelessWidget {
   const ScheduleList({
     super.key,
@@ -334,8 +333,14 @@ class _ScheduleRow extends StatelessWidget {
                   icon,
                   const SizedBox(width: _gap),
                   Expanded(child: Text(row.name, style: main)),
-                  // Every row's times end at the same edge.
-                  TimeRange(label: label, style: main),
+                  // Every row's time centred in one column, as wide as the
+                  // widest time, in English and Arabic alike.
+                  SizedBox(
+                    width: columns.times,
+                    child: Center(
+                      child: TimeRange(label: label, style: main),
+                    ),
+                  ),
                   if (jamaahColumn) ...[
                     const SizedBox(width: _gap),
                     SizedBox(width: columns.jamaah, child: jamaah),
