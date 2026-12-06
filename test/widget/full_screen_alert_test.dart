@@ -4,7 +4,9 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'package:prayer_times/data/alert_settings.dart';
 import 'package:prayer_times/data/phone_notifications.dart';
+import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
+import 'package:prayer_times/screens/alert_sky.dart';
 import 'package:prayer_times/screens/full_screen_alert.dart';
 
 import 'fake_notifications.dart';
@@ -78,6 +80,42 @@ void main() {
     expect(find.text('14:17'), findsOneWidget);
     expect(find.text('London'), findsOneWidget);
   });
+
+  for (final size in const [Size(411, 960), Size(360, 640), Size(750, 832)]) {
+    testWidgets("sits on Asr's painting, its ridge line on the horizon where "
+        'the minute line runs (${size.width.toInt()} wide)', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpAlert(tester, locked: false);
+      final asset = skyOf(Prayer.asr, Brightness.light).picture;
+      final painting = tester.getRect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Image &&
+              switch (widget.image) {
+                    ResizeImage(:final imageProvider) => imageProvider,
+                    final image => image,
+                  } ==
+                  AssetImage(asset),
+        ),
+      );
+
+      // It covers the whole page, never squashed or stretched.
+      expect(painting.top, lessThanOrEqualTo(0));
+      expect(painting.bottom, greaterThanOrEqualTo(size.height));
+      expect(painting.left, lessThanOrEqualTo(0));
+      expect(painting.right, greaterThanOrEqualTo(size.width));
+      expect(
+        painting.height / painting.width,
+        closeTo(alertPictureAspect, 0.01),
+      );
+      expect(
+        painting.top + alertRidge * painting.height,
+        closeTo(size.height * horizonAt, 1),
+      );
+    });
+  }
 
   testWidgets('closes itself after a minute: the app too on a locked phone, '
       'leaving the alert in the notification list', (tester) async {
