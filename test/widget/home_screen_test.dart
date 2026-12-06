@@ -199,7 +199,13 @@ void main() {
       );
       final picture = find.byWidgetPredicate(
         (widget) =>
-            widget is Image && widget.image == const AssetImage(skyPictureFajr),
+            widget is Image &&
+            // Decoded at screen size: the file sits inside a resize step.
+            switch (widget.image) {
+                  ResizeImage(:final imageProvider) => imageProvider,
+                  final image => image,
+                } ==
+                const AssetImage(skyPictureFajr),
       );
 
       expect(picture, findsOneWidget);

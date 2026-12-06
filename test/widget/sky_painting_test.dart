@@ -44,4 +44,29 @@ void main() {
       expect(picture.height / picture.width, closeTo(skyPictureAspect, 0.01));
     });
   }
+
+  testWidgets('with large text, the horizon moves down with the bigger '
+      'countdown, so they never meet', (tester) async {
+    tester.view.physicalSize = const Size(411, 960);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 24);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(
+            textScaler: TextScaler.linear(1.5),
+            padding: EdgeInsets.only(top: 24),
+          ),
+          child: SkyPainting(asset: skyPictureFajr),
+        ),
+      ),
+    );
+    final picture = tester.getRect(find.byType(Image));
+
+    final horizon = picture.top + skyPictureHorizon * picture.height;
+    expect(horizon, greaterThan(24 + skyHorizonBelowStatusBar + 40));
+    expect(picture.top, lessThanOrEqualTo(0));
+    expect(picture.bottom, greaterThanOrEqualTo(960));
+  });
 }

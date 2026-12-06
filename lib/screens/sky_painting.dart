@@ -9,8 +9,12 @@ const skyPictureAspect = 3168 / 1344;
 const skyPictureHorizon = 0.386;
 
 /// Where the horizon goes on screen, below the status bar: just under the
-/// tabs and the countdown.
+/// tabs and the countdown, at normal text size.
 const skyHorizonBelowStatusBar = 210.0;
+
+/// How much of that is text (the "Fajr in" line and the countdown), which
+/// grows with the phone's text size; the rest (the tabs, the gaps) does not.
+const _textPartOfHorizon = 92.0;
 
 /// Sky's painting behind the Times tab, fitted to any screen: tall or short,
 /// narrow or wide, upright or sideways. It always covers the whole screen,
@@ -24,8 +28,11 @@ class SkyPainting extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, screen) {
+      final textGrowth = MediaQuery.textScalerOf(context).scale(1) - 1;
       final horizon =
-          MediaQuery.paddingOf(context).top + skyHorizonBelowStatusBar;
+          MediaQuery.paddingOf(context).top +
+          skyHorizonBelowStatusBar +
+          _textPartOfHorizon * textGrowth;
       // As tall as it must be to reach the top, the bottom and both sides.
       final height = max(
         screen.maxWidth * skyPictureAspect,
@@ -43,7 +50,14 @@ class SkyPainting extends StatelessWidget {
             left: (screen.maxWidth - width) / 2,
             width: width,
             height: height,
-            child: Image.asset(asset, fit: BoxFit.fill),
+            child: Image.asset(
+              asset,
+              fit: BoxFit.fill,
+              // Decoded at the size it is drawn, not the file's full size.
+              cacheWidth: (width * MediaQuery.devicePixelRatioOf(context))
+                  .ceil(),
+              gaplessPlayback: true,
+            ),
           ),
         ],
       );
