@@ -101,8 +101,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String calculatedWith(String method) {
-    return 'Calculated on this phone ($method method)';
+  String methodSource(String method) {
+    return 'Method: $method';
+  }
+
+  @override
+  String methodNamed(String method) {
+    return 'the $method method';
   }
 
   @override
@@ -162,9 +167,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your minute changes put the prayer times out of order. Please change them.';
 
   @override
-  String get calculated => 'Calculated on this phone';
-
-  @override
   String hijriDate(int day, String month, int year) {
     return '$day $month $year AH';
   }
@@ -222,9 +224,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetOpenApp => 'Open the app to update the times';
-
-  @override
-  String get calculatedMark => 'Calculated';
 
   @override
   String hijriMonthShort(String month) {

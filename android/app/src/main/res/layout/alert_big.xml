@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A prayer alert opened up: as alert_small.xml, taller, with the place
+     under the time and a thin horizon (alerts/AlertNotifier.kt). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/alert_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:id="@+id/alert_panel"
+        android:layout_width="match_parent"
+        android:layout_height="112dp"
+        android:background="@drawable/alert_sky_dhuhr"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/alert_words"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/alert_text_shade"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="4dp">
+
+            <TextView
+                android:id="@+id/alert_name"
+                style="@style/AlertWords"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/alert_time"
+                style="@style/AlertWords"
+                android:fontFamily="sans-serif-light"
+                android:textSize="36sp" />
+
+            <TextView
+                android:id="@+id/alert_place"
+                style="@style/AlertWords"
+                android:alpha="0.88"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/alert_art"
+            style="@style/AlertArt"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:textSize="44sp" />
+    </LinearLayout>
+</FrameLayout>

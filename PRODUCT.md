@@ -16,7 +16,7 @@ Show today's prayer times and how long until the next prayer, taken from the off
 
 ## Positioning
 
-Official timetables first, calculation last, and the source is always named. The order is: the selected mosque's timetable, then the country's recognised authority (Umm al-Qura for Saudi Arabia), then a calculation method chosen automatically by country and labelled as calculated. Calculated times are never shown as official.
+Official timetables first, calculation last, and the source is always named. The order is: the selected mosque's timetable, then the country's recognised authority (Umm al-Qura for Saudi Arabia), then a calculation method chosen automatically by country, shown by its name ("Method: Muslim World League") rather than as a source. Calculated times are never shown as official.
 
 ## Operating Context
 

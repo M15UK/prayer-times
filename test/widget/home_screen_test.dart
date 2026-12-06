@@ -605,7 +605,7 @@ void main() {
     });
   });
 
-  testWidgets('labels calculated times clearly, in both languages', (
+  testWidgets('names the method of calculated times, in both languages', (
     tester,
   ) async {
     final calculated = calculateTimetable(
@@ -617,12 +617,7 @@ void main() {
     );
 
     await pumpHome(tester, loadTimes: showing(calculated));
-    expect(
-      find.textContaining(
-        'Calculated on this phone (Muslim World League method)',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Method: Muslim World League'), findsOneWidget);
     expect(find.textContaining('Calculated (muslimWorldLeague)'), findsNothing);
 
     await pumpHome(
@@ -630,7 +625,7 @@ void main() {
       loadTimes: showing(calculated),
       locale: const Locale('ar'),
     );
-    expect(find.textContaining('محسوبة على هذا الجهاز'), findsOneWidget);
+    expect(find.text('الطريقة: رابطة العالم الإسلامي'), findsOneWidget);
   });
 
   group('prayer calculation', () {
@@ -721,9 +716,7 @@ void main() {
     });
   });
 
-  testWidgets('labels as calculated even a method it does not know', (
-    tester,
-  ) async {
+  testWidgets('names even a method it does not know', (tester) async {
     final sample = sampleTimetable();
     final unknownMethod = Timetable(
       sourceId: 'calculated-someNewMethod',
@@ -734,7 +727,7 @@ void main() {
 
     await pumpHome(tester, loadTimes: showing(unknownMethod));
 
-    expect(find.textContaining('Calculated on this phone'), findsOneWidget);
+    expect(find.text('Method: someNewMethod'), findsOneWidget);
     expect(find.textContaining('Should not be shown'), findsNothing);
   });
 

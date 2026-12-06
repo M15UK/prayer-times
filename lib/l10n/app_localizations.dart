@@ -266,13 +266,19 @@ abstract class AppLocalizations {
   /// **'Source: {name}'**
   String source(String name);
 
-  /// Source label for calculated times, with the method's name. Must always say they are calculated.
+  /// Shown instead of a source for times worked out on the phone: the calculation method, never an official source.
   ///
   /// In en, this message translates to:
-  /// **'Calculated on this phone ({method} method)'**
-  String calculatedWith(String method);
+  /// **'Method: {method}'**
+  String methodSource(String method);
 
-  /// A calculation method's name, as listed and inside calculatedWith; method is its id.
+  /// Calculated times' origin inside adjustedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'the {method} method'**
+  String methodNamed(String method);
+
+  /// A calculation method's name, as listed and inside methodSource; method is its id.
   ///
   /// In en, this message translates to:
   /// **'{method, select, algerian{Algerian} chechnya{Chechen Republic Muftiate} dubai{Dubai} egyptian{Egyptian} france{French UOIF} gulfRegion{Gulf} indonesian{Indonesian} iraqSunniEndowment{Sunni Endowment Office, Iraq} jakim{JAKIM, Malaysia} jordan{Jordanian} karachi{Karachi} kurdistan{Kurdistan Region Ministry of Endowments} kuwait{Kuwaiti} moonsightingCommittee{Moonsighting Committee} morocco{Moroccan} muslimWorldLeague{Muslim World League} northAmerica{ISNA} portugal{Portuguese} qatar{Qatari} russia{Russian} russiaDumRf{Russian Federation Muftiate (DUM RF)} singapore{Singapore} tatarstan{Tatarstan Muftiate} tunisia{Tunisian} turkishCalendar{Traditional Turkish calendar} turkiye{Turkish Diyanet} ummAlQura{Umm al-Qura} custom{Custom} other{}}'**
@@ -307,12 +313,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your minute changes put the prayer times out of order. Please change them.'**
   String get timesOutOfOrder;
-
-  /// No description provided for @calculated.
-  ///
-  /// In en, this message translates to:
-  /// **'Calculated on this phone'**
-  String get calculated;
 
   /// No description provided for @hijriDate.
   ///
@@ -385,12 +385,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open the app to update the times'**
   String get widgetOpenApp;
-
-  /// No description provided for @calculatedMark.
-  ///
-  /// In en, this message translates to:
-  /// **'Calculated'**
-  String get calculatedMark;
 
   /// Short Hijri month name for the widgets; month is m1 to m12.
   ///

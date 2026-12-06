@@ -10,14 +10,15 @@ one exists, such as London and Saudi Arabia, and works the times out carefully e
 * **Official times:** today's five prayers and sunrise, from the source each place trusts.
   * London: the London Unified Prayer Timetable, with jama'ah times
   * Saudi Arabia: the Umm al Qura Calendar, for all 173 cities
-  * Anywhere else: worked out on your phone and labelled "Calculated"
+  * Anywhere else: worked out on your phone, and the app names the method it used
 * **Times:** the prayer now, the next one with a countdown, and each prayer from start to end.
   * The Hijri and Gregorian dates
   * Extra times you can switch on: Imsak, the end of Suhoor, the forbidden times and the last
     third of the night
 * **Alerts:** a card for each prayer.
   * Sound, silent or off, with a reminder up to 45 minutes before
-  * Snooze, Do Not Disturb at prayer, and a full screen alert
+  * Snooze, Do Not Disturb at prayer, and a full screen alert that closes itself after a minute
+  * The prayer's name in Arabic calligraphy, on the colours of that prayer's sky
 * **Calculation:** 27 methods, or your own angles.
   * Standard or Hanafi Asr, rules for places far north, and changes of a few minutes
 * **Extras:** home screen widgets, saved timetables so it works offline, and English and Arabic.

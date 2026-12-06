@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A prayer alert, collapsed and as it pops up: the prayer and its time on
+     the left, its name in calligraphy centred on the right, on that
+     prayer's sky (alerts/AlertNotifier.kt). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/alert_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:id="@+id/alert_panel"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="@drawable/alert_sky_dhuhr"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/alert_words"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/alert_text_shade"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="4dp">
+
+            <TextView
+                android:id="@+id/alert_name"
+                style="@style/AlertWords"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/alert_time"
+                style="@style/AlertWords"
+                android:fontFamily="sans-serif-light"
+                android:textSize="28sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/alert_art"
+            style="@style/AlertArt"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:textSize="32sp" />
+    </LinearLayout>
+</FrameLayout>

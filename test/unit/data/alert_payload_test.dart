@@ -19,6 +19,8 @@ void main() {
     kind: AlertKind.sound,
     title: 'Asr',
     body: '14:17 · London',
+    time: '14:17',
+    detail: 'London',
     snoozeMinutes: 10,
     overLockScreen: true,
     labels: labels,
@@ -45,6 +47,8 @@ void main() {
       expect(snoozed.at.toUtc(), DateTime.utc(2026, 10, 25, 14, 28));
       expect(snoozed.title, 'Asr');
       expect(snoozed.body, '14:17 · London');
+      expect(snoozed.time, '14:17');
+      expect(snoozed.detail, 'London');
       expect(snoozed.kind, AlertKind.sound);
       expect(snoozed.reminder, isFalse);
     });

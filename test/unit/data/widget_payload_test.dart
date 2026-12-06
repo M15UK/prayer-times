@@ -122,7 +122,7 @@ void main() {
     expect(payload['calculated'], 'Adjusted');
   });
 
-  test('marks calculated times that are adjusted with both', () {
+  test('marks calculated times that are adjusted only as adjusted', () {
     final calculated = calculateTimetable(
       latitude: 53.4808,
       longitude: -2.2426,
@@ -141,10 +141,10 @@ void main() {
       text: english,
     );
 
-    expect(payload['calculated'], 'Calculated · Adjusted');
+    expect(payload['calculated'], 'Adjusted');
   });
 
-  test('says when the times are calculated, for your own location, and '
+  test('names your own location for calculated times, with no mark, and '
       'covers $widgetDays days', () {
     final calculated = calculateTimetable(
       latitude: 53.4808,
@@ -162,8 +162,7 @@ void main() {
     );
 
     expect(payload['place'], 'Your location');
-    // The widgets show this mark whenever the times aren't official.
-    expect(payload['calculated'], 'Calculated');
+    expect(payload['calculated'], '');
     expect(payload['days'], hasLength(widgetDays));
   });
 

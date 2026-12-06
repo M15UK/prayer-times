@@ -100,8 +100,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String calculatedWith(String method) {
-    return 'محسوبة على هذا الجهاز (طريقة $method)';
+  String methodSource(String method) {
+    return 'الطريقة: $method';
+  }
+
+  @override
+  String methodNamed(String method) {
+    return 'طريقة $method';
   }
 
   @override
@@ -161,9 +166,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعديل الدقائق جعل أوقات الصلاة غير مرتّبة. يُرجى تغييره.';
 
   @override
-  String get calculated => 'محسوبة على هذا الجهاز';
-
-  @override
   String hijriDate(int day, String month, int year) {
     return '$day $month $year هـ';
   }
@@ -221,9 +223,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get widgetOpenApp => 'افتح التطبيق لتحديث المواقيت';
-
-  @override
-  String get calculatedMark => 'محسوبة';
 
   @override
   String hijriMonthShort(String month) {

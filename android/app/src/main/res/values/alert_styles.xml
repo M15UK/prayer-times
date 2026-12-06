@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The words on a prayer alert's sky panel (layout/alert_small.xml,
+     layout/alert_big.xml): white, with a soft shadow so they read on every
+     sky. -->
+<resources>
+    <style name="AlertWords">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:shadowColor">#59000000</item>
+        <item name="android:shadowRadius">6</item>
+    </style>
+
+    <!-- The prayer's name in calligraphy, centred in its half of the panel
+         at one size for every prayer. -->
+    <style name="AlertArt">
+        <item name="android:fontFamily">@font/aref_ruqaa_bold</item>
+        <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:shadowColor">#40000000</item>
+        <item name="android:shadowRadius">8</item>
+    </style>
+</resources>

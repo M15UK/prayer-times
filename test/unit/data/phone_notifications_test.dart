@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -59,6 +61,8 @@ void main() {
         .add(Duration(minutes: minutes)),
     title: 'Asr',
     body: '14:17 · London',
+    time: '14:17',
+    detail: 'London',
     kind: AlertKind.sound,
     reminder: false,
   );
@@ -75,148 +79,109 @@ void main() {
     ),
   );
 
-  Iterable<MethodCall> scheduled() =>
-      calls.where((call) => call.method == 'zonedSchedule');
+  /// The same alert as a reminder, or silent.
+  PrayerAlert reminderOf(PrayerAlert alert, int id) => (
+    id: id,
+    at: alert.at,
+    title: 'Asr in 15 min',
+    body: alert.body,
+    time: alert.time,
+    detail: alert.detail,
+    kind: AlertKind.sound,
+    reminder: true,
+  );
+  PrayerAlert silentOf(PrayerAlert alert) => (
+    id: alert.id,
+    at: alert.at,
+    title: alert.title,
+    body: alert.body,
+    time: alert.time,
+    detail: alert.detail,
+    kind: AlertKind.silent,
+    reminder: false,
+  );
 
-  Map<dynamic, dynamic> detailsOf(MethodCall call) =>
-      call.arguments['platformSpecifics'] as Map<dynamic, dynamic>;
+  group("on Android, the app's own code shows the alerts", () {
+    // The app's own line to its Android code (MainActivity.kt).
+    const ours = MethodChannel('com.mesharialsadoun.prayer_times/alerts');
+    late List<MethodCall> sent;
 
-  test('checks exact timing first, cancels the waiting alerts but not a '
-      'snoozed one, then sets each alert still to come', () async {
-    // 2026102528 is a snoozed Asr (slot 3); Asr (2026102603) still alerts.
-    pretendAndroid(exact: true, pending: [5, 2026102528]);
-
-    await PhoneNotifications().replaceAll([
-      alertIn(-1, 1),
-      alertIn(60, 2),
-      alertIn(120, 2026102603),
-    ], delivery);
-
-    expect(calls.map((call) => call.method), [
-      'canScheduleExactNotifications',
-      'pendingNotificationRequests',
-      'cancel',
-      'zonedSchedule',
-      'zonedSchedule',
-    ]);
-    expect(
-      calls.singleWhere((call) => call.method == 'cancel').arguments['id'],
-      5,
+    setUp(() {
+      sent = [];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(ours, (call) async {
+            sent.add(call);
+            return null;
+          });
+    });
+    tearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(ours, null),
     );
-    expect(scheduled().map((call) => call.arguments['id']), [2, 2026102603]);
-    expect(
-      scheduled().map((call) => detailsOf(call)['scheduleMode']),
-      everyElement('exactAllowWhileIdle'),
-    );
-    expect(scheduled().first.arguments['body'], '14:17 · London');
-  });
 
-  test('uses inexact timing when the phone does not allow exact', () async {
-    pretendAndroid(exact: false);
+    /// The alerts handed over by the last replaceAlerts call.
+    List<Map<String, dynamic>> handedOver() =>
+        (jsonDecode(sent.last.arguments as String) as List)
+            .cast<Map<String, dynamic>>();
 
-    await PhoneNotifications().replaceAll([alertIn(60, 2)], delivery);
+    test('takes away the alerts the old version left waiting, then hands '
+        'over each alert still to come with what it shows', () async {
+      pretendAndroid(exact: true, pending: [5, 2026102528]);
+      final asr = alertIn(60, 2026102603);
 
-    expect(
-      detailsOf(scheduled().single)['scheduleMode'],
-      'inexactAllowWhileIdle',
-    );
-  });
+      await PhoneNotifications().replaceAll([alertIn(-1, 1), asr], delivery);
 
-  test('a prayer alert is big, with Stop and Snooze, '
-      'and carries what Snooze needs', () async {
-    pretendAndroid(exact: true);
+      expect(
+        calls
+            .where((call) => call.method == 'cancel')
+            .map((call) => call.arguments['id']),
+        [5, 2026102528],
+      );
+      expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
+      expect(sent.single.method, 'replaceAlerts');
+      final [alert] = handedOver();
+      expect(alert['id'], 2026102603);
+      expect(alert['at'], asr.at.millisecondsSinceEpoch);
+      final payload = decodePayload(alert['payload'] as String);
+      expect(payload?.title, 'Asr');
+      expect(payload?.time, '14:17');
+      expect(payload?.detail, 'London');
+      expect(payload?.snoozeMinutes, 10);
+      expect(payload?.labels.stop, 'Stop');
+      expect(payload?.overLockScreen, isFalse);
+    });
 
-    await PhoneNotifications().replaceAll([alertIn(60, 2)], delivery);
-
-    final call = scheduled().single;
-    final details = detailsOf(call);
-    expect(details['channelId'], 'prayer_alerts');
-    expect(details['channelName'], 'Prayer alerts');
-    expect(details['playSound'], isTrue);
-    // Shown on the lock screen as the phone's own privacy setting allows.
-    expect(details['visibility'], NotificationVisibility.private.index);
-    expect(details['fullScreenIntent'], isFalse);
-    expect((details['actions'] as List).map((action) => action['title']), [
-      'Stop',
-      'Snooze',
-    ]);
-    final payload = decodePayload(call.arguments['payload'] as String?);
-    expect(payload?.title, 'Asr');
-    expect(payload?.snoozeMinutes, 10);
-    expect(payload?.overLockScreen, isFalse);
-  });
-
-  test('a silent alert and a reminder use their own channels; a reminder '
-      'has no buttons', () async {
-    pretendAndroid(exact: true);
-    final silent = alertIn(60, 2);
-
-    await PhoneNotifications().replaceAll([
-      (
-        id: silent.id,
-        at: silent.at,
-        title: silent.title,
-        body: silent.body,
-        kind: AlertKind.silent,
-        reminder: false,
-      ),
-      (
-        id: 2026102553,
-        at: silent.at,
-        title: 'Asr in 15 min',
-        body: silent.body,
-        kind: AlertKind.sound,
-        reminder: true,
-      ),
-    ], delivery);
-
-    final [silentCall, reminderCall] = scheduled().toList();
-    expect(detailsOf(silentCall)['channelId'], 'prayer_silent');
-    expect(detailsOf(silentCall)['playSound'], isFalse);
-    expect(detailsOf(silentCall)['enableVibration'], isFalse);
-    expect(detailsOf(reminderCall)['channelId'], 'prayer_reminders');
-    expect(detailsOf(reminderCall)['actions'], isNull);
-  });
-
-  test(
-    'shows prayer alerts full screen when chosen, but never reminders',
-    () async {
+    test('shows prayer alerts full screen when chosen, but never reminders '
+        'or silent alerts', () async {
       pretendAndroid(exact: true);
-      final asr = alertIn(60, 2);
+      final asr = alertIn(60, 2026102603);
 
       await PhoneNotifications().replaceAll(
-        [
-          asr,
-          (
-            id: 2026102553,
-            at: asr.at,
-            title: 'Asr in 15 min',
-            body: asr.body,
-            kind: AlertKind.sound,
-            reminder: true,
-          ),
-        ],
+        [asr, reminderOf(asr, 2026102553), silentOf(alertIn(90, 2026102604))],
         (snoozeMinutes: 10, fullScreen: true, labels: delivery.labels),
       );
 
-      final [prayerCall, reminderCall] = scheduled().toList();
-      expect(detailsOf(prayerCall)['fullScreenIntent'], isTrue);
       expect(
-        decodePayload(prayerCall.arguments['payload'] as String?)
-            ?.overLockScreen,
-        isTrue,
+        handedOver().map(
+          (alert) => decodePayload(alert['payload'] as String)?.overLockScreen,
+        ),
+        [true, false, false],
       );
-      expect(detailsOf(reminderCall)['fullScreenIntent'], isFalse);
-    },
-  );
+    });
 
-  test('Snooze sets the snoozed alert at its time and id', () async {
-    pretendAndroid(exact: true);
-    final asr = alertIn(10, 2026102528);
+    test('sets a snoozed alert, and takes an alert away', () async {
+      pretendAndroid(exact: true);
+      final phone = PhoneNotifications();
 
-    await PhoneNotifications().schedule(asr, delivery);
+      await phone.schedule(alertIn(10, 2026102528), delivery);
+      await phone.cancel(2026102503);
 
-    expect(scheduled().single.arguments['id'], 2026102528);
+      expect(sent.map((call) => call.method), ['scheduleAlert', 'cancelAlert']);
+      final snoozed = jsonDecode(sent.first.arguments as String) as Map;
+      expect(snoozed['id'], 2026102528);
+      expect(sent.last.arguments, 2026102503);
+      expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
+    });
   });
 
   group('a tapped alert', () {
@@ -224,50 +189,12 @@ void main() {
       kind: AlertKind.sound,
       title: 'Asr',
       body: '14:17 · London',
+      time: '14:17',
+      detail: 'London',
       snoozeMinutes: 10,
       overLockScreen: true,
       labels: delivery.labels,
     ));
-
-    NotificationResponse tapped(String? payload, {String? actionId}) =>
-        NotificationResponse(
-          notificationResponseType: actionId == null
-              ? NotificationResponseType.selectedNotification
-              : NotificationResponseType.selectedNotificationAction,
-          id: 2026102503,
-          actionId: actionId,
-          payload: payload,
-        );
-
-    test('Snooze brings it back in its Snooze minutes, under its snooze id, '
-        'as it was', () async {
-      pretendAndroid(exact: true);
-
-      await PhoneNotifications().snooze(
-        tapped(asrPayload, actionId: snoozeAction),
-      );
-
-      final call = scheduled().single;
-      expect(call.arguments['id'], 2026102528);
-      expect(call.arguments['title'], 'Asr');
-      expect(detailsOf(call)['fullScreenIntent'], isTrue);
-    });
-
-    test('Snooze does nothing for an alert that is not ours', () async {
-      pretendAndroid(exact: true);
-
-      await PhoneNotifications().snooze(tapped(null, actionId: snoozeAction));
-
-      expect(scheduled(), isEmpty);
-    });
-
-    test('Stop needs nothing from the app (the plugin took it away)', () async {
-      pretendAndroid(exact: true);
-
-      await onAlertAction(tapped(asrPayload, actionId: stopAction));
-
-      expect(calls, isEmpty);
-    });
 
     test('says which alert opened the app over the lock screen', () async {
       pretendAndroid(
@@ -298,64 +225,59 @@ void main() {
     });
   });
 
-  test('asks Android for full screen and Do Not Disturb access, and takes '
-      'an alert away', () async {
+  test('asks Android for full screen and Do Not Disturb access', () async {
     pretendAndroid(exact: true);
     final phone = PhoneNotifications();
 
     expect(await phone.askFullScreen(), isTrue);
     expect(await phone.hasDndAccess(), isTrue);
     expect(await phone.askDndAccess(), isTrue);
-    await phone.cancel(2026102503);
-
-    expect(calls.last.method, 'cancel');
-    expect(calls.last.arguments['id'], 2026102503);
   });
 
-  test('takes away a snoozed alert once its time no longer alerts', () async {
-    pretendAndroid(exact: true, pending: [2026102528]); // a snoozed Asr
+  group('on iPhone, the notifications plugin still sets them', () {
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      IOSFlutterLocalNotificationsPlugin.registerWith();
+    });
 
-    await PhoneNotifications().replaceAll([alertIn(60, 2026102602)], delivery);
+    void pretendIPhone({List<int> pending = const []}) {
+      calls = [];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            calls.add(call);
+            return switch (call.method) {
+              'pendingNotificationRequests' => [
+                for (final id in pending)
+                  {'id': id, 'title': 'Asr', 'body': '', 'payload': null},
+              ],
+              _ => null,
+            };
+          });
+    }
 
-    expect(
-      calls.singleWhere((call) => call.method == 'cancel').arguments['id'],
-      2026102528,
-    );
-  });
+    test('cancels the waiting alerts but not a snoozed one whose time still '
+        'alerts, then sets each alert still to come', () async {
+      // 2026102528 is a snoozed Asr (slot 3); Asr (2026102603) still alerts.
+      pretendIPhone(pending: [5, 2026102528]);
 
-  test('a snoozed alert counts as an alarm, so Do Not Disturb at prayer '
-      "doesn't silence it", () async {
-    pretendAndroid(exact: true);
+      await PhoneNotifications().replaceAll([
+        alertIn(-1, 1),
+        alertIn(60, 2),
+        alertIn(120, 2026102603),
+      ], delivery);
 
-    await PhoneNotifications().schedule(alertIn(10, 2026102528), delivery);
-    await PhoneNotifications().schedule(alertIn(10, 2026102503), delivery);
-
-    final [snoozed, prayer] = scheduled().toList();
-    expect(detailsOf(snoozed)['category'], 'alarm');
-    expect(detailsOf(prayer)['category'], 'reminder');
-  });
-
-  test(
-    'a silent alert never wakes the screen, even with full screen on',
-    () async {
-      pretendAndroid(exact: true);
-      final asr = alertIn(60, 2);
-
-      await PhoneNotifications().replaceAll(
-        [
-          (
-            id: asr.id,
-            at: asr.at,
-            title: asr.title,
-            body: asr.body,
-            kind: AlertKind.silent,
-            reminder: false,
-          ),
-        ],
-        (snoozeMinutes: 10, fullScreen: true, labels: delivery.labels),
+      expect(
+        calls
+            .where((call) => call.method == 'cancel')
+            .map((call) => call.arguments), // the id alone on iPhone
+        [5],
       );
-
-      expect(detailsOf(scheduled().single)['fullScreenIntent'], isFalse);
-    },
-  );
+      expect(
+        calls
+            .where((call) => call.method == 'zonedSchedule')
+            .map((call) => call.arguments['id']),
+        [2, 2026102603],
+      );
+    });
+  });
 }

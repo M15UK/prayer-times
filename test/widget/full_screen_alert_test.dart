@@ -18,6 +18,8 @@ void main() {
       kind: AlertKind.sound,
       title: 'Asr',
       body: '14:17 · London',
+      time: '14:17',
+      detail: 'London',
       snoozeMinutes: 10,
       overLockScreen: true,
       labels: (
@@ -35,7 +37,11 @@ void main() {
 
   /// The full-screen alert for Asr, pushed over a home page, on a phone
   /// that is [locked] or not.
-  Future<void> pumpAlert(WidgetTester tester, {required bool locked}) async {
+  Future<void> pumpAlert(
+    WidgetTester tester, {
+    required bool locked,
+    OpenedAlert alert = asr,
+  }) async {
     phone = FakeNotifications();
     appClosed = 0;
     await tester.pumpWidget(
@@ -46,7 +52,7 @@ void main() {
           builder: (context) => TextButton(
             onPressed: () => Navigator.of(context).push(
               fullScreenAlertRoute(
-                asr,
+                alert,
                 notifications: phone,
                 isLocked: () async => locked,
                 closeApp: () async => appClosed++,
@@ -58,14 +64,92 @@ void main() {
       ),
     );
     await tester.tap(find.text('home'));
-    await tester.pumpAndSettle();
+    // Not pumpAndSettle: the page's one-minute line would run it to the end.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
   }
 
-  testWidgets('shows the prayer and its time, large', (tester) async {
+  testWidgets("shows the prayer's name in calligraphy, its name, its time "
+      'large, and the place', (tester) async {
     await pumpAlert(tester, locked: false);
 
-    expect(find.text('Asr'), findsOneWidget);
-    expect(find.text('14:17 · London'), findsOneWidget);
+    expect(find.text('العصر'), findsOneWidget);
+    expect(find.text('ASR'), findsOneWidget);
+    expect(find.text('14:17'), findsOneWidget);
+    expect(find.text('London'), findsOneWidget);
+  });
+
+  testWidgets('closes itself after a minute: the app too on a locked phone, '
+      'leaving the alert in the notification list', (tester) async {
+    await pumpAlert(tester, locked: true);
+
+    await tester.pump(const Duration(seconds: 55));
+    expect(appClosed, 0);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    expect(appClosed, 1);
+    expect(phone.cancelled, isEmpty);
+  });
+
+  testWidgets('after a minute on an unlocked phone, goes back to the app', (
+    tester,
+  ) async {
+    await pumpAlert(tester, locked: false);
+
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+
+    expect(find.text('home'), findsOneWidget);
+    expect(appClosed, 0);
+  });
+
+  testWidgets('closed early by Stop, it never closes a second time', (
+    tester,
+  ) async {
+    await pumpAlert(tester, locked: true);
+
+    await tester.tap(find.text('Stop'));
+    await tester.pump(const Duration(minutes: 2));
+    await tester.pumpAndSettle();
+
+    expect(appClosed, 1);
+  });
+
+  testWidgets('with animations off, everything shows at once and still '
+      'closes after a minute', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpAlert(tester, locked: true);
+
+    expect(find.text('14:17'), findsOneWidget);
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    expect(appClosed, 1);
+  });
+
+  testWidgets('in Arabic, the calligraphy is the name, so it is not '
+      'repeated', (tester) async {
+    await pumpAlert(
+      tester,
+      locked: false,
+      alert: (
+        id: asr.id,
+        payload: (
+          kind: asr.payload.kind,
+          title: 'العصر',
+          body: '14:17 · لندن',
+          time: '14:17',
+          detail: 'لندن',
+          snoozeMinutes: 10,
+          overLockScreen: true,
+          labels: asr.payload.labels,
+        ),
+      ),
+    );
+
+    expect(find.text('العصر'), findsOneWidget);
   });
 
   testWidgets('Stop takes the alert away and, on a locked phone, closes the '
@@ -94,6 +178,18 @@ void main() {
     expect(phone.cancelled, [2026102503]);
     expect(appClosed, 0);
     expect(find.text('home'), findsOneWidget);
+  });
+
+  testWidgets('closes even when the phone refuses to take the alert away', (
+    tester,
+  ) async {
+    await pumpAlert(tester, locked: true);
+    phone.cancelFails = true;
+
+    await tester.tap(find.text('Stop'));
+    await tester.pumpAndSettle();
+
+    expect(appClosed, 1);
   });
 
   testWidgets('the back button closes it the same way', (tester) async {

@@ -79,6 +79,11 @@ flutter:
     - family: ReadexPro
       fonts:
         - asset: assets/fonts/readex_pro/ReadexPro-Variable.ttf
+    # The prayer's name in calligraphy on the full-screen alert.
+    - family: ArefRuqaa
+      fonts:
+        - asset: assets/fonts/aref_ruqaa/ArefRuqaa-Bold.ttf
+          weight: 700
 
   # Generates the AppLocalizations class from lib/l10n/*.arb (see l10n.yaml).
   generate: true
