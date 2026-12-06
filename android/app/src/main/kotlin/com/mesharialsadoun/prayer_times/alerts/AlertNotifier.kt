@@ -6,6 +6,12 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.view.View
@@ -24,6 +30,10 @@ object AlertNotifier {
     private const val OPENED_FROM_NOTIFICATION = "SELECT_NOTIFICATION"
     private const val NOTIFICATION_ID = "notificationId"
     private const val PAYLOAD = "payload"
+
+    // The calligraphy's height in the pop-up and in the opened alert.
+    private const val ART_SMALL_DP = 30f
+    private const val ART_BIG_DP = 40f
 
     private val skies = listOf(
         R.drawable.alert_sky_fajr,
@@ -101,7 +111,9 @@ object AlertNotifier {
             val rtl = isRtl(content.title)
             setTextViewText(R.id.alert_name, content.title)
             setTextViewText(R.id.alert_time, content.time)
-            setTextViewText(R.id.alert_art, artFor(id))
+            // One height for every prayer, so the names match in size.
+            val artDp = if (layout == R.layout.alert_big) ART_BIG_DP else ART_SMALL_DP
+            setImageViewBitmap(R.id.alert_art, artBitmap(context, artFor(id), artDp))
             setInt(R.id.alert_panel, "setBackgroundResource", skies[slotOf(id) % skies.size])
             setInt(R.id.alert_root, "setLayoutDirection", if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
             setInt(
@@ -111,6 +123,34 @@ object AlertNotifier {
             )
             if (layout == R.layout.alert_big) setTextViewText(R.id.alert_place, content.detail)
         }
+
+    /**
+     * [word] in the calligraphy font as a white image, [sizeDp] tall in its
+     * letters: a notification can't use the app's own fonts (the phone shows
+     * its plain one instead), but it can show an image.
+     */
+    private fun artBitmap(context: Context, word: String, sizeDp: Float): Bitmap {
+        val density = context.resources.displayMetrics.density
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = sizeDp * density
+            typeface = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.resources.getFont(R.font.aref_ruqaa_bold)
+            } else {
+                Typeface.DEFAULT_BOLD
+            }
+            setShadowLayer(4 * density, 0f, 0f, 0x40000000)
+        }
+        val bounds = Rect().also { paint.getTextBounds(word, 0, word.length, it) }
+        val margin = (6 * density).toInt() // room for the shadow
+        val bitmap = Bitmap.createBitmap(
+            bounds.width() + 2 * margin,
+            bounds.height() + 2 * margin,
+            Bitmap.Config.ARGB_8888,
+        )
+        Canvas(bitmap).drawText(word, margin - bounds.left.toFloat(), margin - bounds.top.toFloat(), paint)
+        return bitmap
+    }
 
     /** Opens the app on this alert: over the lock screen if it may show there. */
     private fun openApp(context: Context, alert: StoredAlert): PendingIntent = PendingIntent.getActivity(

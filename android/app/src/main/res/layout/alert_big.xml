@@ -43,12 +43,14 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <TextView
+        <!-- An image: a notification can't use the app's own fonts. -->
+        <ImageView
             android:id="@+id/alert_art"
-            style="@style/AlertArt"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:textSize="44sp" />
+            android:importantForAccessibility="no"
+            android:padding="6dp"
+            android:scaleType="centerInside" />
     </LinearLayout>
 </FrameLayout>

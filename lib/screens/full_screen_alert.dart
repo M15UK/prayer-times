@@ -209,6 +209,8 @@ class _FullScreenAlertState extends State<_FullScreenAlert>
                                   ),
                                 ),
                               ),
+                              // Room for the letters that reach down, like ظ.
+                              const SizedBox(height: 14),
                               if (payload.title != name)
                                 rise(
                                   1,

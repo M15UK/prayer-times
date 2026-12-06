@@ -13,15 +13,4 @@
         <item name="android:shadowColor">#59000000</item>
         <item name="android:shadowRadius">6</item>
     </style>
-
-    <!-- The prayer's name in calligraphy, centred in its half of the panel
-         at one size for every prayer. -->
-    <style name="AlertArt">
-        <item name="android:fontFamily">@font/aref_ruqaa_bold</item>
-        <item name="android:textColor">#FFFFFFFF</item>
-        <item name="android:gravity">center</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:shadowColor">#40000000</item>
-        <item name="android:shadowRadius">8</item>
-    </style>
 </resources>
