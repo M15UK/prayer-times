@@ -28,6 +28,7 @@ class NextPrayerCard extends StatelessWidget {
     required this.next,
     this.field,
     this.onPicture = false,
+    this.countdownKey,
   });
 
   final DateTime now;
@@ -42,6 +43,9 @@ class NextPrayerCard extends StatelessWidget {
   /// True when Sky's painting shows behind: the band is see-through, with no
   /// drawn horizon, since the painting has its own.
   final bool onPicture;
+
+  /// Marks the countdown, so the painting behind can be fitted under it.
+  final Key? countdownKey;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +89,7 @@ class NextPrayerCard extends StatelessWidget {
           // Shrinks rather than breaks onto two lines at the largest text
           // sizes.
           FittedBox(
+            key: countdownKey,
             fit: BoxFit.scaleDown,
             child: ClockText(
               left,

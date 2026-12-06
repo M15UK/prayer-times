@@ -54,14 +54,17 @@ const Painting valleyPainting = (
   asset: 'assets/backgrounds/valley.jpg',
   subjectTop: 0.433,
   subjectBottom: 0.49,
+  zoom: 1,
 );
 
 /// Riyadh's painting at dusk: from the Kingdom Centre's tip to the foot of
-/// Diriyah's palace walls (measured on the file).
+/// Diriyah's palace walls (measured on the file). Zoomed out, so the whole
+/// skyline sits well clear of the countdown.
 const Painting riyadhPainting = (
   asset: 'assets/backgrounds/riyadh.jpg',
   subjectTop: 0.43,
   subjectBottom: 0.62,
+  zoom: 0.8,
 );
 
 /// [colour]'s painting behind the Times tab, all day; null for a style with

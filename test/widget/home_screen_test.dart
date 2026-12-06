@@ -233,12 +233,7 @@ void main() {
           screen: const Size(411, 960),
           statusBar: 39,
         );
-        final picture = tester.getRect(
-          find.descendant(
-            of: find.byType(SkyPainting),
-            matching: find.byType(Image),
-          ),
-        );
+        final picture = tester.getRect(find.byKey(paintingKey));
         final top = picture.top + painting.subjectTop * picture.height;
         final bottom = picture.top + painting.subjectBottom * picture.height;
         final countdown = tester.getRect(

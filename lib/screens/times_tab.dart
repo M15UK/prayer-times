@@ -31,6 +31,8 @@ class TimesTab extends StatelessWidget {
     required this.onRetry,
     required this.onChangePlace,
     required this.onChooseTimes,
+    this.countdownKey,
+    this.timesKey,
   });
 
   final ResolvedTimes times;
@@ -45,6 +47,11 @@ class TimesTab extends StatelessWidget {
 
   /// Opens the choice of times shown.
   final VoidCallback onChooseTimes;
+
+  /// Mark the countdown and the first words under it (the place), so the
+  /// painting behind can be fitted between them.
+  final Key? countdownKey;
+  final Key? timesKey;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +79,7 @@ class TimesTab extends StatelessWidget {
     final list = Column(
       children: [
         _PlaceCard(
+          key: timesKey,
           place: times.place,
           automatic: automatic,
           timetable: timetable,
@@ -118,6 +126,7 @@ class TimesTab extends StatelessWidget {
           },
           field: field,
           onPicture: picture != null,
+          countdownKey: countdownKey,
         ),
         Padding(
           // On Sky's painting the list sits a little lower, so the town
@@ -162,6 +171,7 @@ class TimesTab extends StatelessWidget {
 /// underneath (calculated or adjusted times say so); tap to choose another.
 class _PlaceCard extends StatelessWidget {
   const _PlaceCard({
+    super.key,
     required this.place,
     required this.automatic,
     required this.timetable,

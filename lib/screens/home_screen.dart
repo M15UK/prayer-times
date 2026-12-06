@@ -121,6 +121,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// The timetable on screen, for Settings to name its source.
   final _shown = ValueNotifier<Timetable?>(null);
 
+  /// Where the countdown ends and the times begin, measured on screen, so
+  /// the painting fits between them whatever the phone's fonts; null until
+  /// the Times tab is first drawn on a painting.
+  final _marks = ValueNotifier<PaintingMarks?>(null);
+  final _body = GlobalKey();
+  final _countdown = GlobalKey();
+  final _timesTop = GlobalKey();
+
   /// The open tab: Times, Alerts or Settings.
   var _tab = 0;
 
@@ -237,6 +245,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _scheduler.dispose();
     _widgets.dispose();
     _shown.dispose();
+    _marks.dispose();
     super.dispose();
   }
 
@@ -309,6 +318,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           onRetry: _reload,
           onChangePlace: _openPlaces,
           onChooseTimes: () => showTimesShownSheet(context, widget.display),
+          countdownKey: _countdown,
+          timesKey: _timesTop,
         ),
       ),
       AsyncSnapshot(error: LocationUnavailable()) => TimesNotice(
@@ -335,6 +346,36 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         onPressed: _reload,
       ),
     };
+  }
+
+  /// Reads where the countdown ends and the times begin, as if the Times
+  /// tab were not scrolled, for the painting behind them.
+  void _measure() {
+    final body = _body.currentContext?.findRenderObject();
+    final countdown = _countdown.currentContext;
+    final times = _timesTop.currentContext;
+    if (!mounted || body is! RenderBox || countdown == null || times == null) {
+      return;
+    }
+    final scrolled = Scrollable.maybeOf(countdown)?.position.pixels ?? 0;
+    double? edge(BuildContext context, {required bool bottom}) =>
+        switch (context.findRenderObject()) {
+          final RenderBox box when box.hasSize =>
+            (box
+                        .localToGlobal(
+                          Offset(0, bottom ? box.size.height : 0),
+                          ancestor: body,
+                        )
+                        .dy +
+                    scrolled)
+                .roundToDouble(),
+          _ => null,
+        };
+    final foot = edge(countdown, bottom: true);
+    final top = edge(times, bottom: false);
+    if (foot == null || top == null) return;
+    final marks = (countdownFoot: foot, timesTop: top);
+    if (marks != _marks.value) _marks.value = marks;
   }
 
   /// Sky for the times on screen right now: this part of the day's colour,
@@ -364,6 +405,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         final sky = _tab == 0 ? _sky(context) : null;
         final field = sky?.field;
         final picture = sky?.picture;
+        // Measured once drawn, and again as the countdown ticks.
+        if (picture != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+        }
         return AnnotatedRegion<SystemUiOverlayStyle>(
           // Light status bar icons on the sky or a dark ground.
           value: field != null || theme.brightness == Brightness.dark
@@ -372,10 +417,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           child: Scaffold(
             backgroundColor: picture == null ? null : Colors.black,
             body: Stack(
+              key: _body,
               children: [
                 // The style's painting, behind everything.
                 if (picture != null)
-                  Positioned.fill(child: SkyPainting(painting: picture)),
+                  Positioned.fill(
+                    // Drawn once, not again at each tick of the countdown.
+                    child: RepaintBoundary(
+                      child: ValueListenableBuilder(
+                        valueListenable: _marks,
+                        builder: (context, marks, _) =>
+                            SkyPainting(painting: picture, marks: marks),
+                      ),
+                    ),
+                  ),
                 Column(
                   children: [
                     AnimatedContainer(
