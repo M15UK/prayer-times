@@ -15,6 +15,9 @@ const _icon = 24.0;
 const _gap = 14.0;
 const _rowPadding = 16.0;
 
+/// The space between a time's digits and its AM or PM.
+const _markerGap = 4.0;
+
 /// The prayer name always keeps at least this much room; below it the rows
 /// stack (times under the name), as they also do above this text size.
 const _minName = 56.0;
@@ -31,10 +34,36 @@ typedef _Row = ({
   bool passed,
 });
 
-/// Today's times, one row each: an icon, the name, the prayer's time (or
-/// its start and end as one piece) centred in its own column, and the
-/// jama'ah time centred in its own faint column where the source publishes
-/// them. The next prayer is tinted and bold.
+/// A time's parts: "11:57 PM" is 11, 57 and PM; "17:53" has no marker.
+typedef ClockParts = ({String hours, String minutes, String marker});
+
+/// How wide each part of a time is drawn: as wide as the widest of today's
+/// times, so every time in a column lines up on its colon.
+typedef ClockSlots = ({
+  double hours,
+  double colon,
+  double minutes,
+  double marker,
+});
+
+/// One time: hours, a colon, two minute digits (Western or Arabic), then
+/// perhaps AM or PM. A start and end ("5:04 AM–6:39 AM") is not one.
+final _clock = RegExp(r'^([0-9٠-٩]{1,2}):([0-9٠-٩]{2})(?: (\S+))?$');
+
+/// [time]'s parts, or null for anything that isn't one time.
+ClockParts? _partsOf(String time) => switch (_clock.firstMatch(time)) {
+  final match? => (
+    hours: match.group(1) ?? '',
+    minutes: match.group(2) ?? '',
+    marker: match.group(3) ?? '',
+  ),
+  null => null,
+};
+
+/// Today's times, one row each: an icon, the name, the prayer's time in its
+/// own column, and the jama'ah time in another where the source publishes
+/// them. Every time is the same size and weight, and lines up on its colon
+/// with the others in its column. The next prayer is tinted, its name bold.
 class ScheduleList extends StatelessWidget {
   const ScheduleList({
     super.key,
@@ -107,16 +136,43 @@ class ScheduleList extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final styles = _stylesOf(context);
-        double widest(Iterable<String?> times, TextStyle? style) => [
+        final time = DefaultTextStyle.of(context).style.merge(styles.time);
+        double widest(Iterable<String> pieces, TextStyle style) => [
           0.0,
-          for (final time in times.nonNulls)
-            _width(context, clockSpan(context, time, style)),
+          for (final piece in pieces)
+            _width(context, TextSpan(text: piece, style: style)),
+        ].reduce(max);
+        final parts = [
+          for (final row in rows) ...[
+            if (row.end == null) ?_partsOf(row.start),
+            if (row.jamaah case final jamaah?) ?_partsOf(jamaah),
+          ],
+        ];
+        final slots = (
+          hours: widest(parts.map((part) => part.hours), time),
+          colon: widest([':'], time),
+          minutes: widest(parts.map((part) => part.minutes), time),
+          marker: widest(
+            parts.map((part) => part.marker),
+            clockMarkerStyle(time),
+          ),
+        );
+        final oneTime =
+            slots.hours +
+            slots.colon +
+            slots.minutes +
+            (slots.marker > 0 ? _markerGap + slots.marker : 0);
+        final ranges = [
+          0.0,
+          for (final row in rows)
+            if (row.end != null)
+              _width(context, clockSpan(context, _timesOf(text, row), time)),
         ].reduce(max);
         final columns = (
-          times: widest(rows.map((row) => _timesOf(text, row)), styles.bold),
+          times: max(oneTime, ranges),
           jamaah: hasJamaah
               ? max(
-                  widest(rows.map((row) => row.jamaah), styles.faint),
+                  oneTime,
                   _width(
                     context,
                     TextSpan(
@@ -162,6 +218,7 @@ class ScheduleList extends StatelessWidget {
               _ScheduleRow(
                 row: row,
                 columns: columns,
+                slots: slots,
                 jamaahColumn: hasJamaah,
                 stacked: stacked,
                 styles: styles,
@@ -191,26 +248,26 @@ typedef _StyleSet = ({
   TextStyle? regular,
   TextStyle? bold,
   TextStyle? passed,
-  TextStyle? faint,
+  TextStyle? time,
+  TextStyle? timePassed,
   TextStyle? heading,
 });
 
 _StyleSet _stylesOf(BuildContext context) {
   final theme = Theme.of(context);
   final colours = theme.colorScheme;
+  // Every time, the prayers' and the jama'ah alike, in one size and weight;
+  // only a passed prayer's are lighter in colour.
+  final time = withWeight(theme.textTheme.titleMedium, FontWeight.w500);
   return (
     regular: withWeight(theme.textTheme.titleMedium, FontWeight.w400),
-    // Measured bold, so a bold (next prayer) row never needs more room.
     bold: withWeight(theme.textTheme.titleMedium, FontWeight.w600),
     passed: withWeight(
       theme.textTheme.titleMedium,
       FontWeight.w400,
     )?.copyWith(color: colours.onSurfaceVariant),
-    // The jama'ah times the same size as the prayers' times, only fainter.
-    faint: withWeight(
-      theme.textTheme.titleMedium,
-      FontWeight.w400,
-    )?.copyWith(color: colours.onSurfaceVariant),
+    time: time?.copyWith(color: colours.onSurface),
+    timePassed: time?.copyWith(color: colours.onSurfaceVariant),
     heading: smallCaps(
       context,
       theme.textTheme.labelSmall?.copyWith(color: colours.onSurfaceVariant),
@@ -218,8 +275,8 @@ _StyleSet _stylesOf(BuildContext context) {
   );
 }
 
-/// A row's times as one piece, "6:00 AM–7:42 AM" (or one time), with the
-/// AM and PM small. [label] is that plain text, also read out.
+/// A row's times as one piece, "6:00 AM–7:42 AM", with the AM and PM small.
+/// [label] is that plain text, also read out.
 class TimeRange extends StatelessWidget {
   const TimeRange({super.key, required this.label, required this.style});
 
@@ -238,6 +295,70 @@ class TimeRange extends StatelessWidget {
   );
 }
 
+/// One time, lined up with the others in its column: the hours end, the
+/// colon sits and the minutes start at the same place in every row, however
+/// wide the digits are (Arabic digits differ a lot), with AM or PM beside
+/// them. [label] is the whole time, also read out.
+class AlignedTime extends StatelessWidget {
+  const AlignedTime({
+    super.key,
+    required this.label,
+    required this.parts,
+    required this.slots,
+    required this.style,
+  });
+
+  final String label;
+  final ClockParts parts;
+  final ClockSlots slots;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = DefaultTextStyle.of(context).style.merge(style);
+    Widget slot(double width, String piece, Alignment side, TextStyle look) =>
+        SizedBox(
+          width: width,
+          child: Align(
+            alignment: side,
+            child: Text(piece, style: look, maxLines: 1, softWrap: false),
+          ),
+        );
+    // The clock reads left to right in Arabic too: hours, colon, minutes.
+    final digits = [
+      slot(slots.hours, parts.hours, Alignment.centerRight, base),
+      slot(slots.colon, ':', Alignment.center, base),
+      slot(slots.minutes, parts.minutes, Alignment.centerLeft, base),
+    ];
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final marker = [
+      if (slots.marker > 0) ...[
+        const SizedBox(width: _markerGap),
+        // Beside the digits: after them in English, before them in Arabic.
+        slot(
+          slots.marker,
+          parts.marker,
+          rtl ? Alignment.centerRight : Alignment.centerLeft,
+          clockMarkerStyle(base),
+        ),
+      ],
+    ];
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        textDirection: TextDirection.ltr,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: rtl
+            ? [...marker.reversed, ...digits]
+            : [...digits, ...marker],
+      ),
+    );
+  }
+}
+
 /// [row]'s times as one line: "6:00 AM–7:42 AM", or its one time.
 String _timesOf(AppLocalizations text, _Row row) => switch (row.end) {
   final end? => text.timeSpan(row.start, end),
@@ -249,6 +370,7 @@ class _ScheduleRow extends StatelessWidget {
   const _ScheduleRow({
     required this.row,
     required this.columns,
+    required this.slots,
     required this.jamaahColumn,
     required this.stacked,
     required this.styles,
@@ -256,6 +378,7 @@ class _ScheduleRow extends StatelessWidget {
 
   final _Row row;
   final ({double times, double jamaah}) columns;
+  final ClockSlots slots;
   final bool jamaahColumn;
   final bool stacked;
   final _StyleSet styles;
@@ -264,12 +387,23 @@ class _ScheduleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final colours = Theme.of(context).colorScheme;
-    final main = row.highlighted
+    final name = row.highlighted
         ? styles.bold
         : row.passed
         ? styles.passed
         : styles.regular;
+    final time = row.passed ? styles.timePassed : styles.time;
     final label = _timesOf(text, row);
+    // One time lined up with the others, or a start and end as one piece.
+    Widget lined(String label) => switch (_partsOf(label)) {
+      final parts? => AlignedTime(
+        label: label,
+        parts: parts,
+        slots: slots,
+        style: time,
+      ),
+      null => TimeRange(label: label, style: time),
+    };
     final icon = SizedBox.square(
       dimension: _icon,
       child: Center(
@@ -282,17 +416,11 @@ class _ScheduleRow extends StatelessWidget {
     );
     final jamaah = switch (row.jamaah) {
       // Stacked, there's no column heading, so the time says what it is.
-      final time? when stacked => ClockText(
-        text.jamaahAt(time),
-        style: styles.faint,
-      ),
-      final time? => Semantics(
-        label: text.jamaahAt(time),
+      final at? when stacked => ClockText(text.jamaahAt(at), style: time),
+      final at? => Semantics(
+        label: text.jamaahAt(at),
         excludeSemantics: true,
-        child: Text.rich(
-          clockSpan(context, time, styles.faint),
-          textAlign: TextAlign.center,
-        ),
+        child: Center(child: lined(at)),
       ),
       null => null,
     };
@@ -318,11 +446,11 @@ class _ScheduleRow extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(row.name, style: main),
+                        Text(row.name, style: name),
                         Semantics(
                           label: label,
                           excludeSemantics: true,
-                          child: ClockText(label, style: main),
+                          child: ClockText(label, style: time),
                         ),
                         ?jamaah,
                       ],
@@ -334,14 +462,12 @@ class _ScheduleRow extends StatelessWidget {
                 children: [
                   icon,
                   const SizedBox(width: _gap),
-                  Expanded(child: Text(row.name, style: main)),
-                  // Every row's time centred in one column, as wide as the
-                  // widest time, in English and Arabic alike.
+                  Expanded(child: Text(row.name, style: name)),
+                  // Every time in one column, lined up on its colon, in
+                  // English and Arabic alike.
                   SizedBox(
                     width: columns.times,
-                    child: Center(
-                      child: TimeRange(label: label, style: main),
-                    ),
+                    child: Center(child: lined(label)),
                   ),
                   if (jamaahColumn) ...[
                     const SizedBox(width: _gap),

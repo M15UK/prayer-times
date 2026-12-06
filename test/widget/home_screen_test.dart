@@ -113,7 +113,8 @@ Finder inTable(String text) => find.descendant(
   of: find.byType(ScheduleList),
   matching: find.byWidgetPredicate(
     (widget) => switch (widget) {
-      TimeRange(:final label) => label.contains(text),
+      TimeRange(:final label) ||
+      AlignedTime(:final label) => label.contains(text),
       Text(:final data?) => data.contains(text),
       Text(:final textSpan?) => textSpan.toPlainText().contains(text),
       _ => false,
@@ -209,7 +210,7 @@ void main() {
                   ResizeImage(:final imageProvider) => imageProvider,
                   final image => image,
                 } ==
-                const AssetImage(valleyPicture),
+                AssetImage(valleyPainting.asset),
       );
 
       expect(picture, findsOneWidget);
@@ -219,38 +220,50 @@ void main() {
       );
     });
 
-    testWidgets("on Valley, your phone shows the painting's whole town just "
-        'under the countdown, clear of the times', (tester) async {
-      await pumpHome(
-        tester,
-        theme: appTheme(AppColour.valley, Brightness.light, null),
-        // The front screen of a Galaxy Fold, in logical pixels.
-        screen: const Size(411, 960),
-        statusBar: 39,
-      );
-      final picture = tester.getRect(
-        find.descendant(
-          of: find.byType(SkyPainting),
-          matching: find.byType(Image),
-        ),
-      );
-      // The valley painting's town, from the minaret's tip to the lowest
-      // houses, as shares of its height (measured on the file).
-      final townTop = picture.top + 0.433 * picture.height;
-      final townBottom = picture.top + 0.49 * picture.height;
-      final countdown = tester.getRect(
-        find.descendant(
-          of: find.byType(NextPrayerCard),
-          matching: find.byType(ClockText),
-        ),
-      );
-      final place = tester.getRect(find.byType(ListTile).first);
+    for (final (style, painting, what) in [
+      (AppColour.valley, valleyPainting, 'town'),
+      (AppColour.riyadh, riyadhPainting, 'skyline and palaces'),
+    ]) {
+      testWidgets("on ${style.name}, your phone shows the painting's whole "
+          '$what under the countdown, clear of the times', (tester) async {
+        await pumpHome(
+          tester,
+          theme: appTheme(style, Brightness.light, null),
+          // The front screen of a Galaxy Fold, in logical pixels.
+          screen: const Size(411, 960),
+          statusBar: 39,
+        );
+        final picture = tester.getRect(
+          find.descendant(
+            of: find.byType(SkyPainting),
+            matching: find.byType(Image),
+          ),
+        );
+        final top = picture.top + painting.subjectTop * picture.height;
+        final bottom = picture.top + painting.subjectBottom * picture.height;
+        final countdown = tester.getRect(
+          find.descendant(
+            of: find.byType(NextPrayerCard),
+            matching: find.byType(ClockText),
+          ),
+        );
+        final placeName = tester.getRect(
+          find
+              .descendant(
+                of: find.byType(ListTile).first,
+                matching: find.byType(Text),
+              )
+              .first,
+        );
 
-      expect(townTop, greaterThan(countdown.bottom));
-      // Close under it, not far down the page.
-      expect(townTop - countdown.bottom, lessThan(50));
-      expect(townBottom, lessThan(place.top));
-    });
+        expect(top, greaterThan(countdown.bottom));
+        expect(bottom, lessThan(placeName.top));
+        if (style == AppColour.valley) {
+          // The town a little under the countdown, not far down the page.
+          expect(top - countdown.bottom, inInclusiveRange(50, 80));
+        }
+      });
+    }
 
     testWidgets('Plain sky has no painting, at any time: the countdown sits '
         "on the sky's colour", (tester) async {

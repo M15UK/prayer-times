@@ -40,22 +40,28 @@ void main() {
     expect(display.themeMode.value, ThemeMode.dark);
   });
 
-  testWidgets('chooses a style from a preview of each: Valley, Plain sky, '
-      'Warm or wallpaper colours', (tester) async {
+  testWidgets('chooses a style from a preview of each: Valley, Riyadh, '
+      'Plain sky, Warm or wallpaper colours', (tester) async {
     final display = await pumpDisplay(tester);
 
     expect(find.text('Style'), findsOneWidget);
-    for (final name in ['Valley', 'Plain sky', 'Warm', 'Wallpaper colours']) {
+    for (final name in [
+      'Valley',
+      'Riyadh',
+      'Plain sky',
+      'Warm',
+      'Wallpaper colours',
+    ]) {
       expect(find.text(name), findsOneWidget);
     }
-    expect(find.byType(StylePreview), findsNWidgets(4));
-    // Valley's preview shows its painting; the others have none.
+    expect(find.byType(StylePreview), findsNWidgets(5));
+    // Valley's and Riyadh's previews show their paintings; the others none.
     expect(
       find.descendant(
         of: find.byType(StylePreview),
         matching: find.byType(Image),
       ),
-      findsOneWidget,
+      findsNWidgets(2),
     );
     expect(find.text('Teal'), findsNothing); // the old colours are gone
     expect(find.textContaining('Android 12'), findsNothing);

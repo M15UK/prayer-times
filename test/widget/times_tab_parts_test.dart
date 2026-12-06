@@ -5,7 +5,6 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
-import 'package:prayer_times/l10n/format_clock.dart';
 import 'package:prayer_times/screens/clock_text.dart';
 import 'package:prayer_times/screens/next_prayer_card.dart';
 import 'package:prayer_times/screens/prayer_icons.dart';
@@ -23,9 +22,13 @@ Future<void> pumpIn(WidgetTester tester, Widget child) => tester.pumpWidget(
   ),
 );
 
-/// The start and end (or single time) of a row, by what it reads out.
+/// A time in the list (or a start and end), by what it reads out.
 Finder range(String label) => find.byWidgetPredicate(
-  (widget) => widget is TimeRange && widget.label == label,
+  (widget) => switch (widget) {
+    TimeRange(label: final shown) ||
+    AlignedTime(label: final shown) => shown == label,
+    _ => false,
+  },
 );
 
 void main() {
@@ -62,19 +65,18 @@ void main() {
       expect(range('23:01'), findsOneWidget);
       // Jama'ah in its own faint column, headed once, and read out in full.
       expect(find.text("JAMA'AH"), findsOneWidget);
-      expect(find.text('05:24'), findsOneWidget);
+      expect(range('05:24'), findsOneWidget);
       expect(
         find.bySemanticsLabel(RegExp(r"^Fajr\s+05:04–06:39\s+Jama'ah 05:24$")),
         findsOneWidget,
       );
     });
 
-    testWidgets('centres every row\'s time in one column, in English and '
-        'Arabic', (tester) async {
-      for (final (locale, am, pm) in const [
-        (Locale('en'), 'AM', 'PM'),
-        (Locale('ar'), 'ص', 'م'),
-      ]) {
+    testWidgets('lines every time up on its colon, in both columns, in '
+        'English and Arabic, whatever the widths of its digits', (
+      tester,
+    ) async {
+      for (final locale in const [Locale('en'), Locale('ar')]) {
         await tester.pumpWidget(
           MaterialApp(
             locale: locale,
@@ -88,7 +90,8 @@ void main() {
                     asr: AsrMethod.standard,
                     ends: const {},
                     highlight: Prayer.asr,
-                    is24Hour: false, // times of different widths
+                    passed: const {Prayer.fajr},
+                    is24Hour: false, // 5:04 and 11:01: different widths
                     midnight: '23:01',
                   ),
                 ],
@@ -96,22 +99,55 @@ void main() {
             ),
           ),
         );
-        double centre(String label) => tester
-            .getRect(
-              find.descendant(
-                of: range(label),
-                matching: find.byType(RichText),
-              ),
-            )
-            .center
-            .dx;
+        final colons = [
+          for (final colon
+              in find
+                  .descendant(
+                    of: find.byType(AlignedTime),
+                    matching: find.text(':'),
+                  )
+                  .evaluate())
+            tester.getCenter(find.byElementPredicate((e) => e == colon)).dx,
+        ];
+        // One place per column: the prayers' times, then the jama'ah.
+        final places = <double>[];
+        for (final x in colons) {
+          if (!places.any((place) => (place - x).abs() < 0.5)) places.add(x);
+        }
 
-        String at(String time) => localDigits(time, locale.languageCode);
-        final fajr = centre(at('5:04 $am'));
-        expect(centre(at('6:39 $am')), closeTo(fajr, 0.5), reason: '$locale');
-        expect(centre(at('2:17 $pm')), closeTo(fajr, 0.5), reason: '$locale');
-        expect(centre(at('11:01 $pm')), closeTo(fajr, 0.5), reason: '$locale');
+        expect(colons.length, greaterThanOrEqualTo(7), reason: '$locale');
+        expect(places, hasLength(2), reason: '$locale: $colons');
       }
+    });
+
+    testWidgets("draws every time the same size and weight: the next "
+        "prayer's, the passed ones and the jama'ah times alike", (
+      tester,
+    ) async {
+      await pumpIn(
+        tester,
+        ScheduleList(
+          day: day,
+          asr: AsrMethod.standard,
+          ends: const {},
+          highlight: Prayer.asr,
+          passed: const {Prayer.fajr},
+          is24Hour: true,
+        ),
+      );
+      final digits = [
+        for (final text in tester.widgetList<Text>(
+          find.descendant(
+            of: find.byType(AlignedTime),
+            matching: find.byType(Text),
+          ),
+        ))
+          if (RegExp(r'\d').hasMatch(text.data ?? '')) text.style,
+      ];
+
+      expect(digits.length, greaterThanOrEqualTo(20)); // hours and minutes
+      expect(digits.map((style) => style?.fontSize).toSet(), hasLength(1));
+      expect(digits.map((style) => style?.fontWeight).toSet(), hasLength(1));
     });
 
     testWidgets('prints the prayers that have passed in a lighter ink', (

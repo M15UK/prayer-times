@@ -69,19 +69,19 @@ void main() {
       }
     });
 
-    test('only the sky styles have sky colours, and only Valley a '
+    test('only the sky styles have sky colours, and only the painted styles a '
         'painting', () {
       for (final brightness in Brightness.values) {
         expect(
           appTheme(AppColour.sky, brightness, null).extension<SkyColours>(),
-          isA<SkyColours>().having((sky) => sky.picture, 'picture', isNull),
+          isA<SkyColours>().having((sky) => sky.painting, 'painting', isNull),
         );
         expect(
           appTheme(AppColour.valley, brightness, null).extension<SkyColours>(),
           isA<SkyColours>().having(
-            (sky) => sky.picture,
-            'picture',
-            valleyPicture,
+            (sky) => sky.painting,
+            'painting',
+            valleyPainting,
           ),
         );
         expect(

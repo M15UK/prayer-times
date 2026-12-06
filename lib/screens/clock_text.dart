@@ -24,10 +24,7 @@ TextSpan clockSpan(BuildContext context, String time, TextStyle? style) {
   final base = DefaultTextStyle.of(context).style
       .merge(style)
       .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-  final marker = TextStyle(
-    fontSize: (base.fontSize ?? 14) * 0.7,
-    color: base.color?.withValues(alpha: 0.75),
-  );
+  final marker = clockMarkerStyle(base);
   final markers = RegExp(
     ' (${RegExp.escape(text.am)}|${RegExp.escape(text.pm)})',
   );
@@ -42,6 +39,13 @@ TextSpan clockSpan(BuildContext context, String time, TextStyle? style) {
   spans.add(TextSpan(text: time.substring(start)));
   return TextSpan(style: base, children: spans);
 }
+
+/// How AM and PM (ص and م) look beside a time drawn in [base]: smaller and
+/// fainter, so the digits stand out.
+TextStyle clockMarkerStyle(TextStyle base) => TextStyle(
+  fontSize: (base.fontSize ?? 14) * 0.7,
+  color: base.color?.withValues(alpha: 0.75),
+);
 
 /// Small, spaced capitals for a short heading ("NEXT PRAYER"). Arabic has no
 /// capitals, and spacing would pull its joined letters apart, so it gets

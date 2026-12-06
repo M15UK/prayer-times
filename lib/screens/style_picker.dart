@@ -10,6 +10,7 @@ import 'package:prayer_times/screens/choice_section.dart';
 /// The styles in the order they are offered: the paintings first.
 const _styles = [
   AppColour.valley,
+  AppColour.riyadh,
   AppColour.sky,
   AppColour.warm,
   AppColour.wallpaper,
@@ -24,6 +25,7 @@ const _previewWidth = 120.0;
 /// [colour]'s name in the app's language.
 String styleName(AppLocalizations text, AppColour colour) => switch (colour) {
   AppColour.valley => text.colourValley,
+  AppColour.riyadh => text.colourRiyadh,
   AppColour.sky => text.colourSky,
   AppColour.warm => text.colourWarm,
   AppColour.wallpaper => text.colourWallpaper,
@@ -192,7 +194,7 @@ class StylePreview extends StatelessWidget {
     final look = appTheme(style, Theme.of(context).brightness, wallpaper);
     final colours = look.colorScheme;
     final sky = look.extension<SkyColours>();
-    final picture = sky?.picture;
+    final picture = sky?.painting;
     // On a painting, the whole page is the picture and the words are white.
     // On Plain sky, the countdown sits on the noon sky; on the others, on
     // the style's quiet card colour.
@@ -217,7 +219,7 @@ class StylePreview extends StatelessWidget {
                   ),
                   if (picture != null)
                     Image.asset(
-                      picture,
+                      picture.asset,
                       fit: BoxFit.cover,
                       // The town just under the countdown, as on the tab.
                       alignment: const Alignment(0, -0.3),

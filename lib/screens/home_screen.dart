@@ -340,7 +340,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// Sky for the times on screen right now: this part of the day's colour,
   /// and the style's painting, if it has one. Null in the other styles, while
   /// loading, or when the timetable lacks today.
-  ({Color field, String? picture})? _sky(BuildContext context) {
+  ({Color field, Painting? picture})? _sky(BuildContext context) {
     final sky = Theme.of(context).extension<SkyColours>();
     final timetable = _shown.value;
     if (sky == null || timetable == null) return null;
@@ -348,7 +348,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final today = dateIn(tz.getLocation(timetable.timeZone), now);
     if (!timetable.days.containsKey(today)) return null;
     final part = prayerAt(timetable, today, now, asr: widget.asrMethod.value);
-    return (field: sky.at(part), picture: sky.picture);
+    return (field: sky.at(part), picture: sky.painting);
   }
 
   @override
@@ -375,7 +375,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               children: [
                 // The style's painting, behind everything.
                 if (picture != null)
-                  Positioned.fill(child: SkyPainting(asset: picture)),
+                  Positioned.fill(child: SkyPainting(painting: picture)),
                 Column(
                   children: [
                     AnimatedContainer(

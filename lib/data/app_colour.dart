@@ -6,6 +6,10 @@ enum AppColour {
   /// Sky's colours, with the valley painting behind the Times tab all day.
   valley,
 
+  /// Sky's colours, with Riyadh at dusk behind the Times tab all day:
+  /// Diriyah's mud-brick palaces, the city's towers behind.
+  riyadh,
+
   /// Plain sky: the countdown sits on the colour of the sky at the current
   /// prayer.
   sky,

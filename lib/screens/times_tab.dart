@@ -68,7 +68,7 @@ class TimesTab extends StatelessWidget {
     final sky = Theme.of(context).extension<SkyColours>();
     final field = sky?.at(current);
     // The style's painting, all day; null for Plain sky and the others.
-    final picture = sky?.picture;
+    final picture = sky?.painting;
     final list = Column(
       children: [
         _PlaceCard(

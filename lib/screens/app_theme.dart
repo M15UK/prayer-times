@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/timetable.dart';
+import 'package:prayer_times/screens/sky_painting.dart';
 
 /// The font for Arabic (Readex Pro, SIL Open Font License; the licence ships
 /// with it in assets/fonts/readex_pro). English keeps the phone's own font:
@@ -20,7 +21,9 @@ ThemeData appTheme(
 ) {
   final dark = brightness == Brightness.dark;
   final scheme = switch (colour) {
-    AppColour.sky || AppColour.valley => _skyScheme(dark: dark),
+    AppColour.sky ||
+    AppColour.valley ||
+    AppColour.riyadh => _skyScheme(dark: dark),
     AppColour.wallpaper when wallpaper != null => wallpaper,
     AppColour.warm || AppColour.wallpaper => _warmScheme(dark: dark),
   };
@@ -35,8 +38,8 @@ ThemeData appTheme(
       ),
     ),
     extensions: [
-      if (colour case AppColour.sky || AppColour.valley)
-        (dark ? _darkSky : _lightSky).copyWith(picture: stylePicture(colour)),
+      if (colour case AppColour.sky || AppColour.valley || AppColour.riyadh)
+        (dark ? _darkSky : _lightSky).copyWith(painting: stylePainting(colour)),
     ],
   );
   return base.copyWith(
@@ -45,13 +48,27 @@ ThemeData appTheme(
   );
 }
 
-/// Valley's painting: a valley and its small town at dawn.
-const valleyPicture = 'assets/backgrounds/valley.jpg';
+/// Valley's painting: a valley and its small town at dawn. The town runs
+/// from the minaret's tip to the lowest houses (measured on the file).
+const Painting valleyPainting = (
+  asset: 'assets/backgrounds/valley.jpg',
+  subjectTop: 0.433,
+  subjectBottom: 0.49,
+);
+
+/// Riyadh's painting at dusk: from the Kingdom Centre's tip to the foot of
+/// Diriyah's palace walls (measured on the file).
+const Painting riyadhPainting = (
+  asset: 'assets/backgrounds/riyadh.jpg',
+  subjectTop: 0.43,
+  subjectBottom: 0.62,
+);
 
 /// [colour]'s painting behind the Times tab, all day; null for a style with
 /// none.
-String? stylePicture(AppColour colour) => switch (colour) {
-  AppColour.valley => valleyPicture,
+Painting? stylePainting(AppColour colour) => switch (colour) {
+  AppColour.valley => valleyPainting,
+  AppColour.riyadh => riyadhPainting,
   AppColour.sky || AppColour.warm || AppColour.wallpaper => null,
 };
 
@@ -98,7 +115,7 @@ class SkyColours extends ThemeExtension<SkyColours> {
     required this.asr,
     required this.maghrib,
     required this.isha,
-    this.picture,
+    this.painting,
   });
 
   /// Before Fajr.
@@ -114,7 +131,7 @@ class SkyColours extends ThemeExtension<SkyColours> {
 
   /// The painting behind the Times tab all day; null for Plain sky, which
   /// shows the colours instead.
-  final String? picture;
+  final Painting? painting;
 
   /// The sky while it is [now]'s time; null is the night before Fajr.
   Color at(Prayer? now) => switch (now) {
@@ -129,7 +146,7 @@ class SkyColours extends ThemeExtension<SkyColours> {
 
   // The colours are fixed for each theme; only the painting changes.
   @override
-  SkyColours copyWith({String? picture}) => SkyColours(
+  SkyColours copyWith({Painting? painting}) => SkyColours(
     night: night,
     fajr: fajr,
     morning: morning,
@@ -137,7 +154,7 @@ class SkyColours extends ThemeExtension<SkyColours> {
     asr: asr,
     maghrib: maghrib,
     isha: isha,
-    picture: picture ?? this.picture,
+    painting: painting ?? this.painting,
   );
 
   // Light and dark blend smoothly when the theme changes.
@@ -153,7 +170,7 @@ class SkyColours extends ThemeExtension<SkyColours> {
       asr: mix(asr, other.asr),
       maghrib: mix(maghrib, other.maghrib),
       isha: mix(isha, other.isha),
-      picture: t < 0.5 ? picture : other.picture,
+      painting: t < 0.5 ? painting : other.painting,
     );
   }
 }
