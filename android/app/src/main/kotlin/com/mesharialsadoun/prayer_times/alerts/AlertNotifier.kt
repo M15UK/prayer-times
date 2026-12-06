@@ -14,6 +14,9 @@ import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.widget.RemoteViews
 import com.mesharialsadoun.prayer_times.MainActivity
@@ -110,7 +113,7 @@ object AlertNotifier {
         RemoteViews(context.packageName, layout).apply {
             val rtl = isRtl(content.title)
             setTextViewText(R.id.alert_name, content.title)
-            setTextViewText(R.id.alert_time, content.time)
+            setTextViewText(R.id.alert_time, clock(content.time))
             // One height for every prayer, so the names match in size.
             val artDp = if (layout == R.layout.alert_big) ART_BIG_DP else ART_SMALL_DP
             setImageViewBitmap(R.id.alert_art, artBitmap(context, artFor(id), artDp))
@@ -123,6 +126,13 @@ object AlertNotifier {
             )
             if (layout == R.layout.alert_big) setTextViewText(R.id.alert_place, content.detail)
         }
+
+    /** [time] with its AM or PM small, as the app shows it, so the time fits. */
+    private fun clock(time: String): CharSequence = clockMarkerStart(time)?.let { start ->
+        SpannableString(time).apply {
+            setSpan(RelativeSizeSpan(0.55f), start, time.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    } ?: time
 
     /**
      * [word] in the calligraphy font as a white image, [sizeDp] tall in its

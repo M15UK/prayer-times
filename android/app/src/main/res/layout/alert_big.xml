@@ -15,14 +15,13 @@
 
         <LinearLayout
             android:id="@+id/alert_words"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:layout_weight="1"
             android:background="@drawable/alert_text_shade"
             android:gravity="center_vertical"
             android:orientation="vertical"
             android:paddingStart="16dp"
-            android:paddingEnd="4dp">
+            android:paddingEnd="16dp">
 
             <TextView
                 android:id="@+id/alert_name"
@@ -43,7 +42,8 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <!-- An image: a notification can't use the app's own fonts. -->
+        <!-- An image: a notification can't use the app's own fonts. It takes
+             the room the words leave, so the time is never cut off. -->
         <ImageView
             android:id="@+id/alert_art"
             android:layout_width="0dp"

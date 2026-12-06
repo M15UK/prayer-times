@@ -149,6 +149,15 @@ fun channelOf(silent: Boolean, reminder: Boolean): String = when {
 
 fun artFor(id: Int): String = PRAYER_ART[slotOf(id) % PRAYER_ART.size]
 
+/**
+ * Where a 12-hour time's AM or PM starts ("11:57 AM" -> 5), with its space,
+ * so it can be shown small as the app does; null when there is none.
+ */
+fun clockMarkerStart(time: String): Int? {
+    val space = time.lastIndexOf(' ')
+    return if (space > 0 && time.substring(space).none { it.isDigit() }) space else null
+}
+
 /** True when [text]'s first letter is written right to left (Arabic). */
 fun isRtl(text: String): Boolean = text.firstOrNull { Character.isLetter(it) }?.let {
     val direction = Character.getDirectionality(it)

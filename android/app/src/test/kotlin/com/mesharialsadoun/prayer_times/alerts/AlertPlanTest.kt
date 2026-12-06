@@ -174,6 +174,14 @@ class AlertPlanTest {
     }
 
     @Test
+    fun findsTheAmOrPmToShowSmallAsTheAppDoes() {
+        assertEquals(5, clockMarkerStart("11:57 AM"))
+        assertEquals(4, clockMarkerStart("6:05 PM"))
+        assertEquals(5, clockMarkerStart("11:57 ص")) // Arabic
+        assertNull(clockMarkerStart("05:04")) // 24-hour: nothing to shrink
+    }
+
+    @Test
     fun knowsArabicRunsRightToLeft() {
         assertTrue(isRtl("العصر بعد 15 د"))
         assertFalse(isRtl("Asr in 15 min"))
