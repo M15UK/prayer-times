@@ -42,6 +42,10 @@ ThemeData appTheme(
   );
 }
 
+/// [sky] near the horizon: a little lighter, as a real sky is, while white
+/// words still read on it.
+Color skyNearHorizon(Color sky) => Color.lerp(sky, Colors.white, 0.18)!;
+
 /// Sky: calm colours grown from a clear noon blue, on a quiet neutral
 /// ground.
 ColorScheme _skyScheme({required bool dark}) =>

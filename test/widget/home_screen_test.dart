@@ -190,6 +190,25 @@ void main() {
       );
     });
 
+    testWidgets('every style lays out the times the same, straight on the '
+        'page: only the background and the countdown change', (tester) async {
+      for (final colour in AppColour.values) {
+        // A fresh app each time: one app would animate from style to style.
+        await tester.pumpWidget(const SizedBox());
+        await pumpHome(tester, theme: appTheme(colour, Brightness.light, null));
+
+        expect(find.byType(ScheduleList), findsOneWidget, reason: '$colour');
+        expect(
+          find.ancestor(
+            of: find.byType(ScheduleList),
+            matching: find.byType(Card),
+          ),
+          findsNothing,
+          reason: '$colour',
+        );
+      }
+    });
+
     testWidgets('marks the prayers that have passed today', (tester) async {
       await pumpHome(tester); // 12:09: Fajr and sunrise have passed
 

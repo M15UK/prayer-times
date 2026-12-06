@@ -107,39 +107,27 @@ class TimesTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 16),
       children: [
-        // On Sky the countdown runs edge to edge; otherwise it is a card.
-        Padding(
-          padding: field == null
-              ? const EdgeInsets.fromLTRB(16, 16, 16, 0)
-              : EdgeInsets.zero,
-          child: NextPrayerCard(
-            now: now,
-            next: switch (next) {
-              (:final prayer, :final at, date: _, time: _) => (
-                prayer: prayer,
-                start: at,
-              ),
-              null => null,
-            },
-            field: field,
-          ),
+        // Edge to edge in every style, under the tabs' band.
+        NextPrayerCard(
+          now: now,
+          next: switch (next) {
+            (:final prayer, :final at, date: _, time: _) => (
+              prayer: prayer,
+              start: at,
+            ),
+            null => null,
+          },
+          field: field,
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Sky's rows sit on the ground; Warm's share one card. Space,
-              // not lines, between the rows either way.
-              if (field == null)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
-                    child: list,
-                  ),
-                )
-              else
-                list,
+              // The same in every style, straight on the page: only the
+              // background and the countdown above change. Space, not lines,
+              // between the rows.
+              list,
               // Hanafi chosen, but this source only publishes the standard
               // Asr.
               if (asr == AsrMethod.hanafi && day.asrHanafi == null)

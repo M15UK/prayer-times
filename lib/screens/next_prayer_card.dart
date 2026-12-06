@@ -11,9 +11,11 @@ import 'package:prayer_times/screens/clock_text.dart';
 /// The next prayer and when it starts.
 typedef NextPrayerStart = ({Prayer prayer, tz.TZDateTime start});
 
-/// The top of the Times tab: "Asr in" over the time left, the countdown the
-/// largest thing on screen. Screen readers hear it as one sentence ("Asr in
-/// 2:08:00").
+/// The top of the Times tab, the same in every style: "Asr in" over the time
+/// left, centred on a full-width band that ends in a thin horizon line and a
+/// soft glow. Only the band's colour changes: Sky's sky, or the style's
+/// quiet card colour with dark words. Screen readers hear it as one sentence
+/// ("Asr in 2:08:00").
 class NextPrayerCard extends StatelessWidget {
   const NextPrayerCard({
     super.key,
@@ -27,8 +29,8 @@ class NextPrayerCard extends StatelessWidget {
   /// Null after the last prayer the timetable has: the card is left out.
   final NextPrayerStart? next;
 
-  /// Sky's colour for now: the countdown sits on it, edge to edge, in
-  /// white, above a thin horizon line. Null: a plain card in ink.
+  /// Sky's colour for now: the band is that sky, lighter towards the
+  /// horizon, with white words. Null: the style's card colour, dark words.
   final Color? field;
 
   @override
@@ -45,21 +47,23 @@ class NextPrayerCard extends StatelessWidget {
     final weight = MediaQuery.boldTextOf(context)
         ? FontWeight.w700
         : FontWeight.w300;
+    final colours = theme.colorScheme;
+    // The band's colours: Sky's, or the style's plain card colour.
+    final top = field ?? colours.surfaceContainerLow;
+    final horizon = field == null ? top : skyNearHorizon(field);
+    final ink = field == null ? colours.onSurface : Colors.white;
+    final softInk = field == null ? colours.onSurfaceVariant : Colors.white;
+    final line = field == null
+        ? colours.outlineVariant
+        : Colors.white.withValues(alpha: 0.5);
     final content = Semantics(
       label: text.nextPrayerIn(name, left),
       excludeSemantics: true,
       child: Column(
-        crossAxisAlignment: field == null
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.center,
         children: [
           Text(
             text.prayerIn(name),
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: field == null
-                  ? theme.colorScheme.onSurfaceVariant
-                  : Colors.white,
-            ),
+            style: theme.textTheme.titleLarge?.copyWith(color: softInk),
           ),
           // Shrinks rather than breaks onto two lines at the largest text
           // sizes.
@@ -68,11 +72,7 @@ class NextPrayerCard extends StatelessWidget {
             child: ClockText(
               left,
               style: withWeight(
-                theme.textTheme.displayLarge?.copyWith(
-                  color: field == null
-                      ? theme.colorScheme.onSurface
-                      : Colors.white,
-                ),
+                theme.textTheme.displayLarge?.copyWith(color: ink),
                 weight,
               ),
             ),
@@ -80,26 +80,44 @@ class NextPrayerCard extends StatelessWidget {
         ],
       ),
     );
-    if (field == null) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-          child: content,
+    return Column(
+      children: [
+        AnimatedContainer(
+          duration: skyFade(context),
+          // On Sky a real sky: its colour above, lighter towards the horizon.
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [top, horizon],
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
+          child: Column(
+            children: [
+              content,
+              const SizedBox(height: 28),
+              // The horizon: a thin line where the band meets the ground.
+              Container(height: 1, color: line),
+            ],
+          ),
         ),
-      );
-    }
-    return AnimatedContainer(
-      duration: skyFade(context),
-      color: field,
-      padding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
-      child: Column(
-        children: [
-          content,
-          const SizedBox(height: 28),
-          // The horizon: a thin light line where the sky meets the ground.
-          Container(height: 1, color: Colors.white.withValues(alpha: 0.5)),
-        ],
-      ),
+        // The band's glow on the ground, fading into the page.
+        AnimatedContainer(
+          duration: skyFade(context),
+          height: 40,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                horizon.withValues(alpha: 0.35),
+                horizon.withValues(alpha: 0),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

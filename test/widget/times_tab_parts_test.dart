@@ -9,6 +9,7 @@ import 'package:prayer_times/screens/clock_text.dart';
 import 'package:prayer_times/screens/next_prayer_card.dart';
 import 'package:prayer_times/screens/prayer_icons.dart';
 import 'package:prayer_times/screens/schedule_list.dart';
+import 'package:prayer_times/screens/top_tabs.dart';
 
 import '../unit/data/sample_timetable.dart';
 
@@ -181,21 +182,27 @@ void main() {
       );
 
       expect(find.byType(Card), findsNothing);
+      // A real sky: the colour at the top, lighter towards the horizon.
+      final sky = tester
+          .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
+          .map((box) => (box.decoration as BoxDecoration?)?.gradient)
+          .whereType<LinearGradient>()
+          .toList();
+      expect(sky.first.colors.first, field);
       expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is AnimatedContainer &&
-              widget.decoration == const BoxDecoration(color: field),
-        ),
-        findsOneWidget,
+        sky.first.colors.last.computeLuminance(),
+        greaterThan(field.computeLuminance()),
       );
+      // Below the horizon, a glow fading into the page.
+      expect(sky.last.colors.last.a, 0);
       expect(
         tester.widget<Text>(find.text('Maghrib in')).style?.color,
         Colors.white,
       );
     });
 
-    testWidgets('without Sky, is a plain card', (tester) async {
+    testWidgets('without Sky, the same band in the style\'s quiet card '
+        'colour, with dark words', (tester) async {
       await pumpIn(
         tester,
         NextPrayerCard(
@@ -203,8 +210,20 @@ void main() {
           next: (prayer: Prayer.maghrib, start: at(16, 50)),
         ),
       );
+      final colours = Theme.of(tester.element(find.text('Maghrib in')))
+          .colorScheme;
+      final band = tester
+          .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
+          .map((box) => (box.decoration as BoxDecoration?)?.gradient)
+          .whereType<LinearGradient>()
+          .first;
 
-      expect(find.byType(Card), findsOneWidget);
+      expect(find.byType(Card), findsNothing);
+      expect(band.colors, everyElement(colours.surfaceContainerLow));
+      expect(
+        tester.widget<Text>(find.text('Maghrib in')).style?.color,
+        colours.onSurfaceVariant,
+      );
     });
 
     testWidgets('keeps the countdown on one line at the largest text size, '
@@ -235,6 +254,47 @@ void main() {
         expect(tester.takeException(), isNull);
       }
     });
+  });
+
+  testWidgets('on Sky, the open tab is a white circle and the others are '
+      'white rings', (tester) async {
+    const field = Color(0xFF2F62A0);
+    await pumpIn(
+      tester,
+      TopTabs(
+        tabs: const [
+          (icon: Icons.schedule, name: 'Times'),
+          (icon: Icons.notifications_none, name: 'Alerts'),
+        ],
+        selected: 0,
+        onSelected: (_) {},
+        field: field,
+      ),
+    );
+    final [open, other] = tester
+        .widgetList<IconButton>(find.byType(IconButton))
+        .toList();
+
+    expect(open.style?.backgroundColor?.resolve({}), Colors.white);
+    expect(other.style?.side?.resolve({})?.color.a, greaterThan(0));
+  });
+
+  testWidgets('without Sky, the closed tabs are rings too, in the style\'s '
+      'own ink', (tester) async {
+    await pumpIn(
+      tester,
+      TopTabs(
+        tabs: const [
+          (icon: Icons.schedule, name: 'Times'),
+          (icon: Icons.notifications_none, name: 'Alerts'),
+        ],
+        selected: 0,
+        onSelected: (_) {},
+      ),
+    );
+    final other = tester.widgetList<IconButton>(find.byType(IconButton)).last;
+
+    expect(other.style?.side?.resolve({})?.color.a, greaterThan(0));
   });
 
   testWidgets('shows AM and PM smaller and fainter than the digits', (

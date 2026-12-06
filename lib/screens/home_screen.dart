@@ -369,7 +369,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               children: [
                 AnimatedContainer(
                   duration: skyFade(context),
-                  color: field ?? theme.colorScheme.surface,
+                  // On the Times tab, the countdown's band runs up behind
+                  // the tabs in every style.
+                  color:
+                      field ??
+                      (_tab == 0
+                          ? theme.colorScheme.surfaceContainerLow
+                          : theme.colorScheme.surface),
                   child: SafeArea(
                     bottom: false,
                     child: TopTabs(

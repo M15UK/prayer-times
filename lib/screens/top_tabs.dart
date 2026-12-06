@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// A row of round icon tabs at the top of the app; the open one is filled.
+/// A row of round icon tabs at the top of the app; the open one is filled,
+/// the others are rings.
 /// Each tab's name is its tooltip, which screen readers also hear.
 class TopTabs extends StatelessWidget {
   const TopTabs({
@@ -15,8 +16,9 @@ class TopTabs extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onSelected;
 
-  /// Sky's colour behind the tabs, or null on the plain ground. On the sky
-  /// the tabs are white, and the open one is a white circle.
+  /// Sky's colour behind the tabs, or null on the style's own band. The
+  /// open tab is a filled circle (white on the sky) and the others are
+  /// rings.
   final Color? field;
 
   @override
@@ -49,7 +51,17 @@ class TopTabs extends StatelessWidget {
                       iconSize: 28,
                       padding: const EdgeInsets.all(14),
                       tooltip: name,
-                      color: field == null ? null : Colors.white,
+                      // The closed tabs are rings: white on the sky, ink
+                      // elsewhere.
+                      style: IconButton.styleFrom(
+                        foregroundColor: field == null ? null : Colors.white,
+                        side: BorderSide(
+                          color: field == null
+                              ? Theme.of(context).colorScheme.outline
+                              : Colors.white.withValues(alpha: 0.6),
+                          width: 1.5,
+                        ),
+                      ),
                       onPressed: () => onSelected(index),
                     ),
             ),
