@@ -273,7 +273,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colour => 'Style';
 
   @override
-  String get colourSky => 'Sky';
+  String get colourSky => 'Plain sky';
+
+  @override
+  String get colourValley => 'Valley';
 
   @override
   String get colourWarm => 'Warm';

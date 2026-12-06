@@ -19,7 +19,7 @@ class DisplaySettings {
     ValueNotifier<Set<Prayer>>? hiddenTimes,
     ValueNotifier<Set<ExtraTime>>? hiddenExtras,
   }) : themeMode = themeMode ?? ValueNotifier(ThemeMode.system),
-       colour = colour ?? ValueNotifier(AppColour.sky),
+       colour = colour ?? ValueNotifier(AppColour.valley),
        clock = clock ?? ValueNotifier(ClockFormat.phone),
        hiddenTimes = hiddenTimes ?? ValueNotifier(const {}),
        hiddenExtras = hiddenExtras ?? ValueNotifier(defaultHiddenExtras);
@@ -36,7 +36,7 @@ class DisplaySettings {
       storage,
       key: 'appColour',
       values: AppColour.values,
-      fallback: AppColour.sky,
+      fallback: AppColour.valley,
     ),
     clock: SavedSetting(
       storage,

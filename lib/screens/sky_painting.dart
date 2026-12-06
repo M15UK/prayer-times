@@ -2,7 +2,7 @@ import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
 
-/// Every Times tab painting's height for its width (1344 × 3168).
+/// A Times tab painting's height for its width (1344 × 3168).
 const skyPictureAspect = 3168 / 1344;
 
 /// Where a painting's horizon sits, as a share of its height from the top.
@@ -17,7 +17,7 @@ const skyHorizonBelowStatusBar = 150.0;
 /// "Fajr in" line and the countdown grow, the tabs and the gaps do not.
 const _textPartOfHorizon = 109.0;
 
-/// Sky's painting behind the Times tab, fitted to any screen: tall or short,
+/// A style's painting behind the Times tab, fitted to any screen: tall or short,
 /// narrow or wide, upright or sideways. It always covers the whole screen,
 /// keeps its shape, and puts its horizon (the town) just under the
 /// countdown; the sky above and the dark hillside below give way first.

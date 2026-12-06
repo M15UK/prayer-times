@@ -1,8 +1,13 @@
 /// The app's style, chosen in Settings, Display. Saved by name (under the
 /// key 'appColour'), so never rename these. A name an older version saved
-/// (teal, blue and the like) is skipped, so that phone starts on [sky].
+/// (teal, blue and the like) is skipped, so that phone starts on [valley],
+/// as a new one does.
 enum AppColour {
-  /// The countdown sits on the colour of the sky at the current prayer.
+  /// Sky's colours, with the valley painting behind the Times tab all day.
+  valley,
+
+  /// Plain sky: the countdown sits on the colour of the sky at the current
+  /// prayer.
   sky,
 
   /// White cards on a warm grey ground; colour only on what you can tap.

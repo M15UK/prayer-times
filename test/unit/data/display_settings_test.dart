@@ -69,11 +69,20 @@ void main() {
       }
     });
 
-    test('only Sky has sky colours', () {
+    test('only the sky styles have sky colours, and only Valley a '
+        'painting', () {
       for (final brightness in Brightness.values) {
         expect(
           appTheme(AppColour.sky, brightness, null).extension<SkyColours>(),
-          isNotNull,
+          isA<SkyColours>().having((sky) => sky.picture, 'picture', isNull),
+        );
+        expect(
+          appTheme(AppColour.valley, brightness, null).extension<SkyColours>(),
+          isA<SkyColours>().having(
+            (sky) => sky.picture,
+            'picture',
+            valleyPicture,
+          ),
         );
         expect(
           appTheme(AppColour.warm, brightness, null).extension<SkyColours>(),
@@ -161,14 +170,14 @@ void main() {
   });
 
   group('DisplaySettings', () {
-    test('starts following the phone, in Sky, with every prayer and '
+    test('starts following the phone, in Valley, with every prayer and '
         'midnight shown, and the other worked-out times hidden', () async {
       for (final display in [
         DisplaySettings(),
         DisplaySettings.saved(await storageWith({})),
       ]) {
         expect(display.themeMode.value, ThemeMode.system);
-        expect(display.colour.value, AppColour.sky);
+        expect(display.colour.value, AppColour.valley);
         expect(display.clock.value, ClockFormat.phone);
         expect(display.hiddenTimes.value, isEmpty);
         expect(display.hiddenExtras.value, {
@@ -180,10 +189,16 @@ void main() {
       }
     });
 
-    test('a colour saved before the styles (such as teal) starts in Sky, '
-        'and wallpaper colours are kept', () async {
+    test('a colour saved before the styles (such as teal) starts in '
+        'Valley, and Plain sky and wallpaper colours are kept', () async {
       expect(
         DisplaySettings.saved(await storageWith({'appColour': 'teal'}))
+            .colour
+            .value,
+        AppColour.valley,
+      );
+      expect(
+        DisplaySettings.saved(await storageWith({'appColour': 'sky'}))
             .colour
             .value,
         AppColour.sky,

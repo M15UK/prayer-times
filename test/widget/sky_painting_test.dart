@@ -17,7 +17,7 @@ void main() {
     tester.view.padding = FakeViewPadding(top: top);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      const MaterialApp(home: SkyPainting(asset: skyPictureFajr)),
+      const MaterialApp(home: SkyPainting(asset: valleyPicture)),
     );
     return tester.getRect(find.byType(Image));
   }
@@ -58,7 +58,7 @@ void main() {
             textScaler: TextScaler.linear(1.5),
             padding: EdgeInsets.only(top: 24),
           ),
-          child: SkyPainting(asset: skyPictureFajr),
+          child: SkyPainting(asset: valleyPicture),
         ),
       ),
     );

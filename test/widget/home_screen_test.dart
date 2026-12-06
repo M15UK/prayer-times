@@ -195,13 +195,12 @@ void main() {
       );
     });
 
-    testWidgets('on Sky at Fajr, the Times tab sits on the Fajr picture, '
-        'with light words', (tester) async {
+    testWidgets('on Valley, the Times tab sits on the valley painting all '
+        'day, with light words', (tester) async {
       await pumpHome(
         tester,
-        theme: appTheme(AppColour.sky, Brightness.light, null),
-        now: DateTime.utc(2026, 10, 25, 5, 30), // after Fajr (05:04 GMT)
-      );
+        theme: appTheme(AppColour.valley, Brightness.light, null),
+      ); // lunchtime: Dhuhr
       final picture = find.byWidgetPredicate(
         (widget) =>
             widget is Image &&
@@ -210,7 +209,7 @@ void main() {
                   ResizeImage(:final imageProvider) => imageProvider,
                   final image => image,
                 } ==
-                const AssetImage(skyPictureFajr),
+                const AssetImage(valleyPicture),
       );
 
       expect(picture, findsOneWidget);
@@ -220,12 +219,11 @@ void main() {
       );
     });
 
-    testWidgets("on Sky's painting, your phone shows the whole town just "
+    testWidgets("on Valley, your phone shows the painting's whole town just "
         'under the countdown, clear of the times', (tester) async {
       await pumpHome(
         tester,
-        theme: appTheme(AppColour.sky, Brightness.light, null),
-        now: DateTime.utc(2026, 10, 25, 5, 30), // after Fajr
+        theme: appTheme(AppColour.valley, Brightness.light, null),
         // The front screen of a Galaxy Fold, in logical pixels.
         screen: const Size(411, 960),
         statusBar: 39,
@@ -236,7 +234,7 @@ void main() {
           matching: find.byType(Image),
         ),
       );
-      // The Fajr painting's town, from the minaret's tip to the lowest
+      // The valley painting's town, from the minaret's tip to the lowest
       // houses, as shares of its height (measured on the file).
       final townTop = picture.top + 0.433 * picture.height;
       final townBottom = picture.top + 0.49 * picture.height;
@@ -254,13 +252,13 @@ void main() {
       expect(townBottom, lessThan(place.top));
     });
 
-    testWidgets('a part of the day with no picture yet keeps its colour', (
-      tester,
-    ) async {
+    testWidgets('Plain sky has no painting, at any time: the countdown sits '
+        "on the sky's colour", (tester) async {
       await pumpHome(
         tester,
         theme: appTheme(AppColour.sky, Brightness.light, null),
-      ); // lunchtime: Dhuhr
+        now: DateTime.utc(2026, 10, 25, 5, 30), // after Fajr
+      );
 
       expect(find.byType(Image), findsNothing);
       expect(

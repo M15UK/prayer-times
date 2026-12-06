@@ -20,8 +20,8 @@ AlertSky skyOf(Prayer prayer, Brightness brightness) {
   );
 }
 
-// shortcut: painted gradients stand in for the sky paintings; once they
-// arrive, show each one as an Image.asset under the same shade.
+// shortcut: painted gradients stand in for the alert page's six paintings;
+// once they are added, show each one as an Image.asset under the same shade.
 const Map<Prayer, AlertSky> _skies = {
   Prayer.fajr: (
     colours: [

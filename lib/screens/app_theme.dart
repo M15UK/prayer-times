@@ -11,8 +11,8 @@ const appFont = 'ReadexPro';
 
 /// The app's look for [colour] in [brightness]. [wallpaper] is the phone's
 /// own colour scheme, used for AppColour.wallpaper when the phone gives one
-/// (Android 12+); otherwise that choice looks like Warm. Only Sky carries
-/// [SkyColours].
+/// (Android 12+); otherwise that choice looks like Warm. Only the sky styles
+/// (Plain sky and the paintings) carry [SkyColours].
 ThemeData appTheme(
   AppColour colour,
   Brightness brightness,
@@ -20,7 +20,7 @@ ThemeData appTheme(
 ) {
   final dark = brightness == Brightness.dark;
   final scheme = switch (colour) {
-    AppColour.sky => _skyScheme(dark: dark),
+    AppColour.sky || AppColour.valley => _skyScheme(dark: dark),
     AppColour.wallpaper when wallpaper != null => wallpaper,
     AppColour.warm || AppColour.wallpaper => _warmScheme(dark: dark),
   };
@@ -34,7 +34,10 @@ ThemeData appTheme(
         borderRadius: BorderRadius.all(Radius.circular(24)),
       ),
     ),
-    extensions: [if (colour == AppColour.sky) dark ? _darkSky : _lightSky],
+    extensions: [
+      if (colour case AppColour.sky || AppColour.valley)
+        (dark ? _darkSky : _lightSky).copyWith(picture: stylePicture(colour)),
+    ],
   );
   return base.copyWith(
     textTheme: _weighted(base.textTheme),
@@ -42,14 +45,15 @@ ThemeData appTheme(
   );
 }
 
-/// Sky's paintings for the Times tab, by part of the day (as [SkyColours.at]).
-// shortcut: Fajr only, while the first painting is tried on the phone; the
-// other parts keep their colours until their paintings arrive.
-const skyPictureFajr = 'assets/backgrounds/times_fajr.jpg';
-const _skyPictures = <Prayer?, String>{Prayer.fajr: skyPictureFajr};
+/// Valley's painting: a valley and its small town at dawn.
+const valleyPicture = 'assets/backgrounds/valley.jpg';
 
-/// The painting for [now]'s part of the day, or null to use its colour.
-String? skyPicture(Prayer? now) => _skyPictures[now];
+/// [colour]'s painting behind the Times tab, all day; null for a style with
+/// none.
+String? stylePicture(AppColour colour) => switch (colour) {
+  AppColour.valley => valleyPicture,
+  AppColour.sky || AppColour.warm || AppColour.wallpaper => null,
+};
 
 /// [sky] near the horizon: a little lighter, as a real sky is, while white
 /// words still read on it.
@@ -94,6 +98,7 @@ class SkyColours extends ThemeExtension<SkyColours> {
     required this.asr,
     required this.maghrib,
     required this.isha,
+    this.picture,
   });
 
   /// Before Fajr.
@@ -107,6 +112,10 @@ class SkyColours extends ThemeExtension<SkyColours> {
   final Color maghrib;
   final Color isha;
 
+  /// The painting behind the Times tab all day; null for Plain sky, which
+  /// shows the colours instead.
+  final String? picture;
+
   /// The sky while it is [now]'s time; null is the night before Fajr.
   Color at(Prayer? now) => switch (now) {
     null => night,
@@ -118,9 +127,18 @@ class SkyColours extends ThemeExtension<SkyColours> {
     Prayer.isha => isha,
   };
 
-  // Fixed for each theme: nothing to change.
+  // The colours are fixed for each theme; only the painting changes.
   @override
-  SkyColours copyWith() => this;
+  SkyColours copyWith({String? picture}) => SkyColours(
+    night: night,
+    fajr: fajr,
+    morning: morning,
+    dhuhr: dhuhr,
+    asr: asr,
+    maghrib: maghrib,
+    isha: isha,
+    picture: picture ?? this.picture,
+  );
 
   // Light and dark blend smoothly when the theme changes.
   @override
@@ -135,6 +153,7 @@ class SkyColours extends ThemeExtension<SkyColours> {
       asr: mix(asr, other.asr),
       maghrib: mix(maghrib, other.maghrib),
       isha: mix(isha, other.isha),
+      picture: t < 0.5 ? picture : other.picture,
     );
   }
 }

@@ -449,8 +449,14 @@ abstract class AppLocalizations {
   /// No description provided for @colourSky.
   ///
   /// In en, this message translates to:
-  /// **'Sky'**
+  /// **'Plain sky'**
   String get colourSky;
+
+  /// No description provided for @colourValley.
+  ///
+  /// In en, this message translates to:
+  /// **'Valley'**
+  String get colourValley;
 
   /// No description provided for @colourWarm.
   ///

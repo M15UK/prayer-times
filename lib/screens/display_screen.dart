@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/clock_format.dart';
 import 'package:prayer_times/data/display_settings.dart';
 import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/choice_section.dart';
+import 'package:prayer_times/screens/style_picker.dart';
 
 /// The Display page: language, theme, style and time format. Each
 /// choice saves at once and updates the app (and widgets) straight away.
@@ -49,15 +49,8 @@ class DisplayScreen extends StatelessWidget {
             ],
           ),
           const Divider(),
-          ChoiceSection(
-            heading: text.colour,
-            setting: display.colour,
-            options: [
-              (AppColour.sky, text.colourSky, null),
-              (AppColour.warm, text.colourWarm, null),
-              (AppColour.wallpaper, text.colourWallpaper, null),
-            ],
-          ),
+          // A small preview of the Times tab in each style.
+          StylePicker(setting: display.colour),
           const Divider(),
           ChoiceSection(
             heading: text.timeFormat,
