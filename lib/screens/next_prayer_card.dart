@@ -4,6 +4,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:prayer_times/data/prayer_clock.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
+import 'package:prayer_times/l10n/format_clock.dart';
 import 'package:prayer_times/l10n/prayer_name.dart';
 import 'package:prayer_times/screens/app_theme.dart';
 import 'package:prayer_times/screens/clock_text.dart';
@@ -47,7 +48,10 @@ class NextPrayerCard extends StatelessWidget {
     final theme = Theme.of(context);
     final field = this.field;
     final name = prayerName(text, prayer);
-    final left = formatCountdown(start.difference(now));
+    final left = localDigits(
+      formatCountdown(start.difference(now)),
+      text.localeName,
+    );
     // Light and large, unless the phone asks for bold text.
     final weight = MediaQuery.boldTextOf(context)
         ? FontWeight.w700

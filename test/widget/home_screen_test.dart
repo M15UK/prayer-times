@@ -796,7 +796,7 @@ void main() {
 
     expect(find.text('لندن'), findsOneWidget); // the place card
     expect(find.text('الفجر'), findsOneWidget);
-    expect(find.text('2:08:00'), findsOneWidget);
+    expect(find.text('٢:٠٨:٠٠'), findsOneWidget); // in Arabic numerals
     expect(find.textContaining('جمادى الأولى'), findsOneWidget);
     expect(find.textContaining('المصدر:'), findsOneWidget); // under the place
   });

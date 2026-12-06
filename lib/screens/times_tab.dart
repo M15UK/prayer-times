@@ -220,7 +220,10 @@ class _ScheduleHeading extends StatelessWidget {
     // checked in English and Arabic.
     // Day and month only, so both dates fit on one line.
     final hijri = HijriCalendar.fromDate(date);
-    final hijriDate = '${hijri.hDay} ${text.hijriMonth('m${hijri.hMonth}')}';
+    final hijriDate = localDigits(
+      '${hijri.hDay} ${text.hijriMonth('m${hijri.hMonth}')}',
+      text.localeName,
+    );
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: 16),
       child: Row(

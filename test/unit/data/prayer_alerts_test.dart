@@ -145,7 +145,7 @@ void main() {
       );
 
       expect(alerts.first.title, 'العصر');
-      expect(alerts.first.body, '14:53 · الرياض');
+      expect(alerts.first.body, '١٤:٥٣ · الرياض');
     });
 
     test('writes the time in 12-hour time when chosen', () {

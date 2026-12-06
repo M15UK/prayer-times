@@ -10,7 +10,7 @@ const skyPictureHorizon = 0.386;
 
 /// Where the horizon goes on screen, below the status bar: just under the
 /// tabs and the countdown, at normal text size.
-const skyHorizonBelowStatusBar = 210.0;
+const skyHorizonBelowStatusBar = 195.0;
 
 /// How much of that is text (the "Fajr in" line and the countdown), which
 /// grows with the phone's text size; the rest (the tabs, the gaps) does not.

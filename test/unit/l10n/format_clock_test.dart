@@ -25,9 +25,10 @@ void main() {
       expect(formatClock('12:30', is24Hour: false, text: english), '12:30 PM');
     });
 
-    test('speaks Arabic, keeping the digits the app uses everywhere', () {
-      expect(formatClock('17:53', is24Hour: false, text: arabic), '5:53 م');
-      expect(formatClock('05:04', is24Hour: false, text: arabic), '5:04 ص');
+    test('speaks Arabic, in Arabic numerals', () {
+      expect(formatClock('17:53', is24Hour: false, text: arabic), '٥:٥٣ م');
+      expect(formatClock('05:04', is24Hour: false, text: arabic), '٥:٠٤ ص');
+      expect(formatClock('17:53', is24Hour: true, text: arabic), '١٧:٥٣');
     });
 
     test('shows anything else as it is', () {
@@ -45,13 +46,13 @@ void main() {
     });
   });
 
-  test("writes the short date with the app's own digits in Arabic too, so "
-      'it matches the times and the Hijri date', () async {
+  test('writes the short date in Arabic numerals in Arabic, like the '
+      'times', () async {
     await initializeDateFormatting('ar');
     final date = DateTime(2026, 10, 25);
 
     expect(shortDate(date, 'en'), 'Sun 25 Oct');
-    expect(shortDate(date, 'ar'), contains('25'));
-    expect(shortDate(date, 'ar'), isNot(contains('٢')));
+    expect(shortDate(date, 'ar'), contains('٢٥'));
+    expect(westernDigits(shortDate(date, 'ar')), contains('25'));
   });
 }

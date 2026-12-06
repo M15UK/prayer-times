@@ -5,6 +5,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
+import 'package:prayer_times/l10n/format_clock.dart';
 import 'package:prayer_times/screens/clock_text.dart';
 import 'package:prayer_times/screens/next_prayer_card.dart';
 import 'package:prayer_times/screens/prayer_icons.dart';
@@ -105,10 +106,11 @@ void main() {
             .center
             .dx;
 
-        final fajr = centre('5:04 $am');
-        expect(centre('6:39 $am'), closeTo(fajr, 0.5), reason: '$locale');
-        expect(centre('2:17 $pm'), closeTo(fajr, 0.5), reason: '$locale');
-        expect(centre('11:01 $pm'), closeTo(fajr, 0.5), reason: '$locale');
+        String at(String time) => localDigits(time, locale.languageCode);
+        final fajr = centre(at('5:04 $am'));
+        expect(centre(at('6:39 $am')), closeTo(fajr, 0.5), reason: '$locale');
+        expect(centre(at('2:17 $pm')), closeTo(fajr, 0.5), reason: '$locale');
+        expect(centre(at('11:01 $pm')), closeTo(fajr, 0.5), reason: '$locale');
       }
     });
 

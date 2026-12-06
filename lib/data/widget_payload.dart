@@ -78,7 +78,8 @@ Map<String, Object> _day(
   return {
     'start': _ms(zone, date, '00:00'),
     'end': _ms(zone, nextDate, '00:00'),
-    'date': shortDate(calendarDate, text.localeName),
+    // Western digits, like the widget's own times (WidgetTime.kt).
+    'date': westernDigits(shortDate(calendarDate, text.localeName)),
     'hijri': '${hijri.hDay} ${text.hijriMonthShort('m${hijri.hMonth}')}',
     'rows': [
       for (final prayer in Prayer.values)
