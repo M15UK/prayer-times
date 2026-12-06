@@ -26,9 +26,10 @@ class WidgetTimeTest {
     }
 
     @Test
-    fun amAndPmAreInTheAppsLanguage() {
-        assertEquals(ClockText("5:53", "م"), clockText("17:53", is24Hour = false, arabic))
-        assertEquals(ClockText("5:04", "ص"), clockText("05:04", is24Hour = false, arabic))
+    fun arabicHasArabicNumeralsAndItsOwnAmPm() {
+        assertEquals(ClockText("٥:٥٣", "م"), clockText("17:53", is24Hour = false, arabic))
+        assertEquals(ClockText("٥:٠٤", "ص"), clockText("05:04", is24Hour = false, arabic))
+        assertEquals(ClockText("١٧:٥٣", ""), clockText("17:53", is24Hour = true, arabic))
     }
 
     @Test

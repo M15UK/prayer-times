@@ -218,8 +218,9 @@ void main() {
     expect(payload['place'], 'الرياض');
     expect(payload['calculated'], '');
     expect(payload['openApp'], 'افتح التطبيق لتحديث المواقيت');
-    expect(today['date'], contains('أكتوبر'));
-    expect(today['hijri'], '14 جمادى الأولى');
+    // Arabic numerals, as in the app.
+    expect(today['date'], contains('٢٥ أكتوبر'));
+    expect(today['hijri'], '١٤ جمادى الأولى');
     expect(firstRows(payload).first['name'], 'الفجر');
   });
 }

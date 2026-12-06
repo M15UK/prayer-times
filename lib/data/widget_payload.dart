@@ -78,9 +78,12 @@ Map<String, Object> _day(
   return {
     'start': _ms(zone, date, '00:00'),
     'end': _ms(zone, nextDate, '00:00'),
-    // Western digits, like the widget's own times (WidgetTime.kt).
-    'date': westernDigits(shortDate(calendarDate, text.localeName)),
-    'hijri': '${hijri.hDay} ${text.hijriMonthShort('m${hijri.hMonth}')}',
+    // In the same numerals as the widget's times (WidgetTime.kt).
+    'date': shortDate(calendarDate, text.localeName),
+    'hijri': localDigits(
+      '${hijri.hDay} ${text.hijriMonthShort('m${hijri.hMonth}')}',
+      text.localeName,
+    ),
     'rows': [
       for (final prayer in Prayer.values)
         if (day.startOf(prayer, asr) case final time?)
