@@ -422,6 +422,10 @@ void main() {
 
       expect(inCard('العصر بعد'), findsOneWidget); // next: Asr
       expect(find.text('منتصف الليل'), findsOneWidget);
+      // The two dates joined by an Arabic comma: a dot beside Arabic
+      // numerals reads as a zero (٠).
+      expect(find.textContaining('أكتوبر، ١٤ جمادى الأولى'), findsOneWidget);
+      expect(find.textContaining('·'), findsNothing);
     });
   });
 

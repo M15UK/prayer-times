@@ -191,6 +191,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get pairSeparator => '، ';
+
+  @override
   String get ummAlQuraCalendar => 'تقويم أم القرى';
 
   @override

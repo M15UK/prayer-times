@@ -231,7 +231,7 @@ class _ScheduleHeading extends StatelessWidget {
           Expanded(
             child: Text(
               '${shortDate(date, text.localeName)}'
-              ' · $hijriDate',
+              '${text.pairSeparator}$hijriDate',
               style: textTheme.titleSmall,
             ),
           ),

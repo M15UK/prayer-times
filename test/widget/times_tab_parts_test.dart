@@ -300,8 +300,8 @@ void main() {
       }
     });
 
-    testWidgets('the countdown is well above the largest text size, to read '
-        'at a glance', (tester) async {
+    testWidgets('the countdown is well above the largest text size, and a '
+        'little thick, to read at a glance', (tester) async {
       await pumpIn(
         tester,
         NextPrayerCard(
@@ -315,10 +315,9 @@ void main() {
           .displayLarge
           ?.fontSize;
 
-      expect(
-        tester.widget<ClockText>(countdown).style?.fontSize,
-        greaterThanOrEqualTo((largest ?? 57) * 1.25),
-      );
+      final style = tester.widget<ClockText>(countdown).style;
+      expect(style?.fontSize, greaterThanOrEqualTo((largest ?? 57) * 1.25));
+      expect(style?.fontWeight, FontWeight.w500);
     });
   });
 

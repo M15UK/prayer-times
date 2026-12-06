@@ -97,6 +97,10 @@
     "description": "Hijri month name; month is m1 to m12.",
     "placeholders": {"month": {"type": "String"}}
   },
+  "pairSeparator": " · ",
+  "@pairSeparator": {
+    "description": "Joins two short pieces on one line: today's date and its Hijri date, or an alert's time and place. Arabic uses a comma, as a dot beside Arabic numerals reads as a zero."
+  },
   "ummAlQuraCalendar": "Umm al-Qura calendar",
   "loadFailed": "Couldn't load prayer times. Check your internet connection and try again.",
   "retry": "Try again",

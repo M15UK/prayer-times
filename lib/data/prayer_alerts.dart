@@ -84,7 +84,7 @@ List<PrayerAlert> planAlerts({
   final detail = [
     where,
     if (isAdjusted(times.timetable)) text.adjustedMark,
-  ].join(' · ');
+  ].join(text.pairSeparator);
   final upcoming = upcomingPrayers(
     times.timetable,
     now,
@@ -105,6 +105,7 @@ List<PrayerAlert> planAlerts({
               title: text.reminderTitle(prayerName(text, next.prayer), minutes),
               time: formatClock(next.time, is24Hour: is24Hour, text: text),
               detail: detail,
+              separator: text.pairSeparator,
               kind: kind,
               reminder: true,
             ),
@@ -114,6 +115,7 @@ List<PrayerAlert> planAlerts({
           title: prayerName(text, next.prayer),
           time: formatClock(next.time, is24Hour: is24Hour, text: text),
           detail: detail,
+          separator: text.pairSeparator,
           kind: kind,
           reminder: false,
         ),
@@ -121,21 +123,22 @@ List<PrayerAlert> planAlerts({
   ]..sort((a, b) => a.at.compareTo(b.at));
 }
 
-/// An alert whose [PrayerAlert.body] is its time and detail, e.g.
-/// "14:17 · London".
+/// An alert whose [PrayerAlert.body] is its time and detail joined by
+/// [separator], e.g. "14:17 · London".
 PrayerAlert _alert({
   required int id,
   required tz.TZDateTime at,
   required String title,
   required String time,
   required String detail,
+  required String separator,
   required AlertKind kind,
   required bool reminder,
 }) => (
   id: id,
   at: at,
   title: title,
-  body: '$time · $detail',
+  body: '$time$separator$detail',
   time: time,
   detail: detail,
   kind: kind,

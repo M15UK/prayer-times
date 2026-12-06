@@ -145,7 +145,8 @@ void main() {
       );
 
       expect(alerts.first.title, 'العصر');
-      expect(alerts.first.body, '١٤:٥٣ · الرياض');
+      // An Arabic comma: a dot beside Arabic numerals reads as a zero (٠).
+      expect(alerts.first.body, '١٤:٥٣، الرياض');
     });
 
     test('writes the time in 12-hour time when chosen', () {

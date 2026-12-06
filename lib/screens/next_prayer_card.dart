@@ -56,10 +56,10 @@ class NextPrayerCard extends StatelessWidget {
       formatCountdown(start.difference(now)),
       text.localeName,
     );
-    // Light and large, unless the phone asks for bold text.
+    // Large and a little thick, or bold when the phone asks for bold text.
     final weight = MediaQuery.boldTextOf(context)
         ? FontWeight.w700
-        : FontWeight.w300;
+        : FontWeight.w500;
     final colours = theme.colorScheme;
     // The band's colours: Sky's, or the style's plain card colour.
     final top = onPicture

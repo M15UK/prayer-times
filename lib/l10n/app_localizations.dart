@@ -326,6 +326,12 @@ abstract class AppLocalizations {
   /// **'{month, select, m1{Muharram} m2{Safar} m3{Rabi al-Awwal} m4{Rabi al-Thani} m5{Jumada al-Ula} m6{Jumada al-Akhirah} m7{Rajab} m8{Sha\'ban} m9{Ramadan} m10{Shawwal} m11{Dhu al-Qa\'dah} m12{Dhu al-Hijjah} other{}}'**
   String hijriMonth(String month);
 
+  /// Joins two short pieces on one line: today's date and its Hijri date, or an alert's time and place. Arabic uses a comma, as a dot beside Arabic numerals reads as a zero.
+  ///
+  /// In en, this message translates to:
+  /// **' · '**
+  String get pairSeparator;
+
   /// No description provided for @ummAlQuraCalendar.
   ///
   /// In en, this message translates to:
