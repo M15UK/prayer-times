@@ -24,9 +24,11 @@ import 'package:prayer_times/data/widget_publisher.dart';
 import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/app_theme.dart';
+import 'package:prayer_times/screens/clock_text.dart';
 import 'package:prayer_times/screens/home_screen.dart';
 import 'package:prayer_times/screens/next_prayer_card.dart';
 import 'package:prayer_times/screens/schedule_list.dart';
+import 'package:prayer_times/screens/sky_painting.dart';
 import 'package:prayer_times/screens/top_tabs.dart';
 
 import '../unit/data/sample_places.dart';
@@ -62,10 +64,13 @@ Future<void> pumpHome(
   DateTime? now,
   Locale locale = const Locale('en'),
   ThemeData? theme,
-}) async {
   // A tall, phone-like screen, so the whole page is built without scrolling.
-  tester.view.physicalSize = const Size(800, 1600);
+  Size screen = const Size(800, 1600),
+  double statusBar = 0,
+}) async {
+  tester.view.physicalSize = screen;
   tester.view.devicePixelRatio = 1;
+  tester.view.padding = FakeViewPadding(top: statusBar);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     // The phone's 12/24-hour setting, as the screens read it. (The test
@@ -213,6 +218,40 @@ void main() {
         Theme.of(tester.element(find.byType(ScheduleList))).brightness,
         Brightness.dark,
       );
+    });
+
+    testWidgets("on Sky's painting, your phone shows the whole town just "
+        'under the countdown, clear of the times', (tester) async {
+      await pumpHome(
+        tester,
+        theme: appTheme(AppColour.sky, Brightness.light, null),
+        now: DateTime.utc(2026, 10, 25, 5, 30), // after Fajr
+        // The front screen of a Galaxy Fold, in logical pixels.
+        screen: const Size(411, 960),
+        statusBar: 39,
+      );
+      final picture = tester.getRect(
+        find.descendant(
+          of: find.byType(SkyPainting),
+          matching: find.byType(Image),
+        ),
+      );
+      // The Fajr painting's town, from the minaret's tip to the lowest
+      // houses, as shares of its height (measured on the file).
+      final townTop = picture.top + 0.433 * picture.height;
+      final townBottom = picture.top + 0.49 * picture.height;
+      final countdown = tester.getRect(
+        find.descendant(
+          of: find.byType(NextPrayerCard),
+          matching: find.byType(ClockText),
+        ),
+      );
+      final place = tester.getRect(find.byType(ListTile).first);
+
+      expect(townTop, greaterThan(countdown.bottom));
+      // Close under it, not far down the page.
+      expect(townTop - countdown.bottom, lessThan(50));
+      expect(townBottom, lessThan(place.top));
     });
 
     testWidgets('a part of the day with no picture yet keeps its colour', (

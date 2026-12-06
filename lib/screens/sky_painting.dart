@@ -8,13 +8,14 @@ const skyPictureAspect = 3168 / 1344;
 /// Where a painting's horizon sits, as a share of its height from the top.
 const skyPictureHorizon = 0.386;
 
-/// Where the horizon goes on screen, below the status bar: just under the
-/// tabs and the countdown, at normal text size.
-const skyHorizonBelowStatusBar = 195.0;
+/// Where the horizon (the far hills) goes on screen, below the status bar, at
+/// normal text size: behind the foot of the countdown, so the town sits just
+/// under it.
+const skyHorizonBelowStatusBar = 150.0;
 
-/// How much of that is text (the "Fajr in" line and the countdown), which
-/// grows with the phone's text size; the rest (the tabs, the gaps) does not.
-const _textPartOfHorizon = 92.0;
+/// How much the horizon moves down per step of the phone's text size: the
+/// "Fajr in" line and the countdown grow, the tabs and the gaps do not.
+const _textPartOfHorizon = 109.0;
 
 /// Sky's painting behind the Times tab, fitted to any screen: tall or short,
 /// narrow or wide, upright or sideways. It always covers the whole screen,

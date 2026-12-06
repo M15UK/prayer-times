@@ -9,6 +9,10 @@ import 'package:prayer_times/l10n/prayer_name.dart';
 import 'package:prayer_times/screens/app_theme.dart';
 import 'package:prayer_times/screens/clock_text.dart';
 
+/// The countdown's size: well above the largest text (57), to read at a
+/// glance.
+const _countdownSize = 72.0;
+
 /// The next prayer and when it starts.
 typedef NextPrayerStart = ({Prayer prayer, tz.TZDateTime start});
 
@@ -85,7 +89,10 @@ class NextPrayerCard extends StatelessWidget {
             child: ClockText(
               left,
               style: withWeight(
-                theme.textTheme.displayLarge?.copyWith(color: ink),
+                theme.textTheme.displayLarge?.copyWith(
+                  color: ink,
+                  fontSize: _countdownSize,
+                ),
                 weight,
               ),
             ),

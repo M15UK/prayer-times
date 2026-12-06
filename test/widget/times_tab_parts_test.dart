@@ -299,6 +299,27 @@ void main() {
         expect(tester.takeException(), isNull);
       }
     });
+
+    testWidgets('the countdown is well above the largest text size, to read '
+        'at a glance', (tester) async {
+      await pumpIn(
+        tester,
+        NextPrayerCard(
+          now: at(14, 30),
+          next: (prayer: Prayer.maghrib, start: at(16, 50)),
+        ),
+      );
+      final countdown = find.byType(ClockText);
+      final largest = Theme.of(tester.element(countdown))
+          .textTheme
+          .displayLarge
+          ?.fontSize;
+
+      expect(
+        tester.widget<ClockText>(countdown).style?.fontSize,
+        greaterThanOrEqualTo((largest ?? 57) * 1.25),
+      );
+    });
   });
 
   testWidgets('on Sky, the open tab is a white circle and the others are '
