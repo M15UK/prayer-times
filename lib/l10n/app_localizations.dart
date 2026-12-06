@@ -464,6 +464,12 @@ abstract class AppLocalizations {
   /// **'Riyadh'**
   String get colourRiyadh;
 
+  /// No description provided for @colourAlGhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Al Ghat'**
+  String get colourAlGhat;
+
   /// No description provided for @colourWarm.
   ///
   /// In en, this message translates to:

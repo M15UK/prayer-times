@@ -11,6 +11,7 @@ import 'package:prayer_times/screens/choice_section.dart';
 const _styles = [
   AppColour.valley,
   AppColour.riyadh,
+  AppColour.alGhat,
   AppColour.sky,
   AppColour.warm,
   AppColour.wallpaper,
@@ -26,6 +27,7 @@ const _previewWidth = 120.0;
 String styleName(AppLocalizations text, AppColour colour) => switch (colour) {
   AppColour.valley => text.colourValley,
   AppColour.riyadh => text.colourRiyadh,
+  AppColour.alGhat => text.colourAlGhat,
   AppColour.sky => text.colourSky,
   AppColour.warm => text.colourWarm,
   AppColour.wallpaper => text.colourWallpaper,

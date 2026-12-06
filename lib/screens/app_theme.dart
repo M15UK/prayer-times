@@ -23,7 +23,8 @@ ThemeData appTheme(
   final scheme = switch (colour) {
     AppColour.sky ||
     AppColour.valley ||
-    AppColour.riyadh => _skyScheme(dark: dark),
+    AppColour.riyadh ||
+    AppColour.alGhat => _skyScheme(dark: dark),
     AppColour.wallpaper when wallpaper != null => wallpaper,
     AppColour.warm || AppColour.wallpaper => _warmScheme(dark: dark),
   };
@@ -38,7 +39,11 @@ ThemeData appTheme(
       ),
     ),
     extensions: [
-      if (colour case AppColour.sky || AppColour.valley || AppColour.riyadh)
+      if (colour
+          case AppColour.sky ||
+              AppColour.valley ||
+              AppColour.riyadh ||
+              AppColour.alGhat)
         (dark ? _darkSky : _lightSky).copyWith(painting: stylePainting(colour)),
     ],
   );
@@ -67,11 +72,21 @@ const Painting riyadhPainting = (
   zoom: 0.9,
 );
 
+/// Al Ghat's desert at sunset: from the top of the Tuwaiq escarpment to the
+/// line of palms in front of it (measured on the file).
+const Painting alGhatPainting = (
+  asset: 'assets/backgrounds/al_ghat.jpg',
+  subjectTop: 0.453,
+  subjectBottom: 0.53,
+  zoom: 1,
+);
+
 /// [colour]'s painting behind the Times tab, all day; null for a style with
 /// none.
 Painting? stylePainting(AppColour colour) => switch (colour) {
   AppColour.valley => valleyPainting,
   AppColour.riyadh => riyadhPainting,
+  AppColour.alGhat => alGhatPainting,
   AppColour.sky || AppColour.warm || AppColour.wallpaper => null,
 };
 

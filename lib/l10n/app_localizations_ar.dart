@@ -281,6 +281,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get colourRiyadh => 'الرياض';
 
   @override
+  String get colourAlGhat => 'الغاط';
+
+  @override
   String get colourWarm => 'دافئ';
 
   @override

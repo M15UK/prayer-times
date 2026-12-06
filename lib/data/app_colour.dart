@@ -10,6 +10,10 @@ enum AppColour {
   /// Diriyah's mud-brick palaces, the city's towers behind.
   riyadh,
 
+  /// Sky's colours, with Al Ghat's desert at sunset behind the Times tab all
+  /// day: the Tuwaiq escarpment, the wind farm and the palms, over dunes.
+  alGhat,
+
   /// Plain sky: the countdown sits on the colour of the sky at the current
   /// prayer.
   sky,
