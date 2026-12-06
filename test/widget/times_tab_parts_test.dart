@@ -67,6 +67,29 @@ void main() {
       );
     });
 
+    testWidgets('writes each row\'s times as one piece, every row ending at '
+        'the same edge, single times too', (tester) async {
+      await pumpIn(
+        tester,
+        ScheduleList(
+          day: day,
+          asr: AsrMethod.standard,
+          ends: ends,
+          highlight: Prayer.asr,
+          is24Hour: true,
+          midnight: '23:01',
+        ),
+      );
+      Finder drawn(String label) =>
+          find.descendant(of: range(label), matching: find.byType(RichText));
+
+      expect(drawn('05:04–06:39'), findsOneWidget);
+      final edge = tester.getRect(drawn('05:04–06:39')).right;
+      expect(tester.getRect(drawn('06:39')).right, edge); // sunrise
+      expect(tester.getRect(drawn('23:01')).right, edge); // midnight
+      expect(tester.getRect(drawn('18:17–23:01')).right, edge); // Isha
+    });
+
     testWidgets('prints the prayers that have passed in a lighter ink', (
       tester,
     ) async {

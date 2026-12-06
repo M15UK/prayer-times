@@ -31,11 +31,11 @@ typedef _Row = ({
   bool passed,
 });
 
-/// Today's times as a table: an icon, the name, the start and end in two
-/// columns that line up from row to row (sunrise and midnight have one
-/// time), and the jama'ah time centred in its own faint column where the
-/// source publishes them. The next prayer is tinted and bold. The columns
-/// are as wide as their widest time, so nothing shrinks or zig-zags.
+/// Today's times, one row each: an icon, the name, the prayer from its start
+/// to its end as one piece (sunrise and midnight have one time), every row's
+/// times ending at the same edge, and the jama'ah time centred in its own
+/// faint column where the source publishes them. The next prayer is tinted
+/// and bold.
 class ScheduleList extends StatelessWidget {
   const ScheduleList({
     super.key,
@@ -114,9 +114,7 @@ class ScheduleList extends StatelessWidget {
             _width(context, clockSpan(context, time, style)),
         ].reduce(max);
         final columns = (
-          start: widest(rows.map((row) => row.start), styles.bold),
-          dash: _width(context, TextSpan(text: ' – ', style: styles.bold)),
-          end: widest(rows.map((row) => row.end), styles.bold),
+          times: widest(rows.map((row) => _timesOf(text, row)), styles.bold),
           jamaah: hasJamaah
               ? max(
                   widest(rows.map((row) => row.jamaah), styles.faint),
@@ -135,9 +133,7 @@ class ScheduleList extends StatelessWidget {
             _icon +
             _gap +
             _minName +
-            columns.start +
-            columns.dash +
-            columns.end +
+            columns.times +
             (hasJamaah ? _gap + columns.jamaah : 0);
         final stacked =
             needed > box.maxWidth ||
@@ -221,74 +217,31 @@ _StyleSet _stylesOf(BuildContext context) {
   );
 }
 
-/// A prayer's start and end (or one time), each in its own column, read
-/// out as one: "6:00 AM–7:42 AM". [label] is that plain text.
+/// A row's times as one piece, "6:00 AM–7:42 AM" (or one time), with the
+/// AM and PM small. [label] is that plain text, also read out.
 class TimeRange extends StatelessWidget {
-  const TimeRange({
-    super.key,
-    required this.label,
-    required this.start,
-    required this.end,
-    required this.widths,
-    required this.style,
-  });
+  const TimeRange({super.key, required this.label, required this.style});
 
   final String label;
-  final String start;
-  final String? end;
-  final ({double start, double dash, double end}) widths;
   final TextStyle? style;
 
   @override
-  Widget build(BuildContext context) {
-    // RichText, not Text: the parts are drawn, and the whole is read out.
-    Widget part(String time) => RichText(
-      text: clockSpan(context, time, style),
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    excludeSemantics: true,
+    child: RichText(
+      text: clockSpan(context, label, style),
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
-    );
-    return Semantics(
-      label: label,
-      excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: widths.start,
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: part(start),
-            ),
-          ),
-          SizedBox(
-            width: widths.dash,
-            child: end == null
-                ? null
-                : Center(
-                    child: RichText(
-                      text: TextSpan(
-                        text: '–',
-                        style: DefaultTextStyle.of(context).style.merge(style),
-                      ),
-                      textScaler: MediaQuery.textScalerOf(context),
-                    ),
-                  ),
-          ),
-          SizedBox(
-            width: widths.end,
-            child: switch (end) {
-              final end? => Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: part(end),
-              ),
-              null => null,
-            },
-          ),
-        ],
-      ),
-    );
-  }
+    ),
+  );
 }
+
+/// [row]'s times as one line: "6:00 AM–7:42 AM", or its one time.
+String _timesOf(AppLocalizations text, _Row row) => switch (row.end) {
+  final end? => text.timeSpan(row.start, end),
+  null => row.start,
+};
 
 /// One time's row, read out as one.
 class _ScheduleRow extends StatelessWidget {
@@ -301,7 +254,7 @@ class _ScheduleRow extends StatelessWidget {
   });
 
   final _Row row;
-  final ({double start, double dash, double end, double jamaah}) columns;
+  final ({double times, double jamaah}) columns;
   final bool jamaahColumn;
   final bool stacked;
   final _StyleSet styles;
@@ -315,10 +268,7 @@ class _ScheduleRow extends StatelessWidget {
         : row.passed
         ? styles.passed
         : styles.regular;
-    final label = switch (row.end) {
-      final end? => text.timeSpan(row.start, end),
-      null => row.start,
-    };
+    final label = _timesOf(text, row);
     final icon = SizedBox.square(
       dimension: _icon,
       child: Center(
@@ -384,17 +334,8 @@ class _ScheduleRow extends StatelessWidget {
                   icon,
                   const SizedBox(width: _gap),
                   Expanded(child: Text(row.name, style: main)),
-                  TimeRange(
-                    label: label,
-                    start: row.start,
-                    end: row.end,
-                    widths: (
-                      start: columns.start,
-                      dash: columns.dash,
-                      end: columns.end,
-                    ),
-                    style: main,
-                  ),
+                  // Every row's times end at the same edge.
+                  TimeRange(label: label, style: main),
                   if (jamaahColumn) ...[
                     const SizedBox(width: _gap),
                     SizedBox(width: columns.jamaah, child: jamaah),
