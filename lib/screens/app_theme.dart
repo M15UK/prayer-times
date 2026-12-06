@@ -64,7 +64,7 @@ const Painting riyadhPainting = (
   asset: 'assets/backgrounds/riyadh.jpg',
   subjectTop: 0.43,
   subjectBottom: 0.62,
-  zoom: 0.8,
+  zoom: 0.9,
 );
 
 /// [colour]'s painting behind the Times tab, all day; null for a style with

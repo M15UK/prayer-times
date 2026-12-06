@@ -83,7 +83,7 @@ void main() {
       expect(picture.top, lessThanOrEqualTo(0));
       // Narrower than the screen, in the middle, and a soft copy of it
       // fills the sides.
-      expect(picture.width, lessThan(size.width * 0.9));
+      expect(picture.width, lessThan(size.width - 20));
       expect(picture.center.dx, closeTo(size.width / 2, 0.5));
       expect(find.byType(ImageFiltered), findsOneWidget);
       expect(skyline, greaterThan(statusBar + countdownFootBelowStatusBar));
@@ -105,7 +105,7 @@ void main() {
     final (skyline, palaces) = subjectOf(riyadhPainting, picture);
 
     // A little under the countdown, not touching it.
-    expect(skyline - marks.countdownFoot, greaterThanOrEqualTo(40));
+    expect(skyline - marks.countdownFoot, greaterThanOrEqualTo(30));
     expect(palaces, lessThan(marks.timesTop));
   });
 
