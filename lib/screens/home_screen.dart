@@ -28,6 +28,7 @@ import 'package:prayer_times/screens/calculation_screen.dart';
 import 'package:prayer_times/screens/place_screen.dart';
 import 'package:prayer_times/screens/alerts_screen.dart';
 import 'package:prayer_times/screens/settings_screen.dart';
+import 'package:prayer_times/screens/sky_painting.dart';
 import 'package:prayer_times/screens/times_shown_sheet.dart';
 import 'package:prayer_times/screens/times_tab.dart';
 import 'package:prayer_times/screens/top_tabs.dart';
@@ -336,16 +337,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     };
   }
 
-  /// Sky's colour for the times on screen right now; null in the other
-  /// styles, while loading, or when the timetable lacks today.
-  Color? _skyField(BuildContext context) {
+  /// Sky for the times on screen right now: this part of the day's colour,
+  /// and its picture where one is painted. Null in the other styles, while
+  /// loading, or when the timetable lacks today.
+  ({Color field, String? picture})? _sky(BuildContext context) {
     final sky = Theme.of(context).extension<SkyColours>();
     final timetable = _shown.value;
     if (sky == null || timetable == null) return null;
     final now = widget.now();
     final today = dateIn(tz.getLocation(timetable.timeZone), now);
     if (!timetable.days.containsKey(today)) return null;
-    return sky.at(prayerAt(timetable, today, now, asr: widget.asrMethod.value));
+    final part = prayerAt(timetable, today, now, asr: widget.asrMethod.value);
+    return (field: sky.at(part), picture: skyPicture(part));
   }
 
   @override
@@ -358,67 +361,85 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // next tick.
       listenable: _shown,
       builder: (context, _) {
-        final field = _tab == 0 ? _skyField(context) : null;
+        final sky = _tab == 0 ? _sky(context) : null;
+        final field = sky?.field;
+        final picture = sky?.picture;
         return AnnotatedRegion<SystemUiOverlayStyle>(
           // Light status bar icons on the sky or a dark ground.
           value: field != null || theme.brightness == Brightness.dark
               ? SystemUiOverlayStyle.light
               : SystemUiOverlayStyle.dark,
           child: Scaffold(
-            body: Column(
+            backgroundColor: picture == null ? null : Colors.black,
+            body: Stack(
               children: [
-                AnimatedContainer(
-                  duration: skyFade(context),
-                  // On the Times tab, the countdown's band runs up behind
-                  // the tabs in every style.
-                  color:
-                      field ??
-                      (_tab == 0
-                          ? theme.colorScheme.surfaceContainerLow
-                          : theme.colorScheme.surface),
-                  child: SafeArea(
-                    bottom: false,
-                    child: TopTabs(
-                      tabs: [
-                        (icon: Icons.schedule, name: text.tabTimes),
-                        (icon: Icons.notifications_none, name: text.tabAlerts),
-                        (icon: Icons.settings_outlined, name: text.settings),
-                      ],
-                      selected: _tab,
-                      onSelected: (tab) => setState(() => _tab = tab),
-                      field: field,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: SafeArea(
-                    top: false,
-                    child: IndexedStack(
-                      index: _tab,
-                      children: [
-                        FutureBuilder(future: _times, builder: _content),
-                        AlertsScreen(
-                          settings: widget.alertSettings,
-                          alerts: widget.alerts,
-                          notifications: widget.notifications,
-                          times: _todayStarts(),
-                          is24Hour: _is24Hour(context),
+                // Sky's painting for this part of the day, behind everything.
+                if (picture != null)
+                  Positioned.fill(child: SkyPainting(asset: picture)),
+                Column(
+                  children: [
+                    AnimatedContainer(
+                      duration: skyFade(context),
+                      // On the Times tab, the countdown's band runs up behind
+                      // the tabs in every style (or the painting shows through).
+                      color: picture != null
+                          ? Colors.transparent
+                          : field ??
+                                (_tab == 0
+                                    ? theme.colorScheme.surfaceContainerLow
+                                    : theme.colorScheme.surface),
+                      child: SafeArea(
+                        bottom: false,
+                        child: TopTabs(
+                          tabs: [
+                            (icon: Icons.schedule, name: text.tabTimes),
+                            (
+                              icon: Icons.notifications_none,
+                              name: text.tabAlerts,
+                            ),
+                            (
+                              icon: Icons.settings_outlined,
+                              name: text.settings,
+                            ),
+                          ],
+                          selected: _tab,
+                          onSelected: (tab) => setState(() => _tab = tab),
+                          field: field,
                         ),
-                        SettingsScreen(
-                          language: widget.language,
-                          asrMethod: widget.asrMethod,
-                          display: widget.display,
-                          calculation: widget.calculation,
-                          onChangePlace: _openPlaces,
-                          // shortcut: Android only until the iOS polish step.
-                          onShare:
-                              defaultTargetPlatform == TargetPlatform.android
-                              ? () => widget.share(text.shareMessage)
-                              : null,
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    Expanded(
+                      child: SafeArea(
+                        top: false,
+                        child: IndexedStack(
+                          index: _tab,
+                          children: [
+                            FutureBuilder(future: _times, builder: _content),
+                            AlertsScreen(
+                              settings: widget.alertSettings,
+                              alerts: widget.alerts,
+                              notifications: widget.notifications,
+                              times: _todayStarts(),
+                              is24Hour: _is24Hour(context),
+                            ),
+                            SettingsScreen(
+                              language: widget.language,
+                              asrMethod: widget.asrMethod,
+                              display: widget.display,
+                              calculation: widget.calculation,
+                              onChangePlace: _openPlaces,
+                              // shortcut: Android only until the iOS polish step.
+                              onShare:
+                                  defaultTargetPlatform ==
+                                      TargetPlatform.android
+                                  ? () => widget.share(text.shareMessage)
+                                  : null,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

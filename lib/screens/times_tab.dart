@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/extra_times.dart';
 import 'package:prayer_times/data/place.dart';
 import 'package:prayer_times/data/place_times.dart';
 import 'package:prayer_times/data/prayer_clock.dart';
-import 'package:prayer_times/data/prayer_ranges.dart';
 import 'package:prayer_times/data/source_line.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
@@ -62,15 +62,13 @@ class TimesTab extends StatelessWidget {
 
     final next = nextPrayer(timetable, now, asr: asr);
     final extras = dayExtras(timetable, today);
-    final ends = {
-      for (final prayer in Prayer.values)
-        if (prayerEnd(timetable, today, prayer, asr: asr) case final end?)
-          prayer: clockTimeOf(end),
-    };
     final smallText = Theme.of(context).textTheme.bodySmall;
     final current = prayerAt(timetable, today, now, asr: asr);
     // Sky's colour for this part of the day; null in the other styles.
-    final field = Theme.of(context).extension<SkyColours>()?.at(current);
+    final sky = Theme.of(context).extension<SkyColours>();
+    final field = sky?.at(current);
+    // Sky's painting for this part of the day, where one is painted.
+    final picture = sky == null ? null : skyPicture(current);
     final list = Column(
       children: [
         _PlaceCard(
@@ -86,7 +84,8 @@ class TimesTab extends StatelessWidget {
         ScheduleList(
           day: day,
           asr: asr,
-          ends: ends,
+          // When each prayer starts only, as the user chose: no end times.
+          ends: const {},
           // After Isha the next prayer is tomorrow's Fajr: mark nothing.
           highlight: next?.date == today ? next?.prayer : null,
           is24Hour: is24Hour,
@@ -104,7 +103,7 @@ class TimesTab extends StatelessWidget {
         ),
       ],
     );
-    return ListView(
+    final view = ListView(
       padding: const EdgeInsets.only(bottom: 16),
       children: [
         // Edge to edge in every style, under the tabs' band.
@@ -118,9 +117,12 @@ class TimesTab extends StatelessWidget {
             null => null,
           },
           field: field,
+          onPicture: picture != null,
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          // On Sky's painting the list sits a little lower, so the town
+          // shows between the countdown and the times.
+          padding: EdgeInsets.fromLTRB(16, picture == null ? 8 : 64, 16, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -145,6 +147,13 @@ class TimesTab extends StatelessWidget {
           ),
         ),
       ],
+    );
+    if (picture == null) return view;
+    // On the painting's dark hillside, the words are light, as in dark mode.
+    final dark = appTheme(AppColour.sky, Brightness.dark, null);
+    return Theme(
+      data: MediaQuery.boldTextOf(context) ? withBoldText(dark) : dark,
+      child: view,
     );
   }
 }

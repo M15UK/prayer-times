@@ -42,6 +42,15 @@ ThemeData appTheme(
   );
 }
 
+/// Sky's paintings for the Times tab, by part of the day (as [SkyColours.at]).
+// shortcut: Fajr only, while the first painting is tried on the phone; the
+// other parts keep their colours until their paintings arrive.
+const skyPictureFajr = 'assets/backgrounds/times_fajr.jpg';
+const _skyPictures = <Prayer?, String>{Prayer.fajr: skyPictureFajr};
+
+/// The painting for [now]'s part of the day, or null to use its colour.
+String? skyPicture(Prayer? now) => _skyPictures[now];
+
 /// [sky] near the horizon: a little lighter, as a real sky is, while white
 /// words still read on it.
 Color skyNearHorizon(Color sky) => Color.lerp(sky, Colors.white, 0.18)!;

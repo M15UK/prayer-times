@@ -137,9 +137,9 @@ void main() {
       find.textContaining('London Unified Prayer Timetable'),
       findsOneWidget,
     );
-    expect(inTable('05:04–06:39'), findsOneWidget); // Fajr until sunrise
+    expect(inTable('05:04'), findsOneWidget); // Fajr until sunrise
     expect(inTable('19:30'), findsOneWidget); // Isha jama'ah
-    expect(inTable('14:17–16:50'), findsOneWidget); // Standard Asr
+    expect(inTable('14:17'), findsOneWidget); // Standard Asr
     expect(find.textContaining('14:57'), findsNothing); // Hanafi by choice
     expect(find.byType(NextPrayerCard), findsOneWidget);
     expect(find.text('2:08:00'), findsOneWidget);
@@ -187,6 +187,40 @@ void main() {
       expect(
         tester.widget<NextPrayerCard>(find.byType(NextPrayerCard)).field,
         isNull,
+      );
+    });
+
+    testWidgets('on Sky at Fajr, the Times tab sits on the Fajr picture, '
+        'with light words', (tester) async {
+      await pumpHome(
+        tester,
+        theme: appTheme(AppColour.sky, Brightness.light, null),
+        now: DateTime.utc(2026, 10, 25, 5, 30), // after Fajr (05:04 GMT)
+      );
+      final picture = find.byWidgetPredicate(
+        (widget) =>
+            widget is Image && widget.image == const AssetImage(skyPictureFajr),
+      );
+
+      expect(picture, findsOneWidget);
+      expect(
+        Theme.of(tester.element(find.byType(ScheduleList))).brightness,
+        Brightness.dark,
+      );
+    });
+
+    testWidgets('a part of the day with no picture yet keeps its colour', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        theme: appTheme(AppColour.sky, Brightness.light, null),
+      ); // lunchtime: Dhuhr
+
+      expect(find.byType(Image), findsNothing);
+      expect(
+        tester.widget<NextPrayerCard>(find.byType(NextPrayerCard)).field,
+        isNotNull,
       );
     });
 
@@ -240,7 +274,7 @@ void main() {
       await pumpHome(tester);
 
       expect(
-        find.bySemanticsLabel(RegExp(r"^Fajr\s+05:04–06:39\s+Jama'ah 05:24$")),
+        find.bySemanticsLabel(RegExp(r"^Fajr\s+05:04\s+Jama'ah 05:24$")),
         findsOneWidget,
       );
       semantics.dispose();
@@ -254,14 +288,18 @@ void main() {
       expect(find.textContaining('Many scholars'), findsNothing);
     });
 
-    testWidgets('shows each prayer from start to end', (tester) async {
+    testWidgets('shows when each prayer starts, without its end', (
+      tester,
+    ) async {
       await pumpHome(tester);
 
-      expect(inTable('05:04–06:39'), findsOneWidget); // Fajr, until sunrise
-      expect(inTable('11:50–14:17'), findsOneWidget); // Dhuhr, until Asr
-      expect(inTable('14:17–16:50'), findsOneWidget); // Asr, until Maghrib
-      expect(inTable('16:50–18:17'), findsOneWidget); // Maghrib, until Isha
-      expect(inTable('18:17–22:57'), findsOneWidget); // Isha, until midnight
+      expect(inTable('05:04'), findsOneWidget); // Fajr
+      expect(inTable('11:50'), findsOneWidget); // Dhuhr
+      expect(inTable('14:17'), findsOneWidget); // Asr
+      expect(inTable('16:50'), findsOneWidget); // Maghrib
+      expect(inTable('18:17'), findsOneWidget); // Isha
+      expect(find.textContaining('05:04–'), findsNothing); // no end time
+      expect(find.textContaining('18:17–'), findsNothing);
       expect(find.textContaining('Many scholars'), findsNothing);
       expect(find.byIcon(Icons.info_outline), findsNothing); // no info button
     });
@@ -371,13 +409,10 @@ void main() {
       final display = DisplaySettings()..clock.value = ClockFormat.twelveHour;
       await pumpHome(tester, display: display);
 
-      expect(inTable('2:17 PM–4:50 PM'), findsOneWidget); // Asr
+      expect(inTable('2:17 PM'), findsOneWidget); // Asr
       expect(inTable('3:15 PM'), findsOneWidget); // Asr jama'ah
       expect(find.textContaining('14:17'), findsNothing);
-      expect(
-        find.bySemanticsLabel(RegExp(r'^Asr\s+2:17 PM–4:50 PM')),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel(RegExp(r'^Asr\s+2:17 PM')), findsOneWidget);
       semantics.dispose();
     });
 
@@ -386,7 +421,7 @@ void main() {
     ) async {
       await pumpHome(tester, phoneIs24Hour: false);
 
-      expect(inTable('2:17 PM–4:50 PM'), findsOneWidget);
+      expect(inTable('2:17 PM'), findsOneWidget);
     });
 
     testWidgets('writes the alerts in 12-hour time on a 12-hour phone', (
@@ -428,7 +463,7 @@ void main() {
       await pumpHome(tester, display: display);
 
       expect(find.text('Sunrise'), findsNothing);
-      expect(inTable('14:17–16:50'), findsNothing);
+      expect(inTable('14:17'), findsNothing);
       expect(find.text('2:08:00'), findsOneWidget); // to Asr
       expect(inTable('05:04'), findsOneWidget); // Fajr still shown
     });
@@ -465,7 +500,7 @@ void main() {
   testWidgets('shows the Hanafi Asr time when chosen', (tester) async {
     await pumpHome(tester, asr: AsrMethod.hanafi);
 
-    expect(inTable('14:57–16:50'), findsOneWidget);
+    expect(inTable('14:57'), findsOneWidget);
     expect(find.textContaining('14:17'), findsNothing);
     expect(find.text('2:48:00'), findsOneWidget); // to the Hanafi Asr
     expect(find.textContaining('only publishes the standard'), findsNothing);
@@ -490,7 +525,7 @@ void main() {
     await tester.tap(find.byTooltip('Times'));
     await tester.pump();
 
-    expect(inTable('14:57–16:50'), findsOneWidget);
+    expect(inTable('14:57'), findsOneWidget);
   });
 
   testWidgets('shows the place, and reloads after choosing another', (
@@ -616,7 +651,7 @@ void main() {
         asr: AsrMethod.hanafi,
       );
 
-      expect(inTable('14:53–17:19'), findsOneWidget); // the official Asr
+      expect(inTable('14:53'), findsOneWidget); // the official Asr
       expect(
         find.text('This timetable only publishes the standard Asr time.'),
         findsOneWidget,

@@ -72,6 +72,8 @@ flutter:
     - api/v1/saudi/cities.json
     # The font's licence, shown on the app's licences page.
     - assets/fonts/readex_pro/OFL.txt
+    # Sky's paintings behind the Times tab, one per part of the day.
+    - assets/backgrounds/
 
   # One font for English and Arabic: Readex Pro (SIL Open Font License),
   # from github.com/google/fonts. A variable font: one file, every weight.

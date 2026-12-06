@@ -201,6 +201,28 @@ void main() {
       );
     });
 
+    testWidgets('on Sky\'s painting, draws nothing over it: no band, no '
+        'line, no glow', (tester) async {
+      await pumpIn(
+        tester,
+        NextPrayerCard(
+          now: at(14, 30),
+          next: (prayer: Prayer.maghrib, start: at(16, 50)),
+          field: const Color(0xFF2F62A0),
+          onPicture: true,
+        ),
+      );
+      final colours = [
+        for (final box in tester.widgetList<Container>(find.byType(Container)))
+          if (box.decoration case BoxDecoration(:final gradient?))
+            ...gradient.colors
+          else
+            ?box.color,
+      ];
+
+      expect(colours.map((colour) => colour.a), everyElement(0));
+    });
+
     testWidgets('without Sky, the same band in the style\'s quiet card '
         'colour, with dark words', (tester) async {
       await pumpIn(

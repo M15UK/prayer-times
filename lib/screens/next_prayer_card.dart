@@ -22,6 +22,7 @@ class NextPrayerCard extends StatelessWidget {
     required this.now,
     required this.next,
     this.field,
+    this.onPicture = false,
   });
 
   final DateTime now;
@@ -32,6 +33,10 @@ class NextPrayerCard extends StatelessWidget {
   /// Sky's colour for now: the band is that sky, lighter towards the
   /// horizon, with white words. Null: the style's card colour, dark words.
   final Color? field;
+
+  /// True when Sky's painting shows behind: the band is see-through, with no
+  /// drawn horizon, since the painting has its own.
+  final bool onPicture;
 
   @override
   Widget build(BuildContext context) {
@@ -49,11 +54,15 @@ class NextPrayerCard extends StatelessWidget {
         : FontWeight.w300;
     final colours = theme.colorScheme;
     // The band's colours: Sky's, or the style's plain card colour.
-    final top = field ?? colours.surfaceContainerLow;
-    final horizon = field == null ? top : skyNearHorizon(field);
+    final top = onPicture
+        ? Colors.transparent
+        : field ?? colours.surfaceContainerLow;
+    final horizon = field == null || onPicture ? top : skyNearHorizon(field);
     final ink = field == null ? colours.onSurface : Colors.white;
     final softInk = field == null ? colours.onSurfaceVariant : Colors.white;
-    final line = field == null
+    final line = onPicture
+        ? Colors.transparent
+        : field == null
         ? colours.outlineVariant
         : Colors.white.withValues(alpha: 0.5);
     final content = Semantics(
@@ -110,8 +119,10 @@ class NextPrayerCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
+              // None on a painting: a see-through glow would show as a dark
+              // shadow with a hard top edge.
               colors: [
-                horizon.withValues(alpha: 0.35),
+                horizon.withValues(alpha: onPicture ? 0 : 0.35),
                 horizon.withValues(alpha: 0),
               ],
             ),
