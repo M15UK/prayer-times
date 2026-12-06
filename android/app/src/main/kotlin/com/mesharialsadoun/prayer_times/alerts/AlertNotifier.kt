@@ -134,8 +134,10 @@ object AlertNotifier {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             textSize = sizeDp * density
+            // A font that fails to load must never stop the alert showing.
             typeface = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.resources.getFont(R.font.aref_ruqaa_bold)
+                runCatching { context.resources.getFont(R.font.aref_ruqaa_bold) }
+                    .getOrDefault(Typeface.DEFAULT_BOLD)
             } else {
                 Typeface.DEFAULT_BOLD
             }
