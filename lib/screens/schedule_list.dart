@@ -206,9 +206,11 @@ _StyleSet _stylesOf(BuildContext context) {
       theme.textTheme.titleMedium,
       FontWeight.w400,
     )?.copyWith(color: colours.onSurfaceVariant),
-    faint: theme.textTheme.bodyMedium?.copyWith(
-      color: colours.onSurfaceVariant,
-    ),
+    // The jama'ah times the same size as the prayers' times, only fainter.
+    faint: withWeight(
+      theme.textTheme.titleMedium,
+      FontWeight.w400,
+    )?.copyWith(color: colours.onSurfaceVariant),
     heading: smallCaps(
       context,
       theme.textTheme.labelSmall?.copyWith(color: colours.onSurfaceVariant),
