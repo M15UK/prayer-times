@@ -39,3 +39,12 @@ fun clockText(time: String, is24Hour: Boolean, locale: Locale): ClockText {
 /** [text] in Arabic numerals (٠ to ٩) when [locale] is Arabic, as the app shows them. */
 fun localDigits(text: String, locale: Locale): String =
     if (locale.language != "ar") text else text.map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("")
+
+/**
+ * How much larger the widgets draw their words and times in [locale]:
+ * Arabic letters and digits look smaller than Latin ones at one size.
+ */
+fun textGrowth(locale: Locale): Float = if (locale.language == "ar") 1.25f else 1f
+
+/** How big AM or PM (ص or م) is beside a time, as a share of the time. */
+fun markerScale(locale: Locale): Float = if (locale.language == "ar") 0.85f else 0.7f

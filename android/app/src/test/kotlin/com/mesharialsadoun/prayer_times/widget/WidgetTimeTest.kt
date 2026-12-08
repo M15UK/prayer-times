@@ -41,6 +41,15 @@ class WidgetTimeTest {
     }
 
     @Test
+    fun arabicTextIsDrawnLargerWithALargerAmPm() {
+        // Arabic letters and digits look smaller than Latin ones at one size.
+        assertEquals(1f, textGrowth(english), 0f)
+        assertEquals(1.25f, textGrowth(arabic), 0f)
+        assertEquals(0.7f, markerScale(english), 0f)
+        assertEquals(0.85f, markerScale(arabic), 0f)
+    }
+
+    @Test
     fun anythingElseIsShownAsItIs() {
         assertEquals(ClockText("soon", ""), clockText("soon", is24Hour = false, english))
         assertEquals(ClockText("25:00", ""), clockText("25:00", is24Hour = false, english))

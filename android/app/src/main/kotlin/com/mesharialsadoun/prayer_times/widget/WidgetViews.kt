@@ -3,6 +3,7 @@ package com.mesharialsadoun.prayer_times.widget
 import android.app.PendingIntent
 import android.content.Context
 import android.graphics.Typeface
+import android.os.Build
 import android.os.SystemClock
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -40,7 +41,14 @@ fun styleViews(
     if (payload == null || next == null) return views.showMessage(context, payload)
     val is24Hour = payload.is24Hour ?: phoneIs24Hour
     val locale = Locale.forLanguageTag(payload.lang)
-    val time = { row: Row, bold: Boolean -> timeText(clockText(row.time, is24Hour, locale), bold) }
+    // Not on the mini widget, whose time is already large and one row tall,
+    // nor before Android 8, where the strip's columns can't shrink to fit.
+    val grows = style.layout != R.layout.widget_mini && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+    val growth = if (grows) textGrowth(locale) else 1f
+    val sized = { text: CharSequence -> grown(text, growth) }
+    val time = { row: Row, bold: Boolean ->
+        sized(timeText(clockText(row.time, is24Hour, locale), bold, markerScale(locale)))
+    }
     val colours = widgetPalette(context, payload)
     val paint = Paint(
         pill = colours?.pill,
@@ -52,21 +60,21 @@ fun styleViews(
     views.setViewVisibility(R.id.content, View.VISIBLE)
     views.tintBackground(R.id.root, colours?.card)
     views.tintBackground(R.id.next_pill, colours?.pill)
-    views.setTextViewText(R.id.date, pick.today.date)
-    views.setTextViewText(R.id.hijri, pick.today.hijri)
-    views.setTextViewText(R.id.place, payload.place)
+    views.setTextViewText(R.id.date, sized(pick.today.date))
+    views.setTextViewText(R.id.hijri, sized(pick.today.hijri))
+    views.setTextViewText(R.id.place, sized(payload.place))
     views.setTextViewText(R.id.calculated, payload.calculated)
     views.setViewVisibility(R.id.calculated, if (payload.calculated.isEmpty()) View.GONE else View.VISIBLE)
     views.clockFormats(payload.is24Hour)
     views.setViewVisibility(R.id.ampm, if (is24Hour) View.GONE else View.VISIBLE)
-    views.setTextViewText(R.id.next_name, next.name)
+    views.setTextViewText(R.id.next_name, sized(next.name))
     views.setTextViewText(R.id.next_time, time(next, false))
     if (style.nextOnPill) {
         views.setTextColor(R.id.next_name, paint.onPill)
         views.setTextColor(R.id.next_time, paint.onPill)
     }
     views.countdownTo(next.at, now, countdown, style.countdownFormat)
-    views.fillCells(pick.today, next, time, paint, iconsShown = payload.calculated.isEmpty())
+    views.fillCells(pick.today, next, time, sized, paint, iconsShown = payload.calculated.isEmpty())
     return views
 }
 
@@ -79,6 +87,7 @@ private fun RemoteViews.fillCells(
     today: Day,
     next: Row,
     time: (Row, Boolean) -> CharSequence,
+    sized: (CharSequence) -> CharSequence,
     paint: Paint,
     iconsShown: Boolean,
 ) {
@@ -89,7 +98,7 @@ private fun RemoteViews.fillCells(
         val highlight = row == next // never sunrise; none after Isha, as next is tomorrow's Fajr
         setInt(cellId, "setBackgroundResource", if (highlight) R.drawable.widget_pill else 0)
         tintBackground(cellId, if (highlight) paint.pill else null)
-        setTextViewText(NAME_IDS[i], if (highlight) bold(row.name) else row.name)
+        setTextViewText(NAME_IDS[i], sized(if (highlight) bold(row.name) else row.name))
         setTextColor(NAME_IDS[i], if (highlight) paint.onPill else paint.text)
         setTextViewText(TIME_IDS[i], time(row, highlight))
         setTextColor(TIME_IDS[i], if (highlight) paint.onPill else paint.text)
@@ -113,17 +122,27 @@ private fun RemoteViews.clockFormats(forced24Hour: Boolean?) {
     formats(R.id.ampm, "a", "") // hidden in 24-hour time anyway
 }
 
+/** [text] [growth] times its layout's size; unchanged at 1. */
+private fun grown(text: CharSequence, growth: Float): CharSequence =
+    if (growth == 1f) {
+        text
+    } else {
+        SpannableStringBuilder(text).apply {
+            setSpan(RelativeSizeSpan(growth), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
 private fun bold(text: String) = SpannableStringBuilder(text).apply {
     setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 }
 
-/** "5:53 PM" with a smaller "PM", bold for the next prayer. */
-private fun timeText(clock: ClockText, bold: Boolean): CharSequence {
+/** "5:53 PM" with a smaller "PM" ([marker] of the time's size), bold for the next prayer. */
+private fun timeText(clock: ClockText, bold: Boolean, marker: Float): CharSequence {
     val text = SpannableStringBuilder(clock.digits)
     if (clock.suffix.isNotEmpty()) {
         val start = text.length
         text.append(' ').append(clock.suffix)
-        text.setSpan(RelativeSizeSpan(0.7f), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        text.setSpan(RelativeSizeSpan(marker), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
     if (bold) text.setSpan(StyleSpan(Typeface.BOLD), 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     return text
