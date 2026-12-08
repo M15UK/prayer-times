@@ -68,10 +68,8 @@ void main() {
     ('a tall phone (your front screen)', const Size(411, 960), 39.0),
     ('a small phone', const Size(360, 640), 24.0),
   ]) {
-    testWidgets("on $name, Riyadh is zoomed out, its skyline and palaces "
-        'whole between the countdown and the times, with soft sides', (
-      tester,
-    ) async {
+    testWidgets("on $name, Riyadh spans the width, its skyline and palaces "
+        'whole between the countdown and the times', (tester) async {
       final picture = await paintedOn(
         tester,
         riyadhPainting,
@@ -81,11 +79,11 @@ void main() {
       final (skyline, palaces) = subjectOf(riyadhPainting, picture);
 
       expect(picture.top, lessThanOrEqualTo(0));
-      // Narrower than the screen, in the middle, and a soft copy of it
-      // fills the sides.
-      expect(picture.width, lessThan(size.width - 20));
-      expect(picture.center.dx, closeTo(size.width / 2, 0.5));
-      expect(find.byType(ImageFiltered), findsOneWidget);
+      // The whole width, with no blurred sides (the painting itself is
+      // zoomed out).
+      expect(picture.left, lessThanOrEqualTo(0));
+      expect(picture.right, greaterThanOrEqualTo(size.width));
+      expect(find.byType(ImageFiltered), findsNothing);
       expect(skyline, greaterThan(statusBar + countdownFootBelowStatusBar));
       expect(palaces, lessThan(statusBar + timesTopBelowStatusBar));
       expect(picture.height / picture.width, closeTo(paintingAspect, 0.01));
@@ -105,7 +103,7 @@ void main() {
     final (skyline, palaces) = subjectOf(riyadhPainting, picture);
 
     // A little under the countdown, not touching it.
-    expect(skyline - marks.countdownFoot, greaterThanOrEqualTo(30));
+    expect(skyline - marks.countdownFoot, greaterThanOrEqualTo(20));
     expect(palaces, lessThan(marks.timesTop));
   });
 

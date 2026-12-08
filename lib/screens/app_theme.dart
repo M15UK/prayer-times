@@ -59,17 +59,14 @@ const Painting valleyPainting = (
   asset: 'assets/backgrounds/valley.jpg',
   subjectTop: 0.433,
   subjectBottom: 0.49,
-  zoom: 1,
 );
 
-/// Riyadh's painting at dusk: from the Kingdom Centre's tip to the foot of
-/// Diriyah's palace walls (measured on the file). Zoomed out, so the whole
-/// skyline sits well clear of the countdown.
+/// Riyadh's painting at dusk, drawn zoomed out: from the Kingdom Centre's
+/// tip to the foot of Diriyah's palace walls (measured on the file).
 const Painting riyadhPainting = (
   asset: 'assets/backgrounds/riyadh.jpg',
-  subjectTop: 0.43,
-  subjectBottom: 0.62,
-  zoom: 0.9,
+  subjectTop: 0.4263,
+  subjectBottom: 0.6042,
 );
 
 /// Al Ghat's desert at sunset: from the top of the Tuwaiq escarpment to the
@@ -78,7 +75,6 @@ const Painting alGhatPainting = (
   asset: 'assets/backgrounds/al_ghat.jpg',
   subjectTop: 0.453,
   subjectBottom: 0.53,
-  zoom: 1,
 );
 
 /// [colour]'s painting behind the Times tab, all day; null for a style with
