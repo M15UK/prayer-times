@@ -169,8 +169,14 @@ class AlertPlanTest {
         assertEquals("العصر", artFor(2026102503))
         assertEquals("الفجر", artFor(2026102525)) // Fajr's snoozed copy
         assertEquals("العشاء", artFor(2026102555))
-        // The font draws a word-final ق without its dots; the joiner keeps them.
-        assertEquals("الشروق\u200D", artFor(2026102501))
+        assertEquals("الشروق", artFor(2026102501))
+    }
+
+    @Test
+    fun drawsAWordFinalQafWholeWithItsDots() {
+        // The font's usual end-of-word ق has no dots; its alternate has both.
+        assertEquals("'jalt' 1", artFeatures("الشروق"))
+        assertEquals(null, artFeatures("العصر"))
     }
 
     @Test

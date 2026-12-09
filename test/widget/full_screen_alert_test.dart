@@ -7,6 +7,7 @@ import 'package:prayer_times/data/phone_notifications.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/alert_sky.dart';
+import 'package:prayer_times/screens/clock_text.dart';
 import 'package:prayer_times/screens/full_screen_alert.dart';
 
 import 'fake_notifications.dart';
@@ -43,11 +44,13 @@ void main() {
     WidgetTester tester, {
     required bool locked,
     OpenedAlert alert = asr,
+    Locale locale = const Locale('en'),
   }) async {
     phone = FakeNotifications();
     appClosed = 0;
     await tester.pumpWidget(
       MaterialApp(
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
@@ -132,6 +135,38 @@ void main() {
     );
   });
 
+  for (final (locale, shown, time) in const [
+    (Locale('ar'), '٢:١٧ م', '٢:١٧'),
+    (Locale('en'), '2:17 PM', '2:17'),
+    (Locale('en'), '14:17', '14:17'),
+  ]) {
+    testWidgets('shows "$shown" as $time: the numbers only, with no AM or PM, '
+        'in their usual font', (tester) async {
+      await pumpAlert(
+        tester,
+        locked: false,
+        locale: locale,
+        alert: (
+          id: asr.id,
+          payload: (
+            kind: asr.payload.kind,
+            title: asr.payload.title,
+            body: asr.payload.body,
+            time: shown,
+            detail: asr.payload.detail,
+            snoozeMinutes: 10,
+            overLockScreen: true,
+            labels: asr.payload.labels,
+          ),
+        ),
+      );
+      final clock = tester.widget<ClockText>(find.byType(ClockText));
+
+      expect(clock.time, time);
+      expect(clock.style?.fontFamily, isNull);
+    });
+  }
+
   testWidgets('closes itself after a minute: the app too on a locked phone, '
       'leaving the alert in the notification list', (tester) async {
     await pumpAlert(tester, locked: true);
@@ -182,15 +217,27 @@ void main() {
     expect(appClosed, 1);
   });
 
-  testWidgets("writes Sunrise's ق with its dots: the font drops them at the "
-      'end of a word unless it is told to join', (tester) async {
+  testWidgets("writes Sunrise's ق whole, with its tail and its dots: the "
+      "font's alternate ق, as its usual end-of-word ق has no dots", (
+    tester,
+  ) async {
     await pumpAlert(
       tester,
       locked: false,
       alert: (id: 2026102501, payload: asr.payload),
     );
+    final name = tester.widget<Text>(find.text('الشروق'));
 
-    expect(find.text('الشروق\u200d'), findsOneWidget);
+    expect(name.style?.fontFeatures, contains(const FontFeature('jalt')));
+  });
+
+  testWidgets('leaves the other names as the font draws them', (tester) async {
+    await pumpAlert(tester, locked: false);
+
+    expect(
+      tester.widget<Text>(find.text('العصر')).style?.fontFeatures ?? const [],
+      isEmpty,
+    );
   });
 
   testWidgets('in Arabic, the calligraphy is the name, so it is not '

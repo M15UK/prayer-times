@@ -195,9 +195,10 @@ class _FullScreenAlertState extends State<_FullScreenAlert>
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    _calligraphy(name),
+                                    name,
                                     textDirection: TextDirection.rtl,
-                                    style: const TextStyle(
+                                    style: TextStyle(
+                                      fontFeatures: _calligraphyFeatures(name),
                                       fontFamily: 'ArefRuqaa',
                                       fontWeight: FontWeight.w700,
                                       fontSize: 112,
@@ -236,7 +237,8 @@ class _FullScreenAlertState extends State<_FullScreenAlert>
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: ClockText(
-                                    payload.time,
+                                    // The name already says the time of day.
+                                    _withoutAmPm(payload.time),
                                     style: const TextStyle(
                                       fontSize: 88,
                                       fontWeight: FontWeight.w200,
@@ -320,10 +322,16 @@ class _FullScreenAlertState extends State<_FullScreenAlert>
   }
 }
 
-/// [name] as the calligraphy font should be given it: Aref Ruqaa draws a
-/// word-final ق without its dots, and a zero-width joiner makes it use the
-/// joined ق that has them (as alerts/AlertPlan.kt does for the notification).
-String _calligraphy(String name) => name.endsWith('ق') ? '$name\u200d' : name;
+/// [time] without its AM or PM (ص or م), in any language: "2:17 PM" is
+/// "2:17"; a 24-hour time is unchanged.
+String _withoutAmPm(String time) => time.replaceFirst(RegExp(r'\s+\D+$'), '');
+
+/// The font features [name] is drawn with: Aref Ruqaa's usual end-of-word ق
+/// has no dots, so a name ending in ق takes the font's alternate ق
+/// (justification alternates), which is whole, with its tail and both dots
+/// (as alerts/AlertPlan.kt does for the notification).
+List<FontFeature>? _calligraphyFeatures(String name) =>
+    name.endsWith('ق') ? const [FontFeature('jalt')] : null;
 
 /// [child] rising 8 px into place as it fades in, [order] steps after the
 /// first (about 50 ms each), so the page arrives one piece at a time.

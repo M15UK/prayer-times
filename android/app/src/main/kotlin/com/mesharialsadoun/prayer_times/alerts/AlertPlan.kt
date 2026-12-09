@@ -32,12 +32,15 @@ const val REMINDER_CHANNEL = "prayer_reminders"
 private const val SNOOZE_OFFSET = 25
 private const val REMINDER_OFFSET = 50
 
+/** Each time's name in Arabic, written in calligraphy on the alert. */
+private val PRAYER_ART = listOf("الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء")
+
 /**
- * Each time's name in Arabic, written in calligraphy on the alert. Aref Ruqaa
- * draws a word-final ق without its dots, so Sunrise ends with a zero-width
- * joiner, which makes it use the joined ق that has them.
+ * The font features [word] is drawn with: Aref Ruqaa's usual end-of-word ق
+ * has no dots, so a word ending in ق takes the font's alternate ق
+ * (justification alternates), which is whole, with its tail and both dots.
  */
-private val PRAYER_ART = listOf("الفجر", "الشروق\u200D", "الظهر", "العصر", "المغرب", "العشاء")
+fun artFeatures(word: String): String? = if (word.endsWith("ق")) "'jalt' 1" else null
 
 /** Which time an id is for, as the app's Prayer index: 0 Fajr to 5 Isha. */
 fun slotOf(id: Int): Int = id % SNOOZE_OFFSET

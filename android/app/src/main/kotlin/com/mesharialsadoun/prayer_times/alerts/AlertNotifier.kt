@@ -152,6 +152,7 @@ object AlertNotifier {
                 Typeface.DEFAULT_BOLD
             }
             setShadowLayer(4 * density, 0f, 0f, 0x40000000)
+            fontFeatureSettings = artFeatures(word)
         }
         val bounds = Rect().also { paint.getTextBounds(word, 0, word.length, it) }
         val margin = (6 * density).toInt() // room for the shadow
