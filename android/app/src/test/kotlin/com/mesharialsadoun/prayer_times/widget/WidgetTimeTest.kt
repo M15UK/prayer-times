@@ -26,9 +26,10 @@ class WidgetTimeTest {
     }
 
     @Test
-    fun amAndPmAreInTheAppsLanguage() {
-        assertEquals(ClockText("5:53", "م"), clockText("17:53", is24Hour = false, arabic))
-        assertEquals(ClockText("5:04", "ص"), clockText("05:04", is24Hour = false, arabic))
+    fun arabicHasArabicNumeralsAndItsOwnAmPm() {
+        assertEquals(ClockText("٥:٥٣", "م"), clockText("17:53", is24Hour = false, arabic))
+        assertEquals(ClockText("٥:٠٤", "ص"), clockText("05:04", is24Hour = false, arabic))
+        assertEquals(ClockText("١٧:٥٣", ""), clockText("17:53", is24Hour = true, arabic))
     }
 
     @Test
@@ -37,6 +38,28 @@ class WidgetTimeTest {
         assertEquals("h" to "HH", liveClockFormats(forced24Hour = null, "h", "HH"))
         assertEquals("h" to "h", liveClockFormats(forced24Hour = false, "h", "HH"))
         assertEquals("HH" to "HH", liveClockFormats(forced24Hour = true, "h", "HH"))
+    }
+
+    @Test
+    fun arabicTextIsDrawnLargerWithALargerAmPm() {
+        // Arabic letters and digits look smaller than Latin ones at one size.
+        assertEquals(1f, textGrowth(english), 0f)
+        assertEquals(1.25f, textGrowth(arabic), 0f)
+        assertEquals(0.7f, markerScale(english), 0f)
+        assertEquals(0.85f, markerScale(arabic), 0f)
+    }
+
+    @Test
+    fun arabicTimesGrowMoreThanTheWords() {
+        assertEquals(1f, timeGrowth(english), 0f)
+        assertEquals(1.4f, timeGrowth(arabic), 0f)
+    }
+
+    @Test
+    fun arabicColumnTimesAreJustTheNumberSoItSitsInTheMiddle() {
+        // Each column sits under its prayer's name, so ص/م add nothing.
+        assertEquals(ClockText("٥:٥٣", ""), columnClock(ClockText("٥:٥٣", "م"), arabic))
+        assertEquals(ClockText("5:53", "PM"), columnClock(ClockText("5:53", "PM"), english))
     }
 
     @Test

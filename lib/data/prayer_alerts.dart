@@ -6,7 +6,6 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/adjusted_timetable.dart';
 import 'package:prayer_times/data/alert_settings.dart';
-import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/place_times.dart';
 import 'package:prayer_times/data/prayer_clock.dart';
 import 'package:prayer_times/data/timetable.dart';
@@ -19,12 +18,15 @@ import 'package:prayer_times/l10n/prayer_name.dart';
 enum PrayerAlerts { askFirst, on, off }
 
 /// One alert to show on the phone at [at]: a prayer (or sunrise), or a
-/// [reminder] before one.
+/// [reminder] before one. [body] is [time] and [detail] (the place, and
+/// "Adjusted" if the times were moved) on one line.
 typedef PrayerAlert = ({
   int id,
   tz.TZDateTime at,
   String title,
   String body,
+  String time,
+  String detail,
   AlertKind kind,
   bool reminder,
 });
@@ -67,8 +69,8 @@ int _dayId(String date) => int.parse(date.replaceAll('-', '')) * 100;
 
 /// The alerts for every time in the next [alertDays] days of [times], each
 /// as [kinds] chooses (see [alertKindOf]), plus a reminder the [reminders]
-/// minutes before where chosen. Written in [text]'s language. Calculated or
-/// adjusted times say so, as on the screen.
+/// minutes before where chosen. Written in [text]'s language. Adjusted
+/// times say so, as on the screen.
 List<PrayerAlert> planAlerts({
   required ResolvedTimes times,
   required DateTime now,
@@ -79,8 +81,10 @@ List<PrayerAlert> planAlerts({
   Map<Prayer, int> reminders = const {},
 }) {
   final where = times.place?.nameFor(text.localeName) ?? text.yourLocation;
-  final calculated = isCalculated(times.timetable);
-  final adjusted = isAdjusted(times.timetable);
+  final detail = [
+    where,
+    if (isAdjusted(times.timetable)) text.adjustedMark,
+  ].join(text.pairSeparator);
   final upcoming = upcomingPrayers(
     times.timetable,
     now,
@@ -95,19 +99,23 @@ List<PrayerAlert> planAlerts({
         if (reminders[next.prayer] case final minutes?)
           if (next.at.subtract(Duration(minutes: minutes)) case final at
               when at.isAfter(now))
-            (
+            _alert(
               id: reminderId(next),
               at: at,
               title: text.reminderTitle(prayerName(text, next.prayer), minutes),
-              body: _body(next, where, calculated, adjusted, is24Hour, text),
+              time: formatClock(next.time, is24Hour: is24Hour, text: text),
+              detail: detail,
+              separator: text.pairSeparator,
               kind: kind,
               reminder: true,
             ),
-        (
+        _alert(
           id: alertId(next),
           at: next.at,
           title: prayerName(text, next.prayer),
-          body: _body(next, where, calculated, adjusted, is24Hour, text),
+          time: formatClock(next.time, is24Hour: is24Hour, text: text),
+          detail: detail,
+          separator: text.pairSeparator,
           kind: kind,
           reminder: false,
         ),
@@ -115,17 +123,24 @@ List<PrayerAlert> planAlerts({
   ]..sort((a, b) => a.at.compareTo(b.at));
 }
 
-/// "14:17 · London", saying so if the times are calculated or adjusted.
-String _body(
-  UpcomingPrayer prayer,
-  String where,
-  bool calculated,
-  bool adjusted,
-  bool is24Hour,
-  AppLocalizations text,
-) => [
-  formatClock(prayer.time, is24Hour: is24Hour, text: text),
-  where,
-  if (calculated) text.calculated,
-  if (adjusted) text.adjustedMark,
-].join(' · ');
+/// An alert whose [PrayerAlert.body] is its time and detail joined by
+/// [separator], e.g. "14:17 · London".
+PrayerAlert _alert({
+  required int id,
+  required tz.TZDateTime at,
+  required String title,
+  required String time,
+  required String detail,
+  required String separator,
+  required AlertKind kind,
+  required bool reminder,
+}) => (
+  id: id,
+  at: at,
+  title: title,
+  body: '$time$separator$detail',
+  time: time,
+  detail: detail,
+  kind: kind,
+  reminder: reminder,
+);

@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/clock_format.dart';
 import 'package:prayer_times/data/display_settings.dart';
-import 'package:prayer_times/data/extra_times.dart';
-import 'package:prayer_times/data/timetable.dart';
+import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/display_screen.dart';
+import 'package:prayer_times/screens/style_picker.dart';
 
 void main() {
   /// The Display page in English, with fresh (unsaved) choices.
@@ -22,7 +22,10 @@ void main() {
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: DisplayScreen(display: display),
+        home: DisplayScreen(
+          display: display,
+          language: ValueNotifier(AppLanguage.phone),
+        ),
       ),
     );
     return display;
@@ -37,62 +40,71 @@ void main() {
     expect(display.themeMode.value, ThemeMode.dark);
   });
 
-  testWidgets('chooses a colour, noting where wallpaper colours work', (
-    tester,
-  ) async {
+  testWidgets('chooses a style from a preview of each: Valley, Riyadh, Al '
+      'Ghat, Plain sky, Warm or wallpaper colours', (tester) async {
     final display = await pumpDisplay(tester);
 
+    expect(find.text('Style'), findsOneWidget);
+    for (final name in [
+      'Valley',
+      'Riyadh',
+      'Al Ghat',
+      'Plain sky',
+      'Warm',
+      'Wallpaper colours',
+    ]) {
+      expect(find.text(name), findsOneWidget);
+    }
+    expect(find.byType(StylePreview), findsNWidgets(6));
+    // The three paintings' previews show them; the others have none.
     expect(
-      find.text('Widgets change colour on Android 12 and newer'),
-      findsOneWidget,
+      find.descendant(
+        of: find.byType(StylePreview),
+        matching: find.byType(Image),
+      ),
+      findsNWidgets(3),
     );
-    expect(
-      find.text('Android 12 and newer; other phones show teal'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Blue'));
+    expect(find.text('Teal'), findsNothing); // the old colours are gone
+    expect(find.textContaining('Android 12'), findsNothing);
+    await tester.tap(find.text('Plain sky'));
     await tester.pump();
 
-    expect(display.colour.value, AppColour.blue);
+    expect(display.colour.value, AppColour.sky);
+    // The chosen one is ticked, not only ringed in colour.
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    await tester.tap(find.text('Warm'));
+    await tester.pump();
+
+    expect(display.colour.value, AppColour.warm);
+  });
+
+  testWidgets('screen readers hear the styles as one choice, with the '
+      'chosen one selected', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpDisplay(tester); // Valley, until another is chosen
+
+    expect(
+      tester.getSemantics(find.text('Valley')),
+      isSemantics(
+        label: 'Valley',
+        isInMutuallyExclusiveGroup: true,
+        isChecked: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(
+      tester.getSemantics(find.text('Plain sky')),
+      isSemantics(label: 'Plain sky', isChecked: false),
+    );
+    semantics.dispose();
   });
 
   testWidgets('chooses 12- or 24-hour time', (tester) async {
     final display = await pumpDisplay(tester);
-    expect(
-      find.text('A change on the phone shows when the app next starts'),
-      findsOneWidget,
-    );
 
     await tester.tap(find.text('12-hour (5:53 PM)'));
     await tester.pump();
 
     expect(display.clock.value, ClockFormat.twelveHour);
-  });
-
-  testWidgets('hides a worked-out time and shows it again', (tester) async {
-    final display = await pumpDisplay(tester);
-    final imsak = find.widgetWithText(CheckboxListTile, 'Imsak (precaution)');
-
-    await tester.tap(imsak);
-    await tester.pump();
-    expect(display.hiddenExtras.value, {ExtraTime.imsak});
-
-    await tester.tap(imsak);
-    await tester.pump();
-    expect(display.hiddenExtras.value, isEmpty);
-  });
-
-  testWidgets('hides a time and shows it again', (tester) async {
-    final display = await pumpDisplay(tester);
-    final sunrise = find.widgetWithText(CheckboxListTile, 'Sunrise');
-
-    await tester.tap(sunrise);
-    await tester.pump();
-    expect(display.hiddenTimes.value, {Prayer.sunrise});
-    expect(tester.widget<CheckboxListTile>(sunrise).value, isFalse);
-
-    await tester.tap(sunrise);
-    await tester.pump();
-    expect(display.hiddenTimes.value, isEmpty);
   });
 }

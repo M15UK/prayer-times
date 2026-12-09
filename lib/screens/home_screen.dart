@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:developer' show log;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
-import 'package:hijri/hijri_calendar.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/adjusted_timetable.dart';
@@ -13,30 +13,29 @@ import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/display_settings.dart';
 import 'package:prayer_times/data/dnd_plan.dart';
-import 'package:prayer_times/data/extra_times.dart';
 import 'package:prayer_times/data/phone_notifications.dart';
 import 'package:prayer_times/data/place.dart';
 import 'package:prayer_times/data/place_times.dart';
-import 'package:prayer_times/data/prayer_alerts.dart';
 import 'package:prayer_times/data/prayer_clock.dart';
-import 'package:prayer_times/data/prayer_ranges.dart';
-import 'package:prayer_times/data/source_line.dart';
+import 'package:prayer_times/data/prayer_alerts.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/data/widget_publisher.dart';
 import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
-import 'package:prayer_times/l10n/prayer_name.dart';
 import 'package:prayer_times/screens/alert_permission.dart';
+import 'package:prayer_times/screens/app_theme.dart';
 import 'package:prayer_times/screens/calculation_screen.dart';
-import 'package:prayer_times/screens/extra_times_section.dart';
-import 'package:prayer_times/screens/now_card.dart';
 import 'package:prayer_times/screens/place_screen.dart';
+import 'package:prayer_times/screens/alerts_screen.dart';
 import 'package:prayer_times/screens/settings_screen.dart';
-import 'package:prayer_times/screens/times_table.dart';
+import 'package:prayer_times/screens/sky_painting.dart';
+import 'package:prayer_times/screens/times_shown_sheet.dart';
+import 'package:prayer_times/screens/times_tab.dart';
+import 'package:prayer_times/screens/top_tabs.dart';
 
-/// Today's prayer times for the chosen place: the prayer whose time it is
-/// now, a countdown to the next, when each ends, the Gregorian and Hijri
-/// dates, the times worked out from them, and where the times came from.
+/// The app's main screen: three tabs at the top (Times, Alerts, Settings).
+/// It loads today's times for the chosen place and keeps the alerts and
+/// home-screen widgets in step with them.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -52,6 +51,7 @@ class HomeScreen extends StatefulWidget {
     required this.alertSettings,
     this.publishWidgets = noWidgets,
     this.replaceDnd = noDnd,
+    this.share = noShare,
     this.isFirstLaunch = false,
     this.now = DateTime.now,
   });
@@ -87,6 +87,9 @@ class HomeScreen extends StatefulWidget {
   /// Hands Android the times to switch Do Not Disturb on and off.
   final Future<void> Function(List<DndWindow> windows) replaceDnd;
 
+  /// Opens the phone's share sheet with a message.
+  final Future<void> Function(String text) share;
+
   /// True on the app's very first run: if there's no location then, the
   /// place list opens by itself.
   final bool isFirstLaunch;
@@ -117,6 +120,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// The timetable on screen, for Settings to name its source.
   final _shown = ValueNotifier<Timetable?>(null);
+
+  /// Where the countdown ends and the times begin, measured on screen, so
+  /// the painting fits between them whatever the phone's fonts; null until
+  /// the Times tab is first drawn on a painting.
+  final _marks = ValueNotifier<PaintingMarks?>(null);
+  final _body = GlobalKey();
+  final _countdown = GlobalKey();
+  final _timesTop = GlobalKey();
+
+  /// The open tab: Times, Alerts or Settings.
+  var _tab = 0;
 
   /// Starts loading. Times that load go on to the alerts. The screen shows
   /// any error; it is also logged, so an unexpected one is never invisible
@@ -231,6 +245,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _scheduler.dispose();
     _widgets.dispose();
     _shown.dispose();
+    _marks.dispose();
     super.dispose();
   }
 
@@ -251,21 +266,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (chosen == true && mounted) _reload();
   }
 
-  void _openSettings() => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => SettingsScreen(
-        language: widget.language,
-        asrMethod: widget.asrMethod,
-        alerts: widget.alerts,
-        notifications: widget.notifications,
-        display: widget.display,
-        calculation: widget.calculation,
-        alertSettings: widget.alertSettings,
-        timetable: _shown,
-      ),
-    ),
-  );
-
   void _openCalculation() => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => CalculationScreen(
@@ -274,6 +274,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
     ),
   );
+
+  /// 12- or 24-hour times, as chosen on the Display page or by the phone.
+  bool _is24Hour(BuildContext context) => widget.display.clock.value.resolve(
+    phoneIs24Hour: MediaQuery.alwaysUse24HourFormatOf(context),
+  );
+
+  /// Today's start times on screen, for the Alerts tab's cards (none until
+  /// the times load).
+  Map<Prayer, String> _todayStarts() {
+    final timetable = _shown.value;
+    if (timetable == null) return const {};
+    final today = dateIn(tz.getLocation(timetable.timeZone), widget.now());
+    final day = timetable.days[today];
+    return {
+      for (final prayer in Prayer.values)
+        prayer: ?day?.startOf(prayer, widget.asrMethod.value),
+    };
+  }
 
   /// What to show while loading, with times, or with a message instead.
   Widget _content(BuildContext context, AsyncSnapshot<ResolvedTimes> loaded) {
@@ -289,26 +307,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // every second).
       AsyncSnapshot(:final data?) => ListenableBuilder(
         listenable: _timesLook,
-        builder: (context, _) => _TodayView(
+        builder: (context, _) => TimesTab(
           times: data,
           automatic: widget.place.value == null,
           now: widget.now(),
           asr: widget.asrMethod.value,
-          is24Hour: widget.display.clock.value.resolve(
-            phoneIs24Hour: MediaQuery.alwaysUse24HourFormatOf(context),
-          ),
+          is24Hour: _is24Hour(context),
           hidden: widget.display.hiddenTimes.value,
           hiddenExtras: widget.display.hiddenExtras.value,
           onRetry: _reload,
           onChangePlace: _openPlaces,
+          onChooseTimes: () => showTimesShownSheet(context, widget.display),
+          countdownKey: _countdown,
+          timesKey: _timesTop,
         ),
       ),
-      AsyncSnapshot(error: LocationUnavailable()) => _Notice(
+      AsyncSnapshot(error: LocationUnavailable()) => TimesNotice(
         message: text.locationUnavailable,
         action: text.choosePlace,
         onPressed: _openPlaces,
       ),
-      AsyncSnapshot(error: CalculationUnavailable()) => _Notice(
+      AsyncSnapshot(error: CalculationUnavailable()) => TimesNotice(
         message: text.calculationUnavailable,
         action: text.choosePlace,
         onPressed: _openPlaces,
@@ -316,12 +335,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         otherAction: text.prayerCalculation,
         onOther: _openCalculation,
       ),
-      AsyncSnapshot(error: TimesOutOfOrder()) => _Notice(
+      AsyncSnapshot(error: TimesOutOfOrder()) => TimesNotice(
         message: text.timesOutOfOrder,
         action: text.prayerCalculation,
         onPressed: _openCalculation,
       ),
-      _ => _Notice(
+      _ => TimesNotice(
         message: text.loadFailed,
         action: text.retry,
         onPressed: _reload,
@@ -329,284 +348,168 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     };
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(text.appTitle),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings),
-            tooltip: text.settings, // also read out by screen readers
-            onPressed: _openSettings,
-          ),
-        ],
-      ),
-      body: FutureBuilder(future: _times, builder: _content),
-    );
-  }
-}
-
-class _TodayView extends StatelessWidget {
-  const _TodayView({
-    required this.times,
-    required this.automatic,
-    required this.now,
-    required this.asr,
-    required this.is24Hour,
-    required this.hidden,
-    required this.hiddenExtras,
-    required this.onRetry,
-    required this.onChangePlace,
-  });
-
-  final ResolvedTimes times;
-  final bool automatic;
-  final DateTime now;
-  final AsrMethod asr;
-  final bool is24Hour;
-  final Set<Prayer> hidden;
-  final Set<ExtraTime> hiddenExtras;
-  final VoidCallback onRetry;
-  final VoidCallback onChangePlace;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    final timetable = times.timetable;
-    final zone = tz.getLocation(timetable.timeZone);
-    final today = dateIn(zone, now);
-    final day = timetable.days[today];
-    if (day == null) {
-      return _Notice(
-        message: text.loadFailed,
-        action: text.retry,
-        onPressed: onRetry,
-      );
+  /// Reads where the countdown ends and the times begin, as if the Times
+  /// tab were not scrolled, for the painting behind them.
+  void _measure() {
+    final body = _body.currentContext?.findRenderObject();
+    final countdown = _countdown.currentContext;
+    final times = _timesTop.currentContext;
+    if (!mounted || body is! RenderBox) return;
+    if (countdown == null || times == null) {
+      // No countdown (after the timetable's last prayer): estimate instead.
+      _marks.value = null;
+      return;
     }
-
-    final next = nextPrayer(timetable, now, asr: asr);
-    final current = currentPrayer(timetable, now, asr: asr);
-    final extras = dayExtras(timetable, today);
-    final ends = {
-      for (final prayer in Prayer.values)
-        if (prayerEnd(timetable, today, prayer, asr: asr) case final end?)
-          prayer: clockTimeOf(end),
-    };
-    // After Isha the next prayer is tomorrow's Fajr: highlight nothing today.
-    final nextToday = next != null && dateIn(zone, next.at) == today;
-    final smallText = Theme.of(context).textTheme.bodySmall;
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        _PlaceButton(
-          place: times.place,
-          automatic: automatic,
-          onPressed: onChangePlace,
-        ),
-        NowCard(
-          current: current,
-          ishaOver: current == null && ishaPreferredOver(timetable, now),
-          now: now,
-          is24Hour: is24Hour,
-        ),
-        if (next != null)
-          _Countdown(prayer: next.prayer, left: next.at.difference(now)),
-        const SizedBox(height: 16),
-        _Dates(date: DateTime.parse(today)),
-        const SizedBox(height: 16),
-        TimesTable(
-          day: day,
-          asr: asr,
-          highlight: nextToday ? next.prayer : null,
-          is24Hour: is24Hour,
-          hidden: hidden,
-          ends: ends,
-        ),
-        if (ends.containsKey(Prayer.isha) && !hidden.contains(Prayer.isha))
-          Text(text.ishaEndsNote, style: smallText),
-        // Hanafi chosen, but this source only publishes the standard Asr.
-        if (asr == AsrMethod.hanafi && day.asrHanafi == null)
-          Text(text.hanafiNotPublished, style: smallText),
-        const SizedBox(height: 16),
-        if (extras != null)
-          ExtraTimesSection(
-            extras: extras,
-            hidden: hiddenExtras,
-            is24Hour: is24Hour,
-          ),
-        const SizedBox(height: 16),
-        // Official sources are named in Settings; calculated or adjusted
-        // times must always say so here.
-        if (isCalculated(timetable) || isAdjusted(timetable))
-          _SourceLabel(timetable: timetable),
-      ],
-    );
+    final scrolled = Scrollable.maybeOf(countdown)?.position.pixels ?? 0;
+    double? edge(BuildContext context, {required bool bottom}) =>
+        switch (context.findRenderObject()) {
+          final RenderBox box when box.hasSize =>
+            (box
+                        .localToGlobal(
+                          Offset(0, bottom ? box.size.height : 0),
+                          ancestor: body,
+                        )
+                        .dy +
+                    scrolled)
+                .roundToDouble(),
+          _ => null,
+        };
+    final foot = edge(countdown, bottom: true);
+    final top = edge(times, bottom: false);
+    if (foot == null || top == null) return;
+    final marks = (countdownFoot: foot, timesTop: top);
+    if (marks != _marks.value) _marks.value = marks;
   }
-}
 
-/// "Asr in 2:08:05": the next prayer and the time left until it starts.
-class _Countdown extends StatelessWidget {
-  const _Countdown({required this.prayer, required this.left});
-
-  final Prayer prayer;
-  final Duration left;
+  /// Sky for the times on screen right now: this part of the day's colour,
+  /// and the style's painting, if it has one. Null in the other styles, while
+  /// loading, or when the timetable lacks today.
+  ({Color field, Painting? picture})? _sky(BuildContext context) {
+    final sky = Theme.of(context).extension<SkyColours>();
+    final timetable = _shown.value;
+    if (sky == null || timetable == null) return null;
+    final now = widget.now();
+    final today = dateIn(tz.getLocation(timetable.timeZone), now);
+    if (!timetable.days.containsKey(today)) return null;
+    final part = prayerAt(timetable, today, now, asr: widget.asrMethod.value);
+    return (field: sky.at(part), picture: sky.painting);
+  }
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Text(
-          text.nextPrayerIn(prayerName(text, prayer), formatCountdown(left)),
-          style: Theme.of(context).textTheme.headlineSmall,
-          textAlign: TextAlign.center,
-        ),
-      ),
-    );
-  }
-}
-
-/// Which place the times are for; tap to choose another.
-class _PlaceButton extends StatelessWidget {
-  const _PlaceButton({
-    required this.place,
-    required this.automatic,
-    required this.onPressed,
-  });
-
-  /// Null when the times are calculated for the user's own position.
-  final Place? place;
-  final bool automatic;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    final icon = automatic
-        ? Icons.my_location
-        : (place?.isMosque ?? false)
-        ? Icons.mosque
-        : Icons.place;
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Tooltip(
-        message: text.location,
-        child: TextButton.icon(
-          onPressed: onPressed,
-          // Screen readers hear "Use my location" for automatic mode.
-          icon: Icon(
-            icon,
-            semanticLabel: automatic ? text.useMyLocation : null,
+    final theme = Theme.of(context);
+    // On Sky's Times tab the sky runs up behind the tabs and the status bar.
+    return ListenableBuilder(
+      // The sky takes its colour as soon as the times arrive, not at the
+      // next tick.
+      listenable: _shown,
+      builder: (context, _) {
+        final sky = _tab == 0 ? _sky(context) : null;
+        final field = sky?.field;
+        final picture = sky?.picture;
+        // Measured once drawn, and again as the countdown ticks.
+        if (picture != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+        }
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          // Light status bar icons on the sky or a dark ground.
+          value: field != null || theme.brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
+          child: Scaffold(
+            backgroundColor: picture == null ? null : Colors.black,
+            body: Stack(
+              key: _body,
+              children: [
+                // The style's painting, behind everything.
+                if (picture != null)
+                  Positioned.fill(
+                    // Drawn once, not again at each tick of the countdown.
+                    child: RepaintBoundary(
+                      child: ValueListenableBuilder(
+                        valueListenable: _marks,
+                        builder: (context, marks, _) =>
+                            SkyPainting(painting: picture, marks: marks),
+                      ),
+                    ),
+                  ),
+                Column(
+                  children: [
+                    AnimatedContainer(
+                      duration: skyFade(context),
+                      // On the Times tab, the countdown's band runs up behind
+                      // the tabs in every style (or the painting shows through).
+                      color: picture != null
+                          ? Colors.transparent
+                          : field ??
+                                (_tab == 0
+                                    ? theme.colorScheme.surfaceContainerLow
+                                    : theme.colorScheme.surface),
+                      child: SafeArea(
+                        bottom: false,
+                        child: TopTabs(
+                          tabs: [
+                            (icon: Icons.schedule, name: text.tabTimes),
+                            (
+                              icon: Icons.notifications_none,
+                              name: text.tabAlerts,
+                            ),
+                            (
+                              icon: Icons.settings_outlined,
+                              name: text.settings,
+                            ),
+                          ],
+                          selected: _tab,
+                          onSelected: (tab) => setState(() => _tab = tab),
+                          field: field,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: SafeArea(
+                        top: false,
+                        child: IndexedStack(
+                          index: _tab,
+                          children: [
+                            FutureBuilder(future: _times, builder: _content),
+                            AlertsScreen(
+                              settings: widget.alertSettings,
+                              alerts: widget.alerts,
+                              notifications: widget.notifications,
+                              times: _todayStarts(),
+                              is24Hour: _is24Hour(context),
+                            ),
+                            SettingsScreen(
+                              language: widget.language,
+                              asrMethod: widget.asrMethod,
+                              display: widget.display,
+                              calculation: widget.calculation,
+                              onChangePlace: _openPlaces,
+                              // shortcut: Android only until the iOS polish step.
+                              onShare:
+                                  defaultTargetPlatform ==
+                                      TargetPlatform.android
+                                  ? () => widget.share(text.shareMessage)
+                                  : null,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-          label: Text(place?.nameFor(text.localeName) ?? text.yourLocation),
-        ),
-      ),
-    );
-  }
-}
-
-/// Shown only for calculated or adjusted times: says so, with an icon, so
-/// they can never be mistaken for an official timetable.
-class _SourceLabel extends StatelessWidget {
-  const _SourceLabel({required this.timetable});
-
-  final Timetable timetable;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall;
-    return Row(
-      children: [
-        Icon(
-          isCalculated(timetable) ? Icons.calculate_outlined : Icons.tune,
-          size: 16,
-          color: style?.color,
-        ),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Text(
-            sourceLine(timetable, AppLocalizations.of(context)),
-            style: style,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// The Gregorian date and the Umm al-Qura Hijri date.
-class _Dates extends StatelessWidget {
-  const _Dates({required this.date});
-
-  final DateTime date;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    // Only the numbers come from the library; month names are our own,
-    // checked in English and Arabic.
-    final hijri = HijriCalendar.fromDate(date);
-    final hijriDate = text.hijriDate(
-      hijri.hDay,
-      text.hijriMonth('m${hijri.hMonth}'),
-      hijri.hYear,
-    );
-    return Column(
-      children: [
-        Text(
-          DateFormat('EEEE d MMMM y', text.localeName).format(date),
-          style: textTheme.titleMedium,
-        ),
-        Text(
-          '$hijriDate · ${text.ummAlQuraCalendar}',
-          style: textTheme.bodyMedium,
-        ),
-      ],
-    );
-  }
-}
-
-/// A message instead of times, with a way forward (or two).
-class _Notice extends StatelessWidget {
-  const _Notice({
-    required this.message,
-    required this.action,
-    required this.onPressed,
-    this.otherAction,
-    this.onOther,
-  });
-
-  final String message;
-  final String action;
-  final VoidCallback onPressed;
-
-  /// An optional second, quieter way forward.
-  final String? otherAction;
-  final VoidCallback? onOther;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: onPressed, child: Text(action)),
-            if (otherAction case final other?)
-              TextButton(onPressed: onOther, child: Text(other)),
-          ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
 /// For tests and phones without Do Not Disturb control: does nothing.
 Future<void> noDnd(List<DndWindow> windows) async {}
+
+/// For tests and phones that cannot share: does nothing.
+Future<void> noShare(String text) async {}

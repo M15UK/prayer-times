@@ -128,6 +128,28 @@ UpcomingPrayer? nextPrayer(
   AsrMethod asr = AsrMethod.standard,
 }) => upcomingPrayers(timetable, now, asr: asr).firstOrNull;
 
+/// The time whose part of the day it is at [now] on [date]: the latest of
+/// the day's times (sunrise included: the morning) that has started, with
+/// Asr chosen by [asr]. Null before Fajr, or for a day the timetable lacks.
+Prayer? prayerAt(
+  Timetable timetable,
+  String date,
+  DateTime now, {
+  AsrMethod asr = AsrMethod.standard,
+}) {
+  final day = timetable.days[date];
+  if (day == null) return null;
+  final zone = tz.getLocation(timetable.timeZone);
+  return Prayer.values
+      .where(
+        (prayer) => switch (day.startOf(prayer, asr)) {
+          final time? => !momentOf(zone, date, time).isAfter(now),
+          null => false,
+        },
+      )
+      .lastOrNull;
+}
+
 /// "2:08:05" for 2 hours, 8 minutes and 5 seconds.
 String formatCountdown(Duration remaining) {
   String twoDigits(int value) => value.toString().padLeft(2, '0');

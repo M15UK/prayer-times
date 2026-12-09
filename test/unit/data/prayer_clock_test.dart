@@ -101,6 +101,47 @@ void main() {
     });
   });
 
+  group('prayerAt', () {
+    const today = '2026-10-25';
+    Prayer? at(int hour, int minute, {AsrMethod asr = AsrMethod.standard}) =>
+        prayerAt(
+          sampleTimetable(),
+          today,
+          DateTime.utc(2026, 10, 25, hour, minute),
+          asr: asr,
+        );
+
+    test('is null in the night before Fajr', () {
+      expect(at(4, 0), isNull);
+    });
+
+    test('is Fajr until sunrise, then the morning after sunrise', () {
+      expect(at(5, 4), Prayer.fajr); // the moment Fajr starts
+      expect(at(6, 0), Prayer.fajr);
+      expect(at(7, 0), Prayer.sunrise);
+    });
+
+    test('follows the later Asr time when Hanafi is chosen', () {
+      expect(at(14, 30), Prayer.asr);
+      expect(at(14, 30, asr: AsrMethod.hanafi), Prayer.dhuhr);
+    });
+
+    test('stays Isha after Isha until the day ends', () {
+      expect(at(22, 0), Prayer.isha);
+    });
+
+    test('is null on a day the timetable does not have', () {
+      expect(
+        prayerAt(
+          sampleTimetable(),
+          '2026-12-01',
+          DateTime.utc(2026, 12, 1, 12),
+        ),
+        isNull,
+      );
+    });
+  });
+
   group('upcomingPrayers', () {
     final lunchtime = DateTime.utc(2026, 10, 25, 12, 9);
 

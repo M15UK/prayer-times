@@ -1,43 +1,31 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import 'package:prayer_times/data/alert_settings.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/display_settings.dart';
-import 'package:prayer_times/data/phone_notifications.dart';
-import 'package:prayer_times/data/prayer_alerts.dart';
-import 'package:prayer_times/data/source_line.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
-import 'package:prayer_times/screens/alert_permission.dart';
-import 'package:prayer_times/screens/alerts_screen.dart';
 import 'package:prayer_times/screens/calculation_screen.dart';
-import 'package:prayer_times/screens/choice_section.dart';
 import 'package:prayer_times/screens/display_screen.dart';
+import 'package:prayer_times/screens/privacy_screen.dart';
 
-/// The app's settings: prayer alerts, the Display page, language, the
-/// Prayer calculation page, and where the times on screen came from.
+/// The Settings tab: two groups of rows, each with a round icon. The first
+/// changes how the times are worked out and shown; the second shares the
+/// app and explains its privacy.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
     required this.language,
     required this.asrMethod,
-    required this.alerts,
-    required this.notifications,
     required this.display,
     required this.calculation,
-    required this.alertSettings,
-    required this.timetable,
+    required this.onChangePlace,
+    this.onShare,
   });
 
   /// Setting any of these saves it and updates the whole app at once.
   final ValueNotifier<AppLanguage> language;
   final ValueNotifier<AsrMethod> asrMethod;
-  final ValueNotifier<PrayerAlerts> alerts;
-
-  /// The phone, asked for permission when alerts are switched on.
-  final PhoneNotifications notifications;
 
   /// Theme, colour, time format and times shown (the Display page).
   final DisplaySettings display;
@@ -46,98 +34,102 @@ class SettingsScreen extends StatelessWidget {
   /// Prayer calculation page).
   final CalculationSettings calculation;
 
-  /// Each time's alert, reminders, Snooze, Do Not Disturb and full screen.
-  final AlertSettings alertSettings;
+  /// Opens the choice of place (the Times tab's place card does the same).
+  final VoidCallback onChangePlace;
 
-  /// The times on screen, for their source (null: none loaded yet). Followed
-  /// as they change, e.g. after a change on the Prayer calculation page.
-  final ValueListenable<Timetable?> timetable;
+  /// Opens the phone's share sheet with the app's link (null: the phone
+  /// can't share yet, so the row is left out).
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(text.settings)),
-      body: ListView(
-        children: [
-          ValueListenableBuilder(
-            valueListenable: alerts,
-            builder: (context, choice, _) => SwitchListTile(
-              title: Text(text.prayerAlerts),
-              subtitle: Text(text.prayerAlertsHint),
-              // Not yet asked counts as on.
-              value: choice != PrayerAlerts.off,
-              onChanged: (on) => on
-                  ? turnOnAlerts(
-                      context,
-                      notifications: notifications,
-                      alerts: alerts,
-                    )
-                  : alerts.value = PrayerAlerts.off,
+    void open(Widget page) =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => page));
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _Group([
+          _Row(
+            icon: Icons.calculate_outlined,
+            title: text.prayerCalculation,
+            onTap: () => open(
+              CalculationScreen(calculation: calculation, asrMethod: asrMethod),
             ),
           ),
-          ListTile(
-            title: Text(text.alertSettings),
-            subtitle: Text(text.alertSettingsHint),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => AlertsScreen(
-                  settings: alertSettings,
-                  notifications: notifications,
-                ),
-              ),
+          _Row(
+            icon: Icons.place_outlined,
+            title: text.location,
+            onTap: onChangePlace,
+          ),
+          _Row(
+            icon: Icons.palette_outlined,
+            title: text.display,
+            onTap: () =>
+                open(DisplayScreen(display: display, language: language)),
+          ),
+        ]),
+        const SizedBox(height: 16),
+        _Group([
+          if (onShare case final share?)
+            _Row(
+              icon: Icons.share_outlined,
+              title: text.shareApp,
+              onTap: share,
             ),
+          _Row(
+            icon: Icons.privacy_tip_outlined,
+            title: text.privacyPolicy,
+            onTap: () => open(const PrivacyScreen()),
           ),
-          const Divider(),
-          ListTile(
-            title: Text(text.display),
-            subtitle: Text(text.displayHint),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => DisplayScreen(display: display),
-              ),
-            ),
-          ),
-          const Divider(),
-          ChoiceSection(
-            heading: text.language,
-            setting: language,
-            options: [
-              (AppLanguage.phone, text.languagePhone, null),
-              // Each language is named in itself, so anyone can find theirs.
-              (AppLanguage.english, 'English', null),
-              (AppLanguage.arabic, 'العربية', null),
-            ],
-          ),
-          const Divider(),
-          ListTile(
-            title: Text(text.prayerCalculation),
-            subtitle: Text(text.prayerCalculationHint),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => CalculationScreen(
-                  calculation: calculation,
-                  asrMethod: asrMethod,
-                ),
-              ),
-            ),
-          ),
-          ValueListenableBuilder(
-            valueListenable: timetable,
-            builder: (context, shown, _) => Column(
-              children: [
-                if (shown != null) ...[
-                  const Divider(),
-                  ListTile(title: Text(sourceLine(shown, text))),
-                ],
-              ],
-            ),
-          ),
+        ]),
+      ],
+    );
+  }
+}
+
+/// Rows on one rounded card, with thin lines between them.
+class _Group extends StatelessWidget {
+  const _Group(this.rows);
+
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      children: [
+        for (final (index, row) in rows.indexed) ...[
+          if (index > 0) const Divider(height: 1),
+          row,
         ],
+      ],
+    ),
+  );
+}
+
+/// A round icon, a title and an arrow.
+class _Row extends StatelessWidget {
+  const _Row({required this.icon, required this.title, required this.onTap});
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colours = Theme.of(context).colorScheme;
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      leading: CircleAvatar(
+        backgroundColor: colours.primaryContainer,
+        foregroundColor: colours.onPrimaryContainer,
+        child: Icon(icon),
       ),
+      title: Text(title, style: Theme.of(context).textTheme.titleMedium),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
     );
   }
 }

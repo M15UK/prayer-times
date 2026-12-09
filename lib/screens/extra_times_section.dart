@@ -8,7 +8,7 @@ import 'package:prayer_times/l10n/format_clock.dart';
 import 'package:prayer_times/screens/choice_section.dart';
 
 /// The times worked out from the day's prayer times (Imsak, Suhoor end, the
-/// forbidden times, Islamic midnight, the last third of the night), headed
+/// forbidden times, midnight, the last third of the night), headed
 /// so they are never taken for the source's own times. Hidden ones are
 /// left out; nothing shows if all are.
 class ExtraTimesSection extends StatelessWidget {
@@ -33,7 +33,7 @@ class ExtraTimesSection extends StatelessWidget {
     final (:afterSunrise, :beforeDhuhr, :beforeMaghrib) = extras.forbidden;
     final rows = [
       if (!hidden.contains(ExtraTime.imsak))
-        _row(text.imsak, clock(extras.imsak), hint: text.imsakHint),
+        _row(text.imsak, clock(extras.imsak)),
       if (!hidden.contains(ExtraTime.suhoorEnd))
         _row(text.suhoorEnd, clock(extras.suhoorEnd)),
       if (!hidden.contains(ExtraTime.forbidden)) ...[
@@ -50,12 +50,7 @@ class ExtraTimesSection extends StatelessWidget {
         _row(text.lastThird, clock(lastThird)),
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
-    return Column(
-      children: [
-        SectionHeading(text.workedOut, hint: text.workedOutHint),
-        ...rows,
-      ],
-    );
+    return Column(children: [SectionHeading(text.workedOut), ...rows]);
   }
 
   Widget _row(String title, String time, {String? hint}) => ListTile(

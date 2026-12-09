@@ -49,10 +49,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get useMyLocation => 'استخدم موقعي';
 
   @override
-  String get useMyLocationHint =>
-      'مواقيت رسمية أو محسوبة لمكانك، حسب إعدادات حساب أوقات الصلاة';
-
-  @override
   String get searchPlaces => 'ابحث عن مدينة أو مسجد';
 
   @override
@@ -91,13 +87,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get asrStandard => 'الجمهور (الشافعي والمالكي والحنبلي)';
 
   @override
-  String get asrStandardHint => 'وقت العصر الأبكر';
-
-  @override
   String get asrHanafiOption => 'الحنفي';
-
-  @override
-  String get asrHanafiHint => 'وقت العصر المتأخر';
 
   @override
   String nextPrayerIn(String prayer, String countdown) {
@@ -110,22 +100,30 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String calculatedWith(String method) {
-    return 'محسوبة على هذا الجهاز (طريقة $method)';
+  String methodSource(String method) {
+    return 'الطريقة: $method';
+  }
+
+  @override
+  String methodNamed(String method) {
+    return 'طريقة $method';
   }
 
   @override
   String methodName(String method) {
     String _temp0 = intl.Intl.selectLogic(method, {
       'algerian': 'الجزائر',
+      'chechnya': 'الإدارة الدينية لمسلمي الشيشان',
       'dubai': 'دبي',
       'egyptian': 'الهيئة المصرية العامة للمساحة',
       'france': 'اتحاد المنظمات الإسلامية في فرنسا',
       'gulfRegion': 'منطقة الخليج',
       'indonesian': 'إندونيسيا',
-      'jafari': 'الجعفرية',
+      'iraqSunniEndowment': 'ديوان الوقف السني في العراق',
+      'jakim': 'إدارة التنمية الإسلامية الماليزية (جاكيم)',
       'jordan': 'الأردن',
       'karachi': 'جامعة العلوم الإسلامية بكراتشي',
+      'kurdistan': 'وزارة الأوقاف في إقليم كوردستان',
       'kuwait': 'الكويت',
       'moonsightingCommittee': 'لجنة رؤية الهلال',
       'morocco': 'المغرب',
@@ -134,9 +132,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'portugal': 'البرتغال',
       'qatar': 'قطر',
       'russia': 'روسيا',
+      'russiaDumRf': 'الإدارة الدينية لمسلمي روسيا الاتحادية',
       'singapore': 'سنغافورة',
-      'tehran': 'طهران',
+      'tatarstan': 'الإدارة الدينية لمسلمي تتارستان',
       'tunisia': 'تونس',
+      'turkishCalendar': 'التقويم التركي التقليدي',
       'turkiye': 'الشؤون الدينية التركية',
       'ummAlQura': 'أم القرى',
       'custom': 'مخصّصة',
@@ -166,9 +166,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعديل الدقائق جعل أوقات الصلاة غير مرتّبة. يُرجى تغييره.';
 
   @override
-  String get calculated => 'محسوبة على هذا الجهاز';
-
-  @override
   String hijriDate(int day, String month, int year) {
     return '$day $month $year هـ';
   }
@@ -194,6 +191,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get pairSeparator => '، ';
+
+  @override
   String get ummAlQuraCalendar => 'تقويم أم القرى';
 
   @override
@@ -205,9 +205,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayerAlerts => 'تنبيهات الصلاة';
-
-  @override
-  String get prayerAlertsHint => 'إشعار عند دخول وقت كل صلاة من الصلوات الخمس';
 
   @override
   String get exactAlarmExplain =>
@@ -229,9 +226,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get widgetOpenApp => 'افتح التطبيق لتحديث المواقيت';
-
-  @override
-  String get calculatedMark => 'محسوبة';
 
   @override
   String hijriMonthShort(String month) {
@@ -263,9 +257,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get display => 'العرض';
 
   @override
-  String get displayHint => 'المظهر واللون وصيغة الوقت والمواقيت المعروضة';
-
-  @override
   String get theme => 'المظهر';
 
   @override
@@ -278,36 +269,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeDark => 'داكن';
 
   @override
-  String get colour => 'اللون';
+  String get colour => 'النمط';
 
   @override
-  String get colourTeal => 'فيروزي';
+  String get colourSky => 'السماء';
 
   @override
-  String get colourBlue => 'أزرق';
+  String get colourValley => 'الوادي';
 
   @override
-  String get colourGreen => 'أخضر';
+  String get colourRiyadh => 'الرياض';
 
   @override
-  String get colourPurple => 'بنفسجي';
+  String get colourAlGhat => 'الغاط';
 
   @override
-  String get colourAmber => 'كهرماني';
+  String get colourWarm => 'دافئ';
 
   @override
   String get colourWallpaper => 'ألوان الخلفية';
-
-  @override
-  String get colourWallpaperHint =>
-      'أندرويد 12 وأحدث؛ الهواتف الأخرى تظهر باللون الفيروزي';
-
-  @override
-  String get colourHint => 'تتغير ألوان الأدوات على أندرويد 12 وأحدث';
-
-  @override
-  String get asPhoneClockHint =>
-      'يظهر أي تغيير في الهاتف عند تشغيل التطبيق في المرة القادمة';
 
   @override
   String get timeFormat => 'صيغة الوقت';
@@ -322,26 +302,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get timesShown => 'المواقيت المعروضة';
 
   @override
-  String get timesShownHint =>
-      'يستمر العد التنازلي للمواقيت المخفية، وتصل تنبيهاتها كالمعتاد.';
-
-  @override
   String get prayerCalculation => 'حساب أوقات الصلاة';
-
-  @override
-  String get prayerCalculationHint =>
-      'الطريقة والعصر وخطوط العرض العليا وتعديل الدقائق';
-
-  @override
-  String get officialFirst => 'الجداول الرسمية أولًا';
-
-  @override
-  String get officialFirstOn =>
-      'الأوقات الرسمية حيث تتوفر (لندن والسعودية)، وطريقتك في غيرها';
-
-  @override
-  String get officialFirstOff =>
-      'طريقتك في كل مكان، مع الإشارة دائمًا إلى أنها محسوبة';
 
   @override
   String get method => 'الطريقة';
@@ -350,8 +311,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get methodAutomatic => 'تلقائي';
 
   @override
-  String get methodAutomaticHint =>
-      'أم القرى في السعودية، ورابطة العالم الإسلامي في غيرها';
+  String get methodAutomaticHint => 'المواقيت الرسمية حيث توجد';
 
   @override
   String angleOf(String prayer, String angle) {
@@ -370,9 +330,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customAngles => 'زوايا مخصّصة';
 
   @override
-  String get customAnglesHint => 'انخفاض الشمس تحت الأفق عند كل وقت';
-
-  @override
   String get byAngle => 'زاوية';
 
   @override
@@ -385,19 +342,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get highLatitude => 'قاعدة خطوط العرض العليا';
 
   @override
-  String get highLatitudeHint =>
-      'للأماكن البعيدة عن خط الاستواء حيث لا تُظلم السماء بما يكفي، مثل صيف بريطانيا';
-
-  @override
-  String get highLatitudeAutomaticHint =>
-      'سُبع الليل بعد خط العرض 48°، ومنتصف الليل أقرب إلى خط الاستواء';
-
-  @override
   String get middleOfTheNight => 'منتصف الليل';
-
-  @override
-  String get middleOfTheNightHint =>
-      'لا يصلح لصيف بريطانيا: يقع العشاء بعد منتصف الليل';
 
   @override
   String get seventhOfTheNight => 'سُبع الليل';
@@ -407,11 +352,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get minuteChanges => 'تعديل الدقائق';
-
-  @override
-  String minuteChangesHint(int max) {
-    return 'قدّم وقتًا أو أخّره حتى $max دقيقة. يُشار إلى الأوقات المعدّلة بأنها معدّلة.';
-  }
 
   @override
   String minutesValue(String minutes) {
@@ -429,45 +369,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String nowPrayer(String prayer) {
-    return 'الآن: $prayer';
-  }
-
-  @override
-  String nowUntil(String time, String left) {
-    return 'حتى $time · بقي $left';
-  }
-
-  @override
   String untilTime(String time) {
     return 'حتى $time';
   }
 
   @override
   String atMidnight(String time) {
-    return '$time (منتصف الليل الشرعي)';
+    return '$time (منتصف الليل)';
   }
-
-  @override
-  String get ishaPreferredOver =>
-      'انتهى الوقت المختار للعشاء عند منتصف الليل، ويجيزه كثير من العلماء حتى الفجر.';
-
-  @override
-  String get ishaEndsNote =>
-      'ينتهي وقت العشاء عند منتصف الليل الشرعي، محسوبًا من المغرب والفجر، ويجيزه كثير من العلماء حتى الفجر.';
 
   @override
   String get workedOut => 'محسوبة من هذه الأوقات';
 
   @override
-  String get workedOutHint =>
-      'لا ينشرها المصدر. يختلف العلماء في الإمساك وفي مدة أوقات النهي.';
-
-  @override
   String get imsak => 'الإمساك (احتياطًا)';
-
-  @override
-  String get imsakHint => 'يبدأ الصيام عند الفجر';
 
   @override
   String get suhoorEnd => 'نهاية السحور';
@@ -494,7 +409,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get islamicMidnight => 'منتصف الليل الشرعي';
+  String get islamicMidnight => 'منتصف الليل';
 
   @override
   String get lastThird => 'الثلث الأخير من الليل';
@@ -523,13 +438,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get channelReminder => 'تذكيرات الصلاة';
 
   @override
-  String get alertSettings => 'إعدادات التنبيهات';
-
-  @override
-  String get alertSettingsHint =>
-      'الصوت والتذكير والغفوة وعدم الإزعاج وملء الشاشة';
-
-  @override
   String get alertSound => 'صوت';
 
   @override
@@ -553,10 +461,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dndAtPrayer => 'عدم الإزعاج عند الصلاة';
 
   @override
-  String get dndHint =>
-      'يُسكت الهاتف بعد دخول كل صلاة، ولا يُلغي وضع عدم الإزعاج الذي تضعه بنفسك.';
-
-  @override
   String get dndFor => 'مدة عدم الإزعاج';
 
   @override
@@ -567,9 +471,122 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fullScreenAlert => 'تنبيه بملء الشاشة';
 
   @override
-  String get fullScreenHint => 'فوق شاشة القفل، حيث يسمح أندرويد';
-
-  @override
   String get fullScreenRefused =>
       'لم يسمح أندرويد بتنبيهات ملء الشاشة. سيصلك التنبيه العادي.';
+
+  @override
+  String get tabTimes => 'الأوقات';
+
+  @override
+  String get tabAlerts => 'التنبيهات';
+
+  @override
+  String jamaahAt(String time) {
+    return 'الجماعة $time';
+  }
+
+  @override
+  String get shareApp => 'مشاركة التطبيق';
+
+  @override
+  String get shareMessage =>
+      'مواقيت الصلاة: الجداول الرسمية في لندن والسعودية، وأوقات محسوبة مذكور أنها محسوبة في غيرهما. بالعربية والإنجليزية. https://github.com/M15UK/prayer-times';
+
+  @override
+  String get privacyPolicy => 'الخصوصية والمصادر';
+
+  @override
+  String get anglesUnconfirmed => 'الزوايا غير مؤكدة من الجهة نفسها';
+
+  @override
+  String get noMinuteChanges => 'لا يوجد';
+
+  @override
+  String get sourcesTitle => 'مصدر الأوقات';
+
+  @override
+  String get sources =>
+      'لندن: جدول لندن الموحد لمواقيت الصلاة (مسجد شرق لندن)، بإذن منهم. السعودية: تقويم أم القرى، من مدينة الملك عبدالعزيز للعلوم والتقنية، بإذنها. وفي غيرهما تُحسب الأوقات على هذا الهاتف ويُذكر أنها محسوبة.';
+
+  @override
+  String prayerIn(String prayer) {
+    return '$prayer بعد';
+  }
+
+  @override
+  String get privacyUpdated => 'آخر تحديث: 2 ديسمبر 2026';
+
+  @override
+  String get privacyIntro =>
+      'مواقيت الصلاة تطبيق مجاني مفتوح المصدر. توضح هذه السياسة المعلومات التي يستخدمها التطبيق وسبب ذلك. وباختصار: لا نجمع أي معلومات شخصية.';
+
+  @override
+  String get privacyCollectTitle => 'المعلومات التي نجمعها';
+
+  @override
+  String get privacyCollect =>
+      'لا شيء. لا يوجد في التطبيق حساب ولا إعلانات ولا أدوات تحليل ولا تتبّع، ولا يرسل إلينا أي شيء عنك.';
+
+  @override
+  String get privacyLocationTitle => 'موقعك';
+
+  @override
+  String get privacyLocation =>
+      'إذا اخترت «استخدام موقعي» يطلب التطبيق من هاتفك موقعك التقريبي. ويُستخدم على هاتفك فقط، لإيجاد أقرب مدينة أو لحساب أوقات الصلاة، ولا يغادر هاتفك أبدًا. ويمكنك إيقاف الموقع في أي وقت من إعدادات هاتفك واختيار مدينة بدلًا منه.';
+
+  @override
+  String get privacyDeviceTitle => 'ما يُحفظ على هاتفك';
+
+  @override
+  String get privacyDevice =>
+      'تُحفظ إعداداتك والمكان الذي اخترته والجداول التي ينزّلها التطبيق على هاتفك، ليعمل التطبيق دون اتصال. وتُضبط تنبيهات الصلاة على هاتفك أيضًا.';
+
+  @override
+  String get privacyInternetTitle => 'استخدام الإنترنت';
+
+  @override
+  String get privacyInternet =>
+      'لتبقى الجداول محدّثة ينزّل التطبيق ملفات من موقعنا المستضاف على GitHub Pages ‏(m15uk.github.io). ومثل أي موقع، يستلم GitHub عنوان IP الخاص بك واسم الملف المطلوب، وهو يدل على المدينة المختارة. وتنطبق على ذلك سياسة الخصوصية لدى GitHub: docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
+
+  @override
+  String get privacyPermissionsTitle => 'الأذونات';
+
+  @override
+  String get privacyPermissions =>
+      'الموقع التقريبي، لخيار «استخدام موقعي» فقط. الإشعارات والمنبّهات، لتنبيهات الصلاة في وقتها، وتُضبط من جديد بعد إعادة تشغيل الهاتف. الوصول إلى «عدم الإزعاج» والتنبيه بملء الشاشة، فقط إذا شغّلتهما. والإنترنت، لتنزيل الجداول. ويمكنك رفض أي منها أو سحبه من إعدادات هاتفك.';
+
+  @override
+  String get privacySharingTitle => 'المشاركة';
+
+  @override
+  String get privacySharing =>
+      'لا نبيع أي معلومات ولا نؤجّرها ولا نشاركها. ولا يحتوي التطبيق على أي شيفرة للإعلانات أو التحليل.';
+
+  @override
+  String get privacyChildrenTitle => 'الأطفال';
+
+  @override
+  String get privacyChildren =>
+      'التطبيق مناسب لجميع الأعمار، ولا يجمع أي معلومات من أي أحد، بمن فيهم الأطفال.';
+
+  @override
+  String get privacyDeleteTitle => 'حذف معلوماتك';
+
+  @override
+  String get privacyDelete =>
+      'امسح بيانات التطبيق أو احذفه، فيُحذف كل ما حفظه على هاتفك.';
+
+  @override
+  String get privacyChangesTitle => 'التغييرات على هذه السياسة';
+
+  @override
+  String get privacyChanges =>
+      'إذا تغيّرت هذه السياسة فستظهر النسخة الجديدة هنا بتاريخ جديد.';
+
+  @override
+  String get privacyContactTitle => 'التواصل';
+
+  @override
+  String get privacyContact =>
+      'لأي سؤال عن هذه السياسة افتح بلاغًا على github.com/M15UK/prayer-times/issues';
 }

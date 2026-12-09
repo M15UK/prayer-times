@@ -40,37 +40,33 @@ void main() {
     );
   });
 
-  test('says calculated times are calculated, with the method', () {
+  test('names the method of calculated times, never a source', () {
     expect(
       sourceLine(from('calculated-muslimWorldLeague'), english),
-      'Source: Calculated on this phone (Muslim World League method)',
+      'Method: Muslim World League',
     );
     expect(
       sourceLine(from('calculated-ummAlQura'), english),
-      'Source: Calculated on this phone (Umm al-Qura method)',
+      'Method: Umm al-Qura',
     );
   });
 
-  test('still says calculated for a method it does not know', () {
+  test('still names a method it does not know', () {
     expect(
       sourceLine(from('calculated-someNewMethod'), english),
-      'Source: Calculated on this phone',
+      'Method: someNewMethod',
     );
   });
 
   test('names every method the user can choose, in both languages', () {
     expect(
       sourceLine(from('calculated-northAmerica'), english),
-      'Source: Calculated on this phone (ISNA method)',
+      'Method: ISNA',
     );
-    expect(
-      sourceLine(from('calculated-custom'), english),
-      'Source: Calculated on this phone (Custom method)',
-    );
+    expect(sourceLine(from('calculated-custom'), english), 'Method: Custom');
     expect(
       sourceLine(from('calculated-northAmerica'), arabic),
-      'المصدر: محسوبة على هذا الجهاز (طريقة الجمعية الإسلامية لأمريكا '
-      'الشمالية)',
+      'الطريقة: الجمعية الإسلامية لأمريكا الشمالية',
     );
   });
 
@@ -101,7 +97,7 @@ void main() {
       );
     });
 
-    test('still say when they were calculated', () {
+    test('name the method of calculated times', () {
       final adjusted = adjustTimetable(
         Timetable(
           sourceId: 'calculated-muslimWorldLeague',
@@ -114,8 +110,8 @@ void main() {
 
       expect(
         sourceLine(adjusted, english),
-        'Adjusted: Asr ${signed('+1')} min from Calculated on this phone '
-        '(Muslim World League method)',
+        'Adjusted: Asr ${signed('+1')} min from the Muslim World League '
+        'method',
       );
     });
   });

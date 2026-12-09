@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- alert_text_shade.xml for Arabic, where the words sit on the right. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners
+        android:bottomRightRadius="16dp"
+        android:topRightRadius="16dp" />
+    <gradient
+        android:angle="180"
+        android:endColor="#00000000"
+        android:startColor="#33000000" />
+</shape>

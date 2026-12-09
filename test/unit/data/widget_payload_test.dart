@@ -76,23 +76,20 @@ void main() {
     );
   });
 
-  test("gives a fixed colour's widget colours", () {
-    final payload = widgetPayload(
-      times: (timetable: sampleTimetable(), place: london),
-      now: lunchtime,
-      asr: AsrMethod.standard,
-      text: english,
-      colour: AppColour.blue,
-    );
-    final colours = AppColour.blue.widgetColours!;
+  test("leaves the widgets' own colours for Sky and Warm, until the widgets "
+      'get the styles too', () {
+    for (final colour in [AppColour.sky, AppColour.warm]) {
+      final payload = widgetPayload(
+        times: (timetable: sampleTimetable(), place: london),
+        now: lunchtime,
+        asr: AsrMethod.standard,
+        text: english,
+        colour: colour,
+      );
 
-    expect(payload['colours'], {
-      'card': colours.card,
-      'pill': colours.pill,
-      'onPill': colours.onPill,
-      'icon': colours.icon,
-    });
-    expect(payload.containsKey('wallpaper'), isFalse);
+      expect(payload.containsKey('colours'), isFalse);
+      expect(payload.containsKey('wallpaper'), isFalse);
+    }
   });
 
   test('uses the Hanafi Asr time when chosen', () {
@@ -125,7 +122,7 @@ void main() {
     expect(payload['calculated'], 'Adjusted');
   });
 
-  test('marks calculated times that are adjusted with both', () {
+  test('marks calculated times that are adjusted only as adjusted', () {
     final calculated = calculateTimetable(
       latitude: 53.4808,
       longitude: -2.2426,
@@ -144,10 +141,10 @@ void main() {
       text: english,
     );
 
-    expect(payload['calculated'], 'Calculated · Adjusted');
+    expect(payload['calculated'], 'Adjusted');
   });
 
-  test('says when the times are calculated, for your own location, and '
+  test('names your own location for calculated times, with no mark, and '
       'covers $widgetDays days', () {
     final calculated = calculateTimetable(
       latitude: 53.4808,
@@ -165,8 +162,7 @@ void main() {
     );
 
     expect(payload['place'], 'Your location');
-    // The widgets show this mark whenever the times aren't official.
-    expect(payload['calculated'], 'Calculated');
+    expect(payload['calculated'], '');
     expect(payload['days'], hasLength(widgetDays));
   });
 
@@ -222,8 +218,9 @@ void main() {
     expect(payload['place'], 'الرياض');
     expect(payload['calculated'], '');
     expect(payload['openApp'], 'افتح التطبيق لتحديث المواقيت');
-    expect(today['date'], contains('أكتوبر'));
-    expect(today['hijri'], '14 جمادى الأولى');
+    // Arabic numerals, as in the app.
+    expect(today['date'], contains('٢٥ أكتوبر'));
+    expect(today['hijri'], '١٤ جمادى الأولى');
     expect(firstRows(payload).first['name'], 'الفجر');
   });
 }

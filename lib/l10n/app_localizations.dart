@@ -176,12 +176,6 @@ abstract class AppLocalizations {
   /// **'Use my location'**
   String get useMyLocation;
 
-  /// No description provided for @useMyLocationHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Official or calculated times for where you are, as set in Prayer calculation'**
-  String get useMyLocationHint;
-
   /// No description provided for @searchPlaces.
   ///
   /// In en, this message translates to:
@@ -254,23 +248,11 @@ abstract class AppLocalizations {
   /// **'Standard (Shafi\'i, Maliki, Hanbali)'**
   String get asrStandard;
 
-  /// No description provided for @asrStandardHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The earlier Asr time'**
-  String get asrStandardHint;
-
   /// No description provided for @asrHanafiOption.
   ///
   /// In en, this message translates to:
   /// **'Hanafi'**
   String get asrHanafiOption;
-
-  /// No description provided for @asrHanafiHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The later Asr time'**
-  String get asrHanafiHint;
 
   /// Countdown to the next prayer.
   ///
@@ -284,16 +266,22 @@ abstract class AppLocalizations {
   /// **'Source: {name}'**
   String source(String name);
 
-  /// Source label for calculated times, with the method's name. Must always say they are calculated.
+  /// Shown instead of a source for times worked out on the phone: the calculation method, never an official source.
   ///
   /// In en, this message translates to:
-  /// **'Calculated on this phone ({method} method)'**
-  String calculatedWith(String method);
+  /// **'Method: {method}'**
+  String methodSource(String method);
 
-  /// A calculation method's name, as listed and inside calculatedWith; method is its id.
+  /// Calculated times' origin inside adjustedFrom.
   ///
   /// In en, this message translates to:
-  /// **'{method, select, algerian{Algerian} dubai{Dubai} egyptian{Egyptian} france{French UOIF} gulfRegion{Gulf} indonesian{Indonesian} jafari{Jafari} jordan{Jordanian} karachi{Karachi} kuwait{Kuwaiti} moonsightingCommittee{Moonsighting Committee} morocco{Moroccan} muslimWorldLeague{Muslim World League} northAmerica{ISNA} portugal{Portuguese} qatar{Qatari} russia{Russian} singapore{Singapore} tehran{Tehran} tunisia{Tunisian} turkiye{Turkish Diyanet} ummAlQura{Umm al-Qura} custom{Custom} other{}}'**
+  /// **'the {method} method'**
+  String methodNamed(String method);
+
+  /// A calculation method's name, as listed and inside methodSource; method is its id.
+  ///
+  /// In en, this message translates to:
+  /// **'{method, select, algerian{Algerian} chechnya{Chechen Republic Muftiate} dubai{Dubai} egyptian{Egyptian} france{French UOIF} gulfRegion{Gulf} indonesian{Indonesian} iraqSunniEndowment{Sunni Endowment Office, Iraq} jakim{JAKIM, Malaysia} jordan{Jordanian} karachi{Karachi} kurdistan{Kurdistan Region Ministry of Endowments} kuwait{Kuwaiti} moonsightingCommittee{Moonsighting Committee} morocco{Moroccan} muslimWorldLeague{Muslim World League} northAmerica{ISNA} portugal{Portuguese} qatar{Qatari} russia{Russian} russiaDumRf{Russian Federation Muftiate (DUM RF)} singapore{Singapore} tatarstan{Tatarstan Muftiate} tunisia{Tunisian} turkishCalendar{Traditional Turkish calendar} turkiye{Turkish Diyanet} ummAlQura{Umm al-Qura} custom{Custom} other{}}'**
   String methodName(String method);
 
   /// Source label for times the user moved by some minutes. Must always say they are adjusted.
@@ -326,12 +314,6 @@ abstract class AppLocalizations {
   /// **'Your minute changes put the prayer times out of order. Please change them.'**
   String get timesOutOfOrder;
 
-  /// No description provided for @calculated.
-  ///
-  /// In en, this message translates to:
-  /// **'Calculated on this phone'**
-  String get calculated;
-
   /// No description provided for @hijriDate.
   ///
   /// In en, this message translates to:
@@ -343,6 +325,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{month, select, m1{Muharram} m2{Safar} m3{Rabi al-Awwal} m4{Rabi al-Thani} m5{Jumada al-Ula} m6{Jumada al-Akhirah} m7{Rajab} m8{Sha\'ban} m9{Ramadan} m10{Shawwal} m11{Dhu al-Qa\'dah} m12{Dhu al-Hijjah} other{}}'**
   String hijriMonth(String month);
+
+  /// Joins two short pieces on one line: today's date and its Hijri date, or an alert's time and place. Arabic uses a comma, as a dot beside Arabic numerals reads as a zero.
+  ///
+  /// In en, this message translates to:
+  /// **' · '**
+  String get pairSeparator;
 
   /// No description provided for @ummAlQuraCalendar.
   ///
@@ -367,12 +355,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prayer alerts'**
   String get prayerAlerts;
-
-  /// No description provided for @prayerAlertsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'A notification when each of the five prayers starts'**
-  String get prayerAlertsHint;
 
   /// No description provided for @exactAlarmExplain.
   ///
@@ -410,12 +392,6 @@ abstract class AppLocalizations {
   /// **'Open the app to update the times'**
   String get widgetOpenApp;
 
-  /// No description provided for @calculatedMark.
-  ///
-  /// In en, this message translates to:
-  /// **'Calculated'**
-  String get calculatedMark;
-
   /// Short Hijri month name for the widgets; month is m1 to m12.
   ///
   /// In en, this message translates to:
@@ -439,12 +415,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Display'**
   String get display;
-
-  /// No description provided for @displayHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme, colour, time format and times shown'**
-  String get displayHint;
 
   /// No description provided for @theme.
   ///
@@ -473,62 +443,44 @@ abstract class AppLocalizations {
   /// No description provided for @colour.
   ///
   /// In en, this message translates to:
-  /// **'Colour'**
+  /// **'Style'**
   String get colour;
 
-  /// No description provided for @colourTeal.
+  /// No description provided for @colourSky.
   ///
   /// In en, this message translates to:
-  /// **'Teal'**
-  String get colourTeal;
+  /// **'Plain sky'**
+  String get colourSky;
 
-  /// No description provided for @colourBlue.
+  /// No description provided for @colourValley.
   ///
   /// In en, this message translates to:
-  /// **'Blue'**
-  String get colourBlue;
+  /// **'Valley'**
+  String get colourValley;
 
-  /// No description provided for @colourGreen.
+  /// No description provided for @colourRiyadh.
   ///
   /// In en, this message translates to:
-  /// **'Green'**
-  String get colourGreen;
+  /// **'Riyadh'**
+  String get colourRiyadh;
 
-  /// No description provided for @colourPurple.
+  /// No description provided for @colourAlGhat.
   ///
   /// In en, this message translates to:
-  /// **'Purple'**
-  String get colourPurple;
+  /// **'Al Ghat'**
+  String get colourAlGhat;
 
-  /// No description provided for @colourAmber.
+  /// No description provided for @colourWarm.
   ///
   /// In en, this message translates to:
-  /// **'Amber'**
-  String get colourAmber;
+  /// **'Warm'**
+  String get colourWarm;
 
   /// No description provided for @colourWallpaper.
   ///
   /// In en, this message translates to:
   /// **'Wallpaper colours'**
   String get colourWallpaper;
-
-  /// No description provided for @colourWallpaperHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Android 12 and newer; other phones show teal'**
-  String get colourWallpaperHint;
-
-  /// No description provided for @colourHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Widgets change colour on Android 12 and newer'**
-  String get colourHint;
-
-  /// No description provided for @asPhoneClockHint.
-  ///
-  /// In en, this message translates to:
-  /// **'A change on the phone shows when the app next starts'**
-  String get asPhoneClockHint;
 
   /// No description provided for @timeFormat.
   ///
@@ -554,41 +506,11 @@ abstract class AppLocalizations {
   /// **'Times shown'**
   String get timesShown;
 
-  /// No description provided for @timesShownHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Hidden times are still counted down to, and their alerts still come.'**
-  String get timesShownHint;
-
   /// No description provided for @prayerCalculation.
   ///
   /// In en, this message translates to:
   /// **'Prayer calculation'**
   String get prayerCalculation;
-
-  /// No description provided for @prayerCalculationHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Method, Asr, high latitudes and minute changes'**
-  String get prayerCalculationHint;
-
-  /// No description provided for @officialFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Official timetables first'**
-  String get officialFirst;
-
-  /// No description provided for @officialFirstOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Official times where there\'s one (London, Saudi Arabia); your method everywhere else'**
-  String get officialFirstOn;
-
-  /// No description provided for @officialFirstOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Your method everywhere, always labelled Calculated'**
-  String get officialFirstOff;
 
   /// No description provided for @method.
   ///
@@ -605,7 +527,7 @@ abstract class AppLocalizations {
   /// No description provided for @methodAutomaticHint.
   ///
   /// In en, this message translates to:
-  /// **'Umm al-Qura in Saudi Arabia, Muslim World League elsewhere'**
+  /// **'Official times where available'**
   String get methodAutomaticHint;
 
   /// No description provided for @angleOf.
@@ -632,12 +554,6 @@ abstract class AppLocalizations {
   /// **'Custom angles'**
   String get customAngles;
 
-  /// No description provided for @customAnglesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'How far the sun is below the horizon at each time'**
-  String get customAnglesHint;
-
   /// No description provided for @byAngle.
   ///
   /// In en, this message translates to:
@@ -662,29 +578,11 @@ abstract class AppLocalizations {
   /// **'High-latitude rule'**
   String get highLatitude;
 
-  /// No description provided for @highLatitudeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'For places far from the equator, where the sky doesn\'t get dark enough, such as UK summers'**
-  String get highLatitudeHint;
-
-  /// No description provided for @highLatitudeAutomaticHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Seventh of the night beyond 48°, middle of the night nearer the equator'**
-  String get highLatitudeAutomaticHint;
-
   /// No description provided for @middleOfTheNight.
   ///
   /// In en, this message translates to:
   /// **'Middle of the night'**
   String get middleOfTheNight;
-
-  /// No description provided for @middleOfTheNightHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Not for UK summers: Isha would fall after midnight'**
-  String get middleOfTheNightHint;
 
   /// No description provided for @seventhOfTheNight.
   ///
@@ -704,12 +602,6 @@ abstract class AppLocalizations {
   /// **'Minute changes'**
   String get minuteChanges;
 
-  /// No description provided for @minuteChangesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Move a time earlier or later, by up to {max} minutes. Changed times are labelled Adjusted.'**
-  String minuteChangesHint(int max);
-
   /// No description provided for @minutesValue.
   ///
   /// In en, this message translates to:
@@ -728,18 +620,6 @@ abstract class AppLocalizations {
   /// **'Increase {name}'**
   String increase(String name);
 
-  /// The prayer whose time is running now.
-  ///
-  /// In en, this message translates to:
-  /// **'Now: {prayer}'**
-  String nowPrayer(String prayer);
-
-  /// No description provided for @nowUntil.
-  ///
-  /// In en, this message translates to:
-  /// **'until {time} · {left} left'**
-  String nowUntil(String time, String left);
-
   /// When a prayer's time ends, under its start time.
   ///
   /// In en, this message translates to:
@@ -749,20 +629,8 @@ abstract class AppLocalizations {
   /// Isha's end, which is worked out (not from the source), so it says what it is.
   ///
   /// In en, this message translates to:
-  /// **'{time} (Islamic midnight)'**
+  /// **'{time} (midnight)'**
   String atMidnight(String time);
-
-  /// Shown from Islamic midnight until Fajr, instead of a current prayer.
-  ///
-  /// In en, this message translates to:
-  /// **'Isha\'s preferred time ended at midnight. Many scholars allow it until Fajr.'**
-  String get ishaPreferredOver;
-
-  /// Under the times table. Must say midnight is worked out.
-  ///
-  /// In en, this message translates to:
-  /// **'Isha\'s time ends at Islamic midnight, worked out from Maghrib and Fajr; many scholars allow it until Fajr.'**
-  String get ishaEndsNote;
 
   /// Heading over Imsak, the forbidden times and the night times. Must say they are worked out, not the source's.
   ///
@@ -770,23 +638,11 @@ abstract class AppLocalizations {
   /// **'Worked out from these times'**
   String get workedOut;
 
-  /// No description provided for @workedOutHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Not published by the source. Scholars differ on Imsak and on how long the forbidden times last.'**
-  String get workedOutHint;
-
   /// A precaution only: the fast itself starts at Fajr.
   ///
   /// In en, this message translates to:
   /// **'Imsak (precaution)'**
   String get imsak;
-
-  /// No description provided for @imsakHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The fast starts at Fajr'**
-  String get imsakHint;
 
   /// The last time to eat before a fast: Fajr.
   ///
@@ -833,7 +689,7 @@ abstract class AppLocalizations {
   /// No description provided for @islamicMidnight.
   ///
   /// In en, this message translates to:
-  /// **'Islamic midnight'**
+  /// **'Midnight'**
   String get islamicMidnight;
 
   /// No description provided for @lastThird.
@@ -884,18 +740,6 @@ abstract class AppLocalizations {
   /// **'Prayer reminders'**
   String get channelReminder;
 
-  /// No description provided for @alertSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Alert settings'**
-  String get alertSettings;
-
-  /// No description provided for @alertSettingsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Sound, reminders, Snooze, Do Not Disturb and full screen'**
-  String get alertSettingsHint;
-
   /// No description provided for @alertSound.
   ///
   /// In en, this message translates to:
@@ -938,12 +782,6 @@ abstract class AppLocalizations {
   /// **'Do Not Disturb at prayer'**
   String get dndAtPrayer;
 
-  /// No description provided for @dndHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Silences the phone after each prayer starts. Your own Do Not Disturb is never undone.'**
-  String get dndHint;
-
   /// No description provided for @dndFor.
   ///
   /// In en, this message translates to:
@@ -962,17 +800,209 @@ abstract class AppLocalizations {
   /// **'Full-screen alert'**
   String get fullScreenAlert;
 
-  /// No description provided for @fullScreenHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Over the lock screen, where Android allows it'**
-  String get fullScreenHint;
-
   /// No description provided for @fullScreenRefused.
   ///
   /// In en, this message translates to:
   /// **'Android didn\'t allow full-screen alerts. You\'ll still get the normal alert.'**
   String get fullScreenRefused;
+
+  /// Top tab: today's times.
+  ///
+  /// In en, this message translates to:
+  /// **'Times'**
+  String get tabTimes;
+
+  /// Top tab: the prayer alerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get tabAlerts;
+
+  /// Under a prayer's times: its congregation time.
+  ///
+  /// In en, this message translates to:
+  /// **'Jama\'ah {time}'**
+  String jamaahAt(String time);
+
+  /// No description provided for @shareApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the app'**
+  String get shareApp;
+
+  /// Sent through the phone's share sheet. Keep the link as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Times: official timetables in London and Saudi Arabia, and clearly labelled calculated times elsewhere. In English and Arabic. https://github.com/M15UK/prayer-times'**
+  String get shareMessage;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and sources'**
+  String get privacyPolicy;
+
+  /// Ends a method's hint in the method list when the organisation has not published its angles (see docs/sources.md).
+  ///
+  /// In en, this message translates to:
+  /// **'angles not confirmed by the organisation'**
+  String get anglesUnconfirmed;
+
+  /// No description provided for @noMinuteChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get noMinuteChanges;
+
+  /// No description provided for @sourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the times come from'**
+  String get sourcesTitle;
+
+  /// Full credits as agreed with London Unified and KACST. Keep the names exact.
+  ///
+  /// In en, this message translates to:
+  /// **'London: London Unified Prayer Timetable (East London Mosque), used with their permission. Saudi Arabia: Umm al-Qura Calendar, by King Abdulaziz City for Science and Technology (KACST), used with its permission. Anywhere else, the times are worked out on this phone and labelled Calculated.'**
+  String get sources;
+
+  /// Over the countdown in the top card, so it reads as a sentence: Asr in 2:08:00.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} in'**
+  String prayerIn(String prayer);
+
+  /// Top of the privacy policy. Update the date whenever the policy changes, here and in docs/privacy.md.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated 2 December 2026'**
+  String get privacyUpdated;
+
+  /// No description provided for @privacyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Times is a free, open source app. This policy explains what information the app uses and why. In short, we don\'t collect any personal information.'**
+  String get privacyIntro;
+
+  /// No description provided for @privacyCollectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Information we collect'**
+  String get privacyCollectTitle;
+
+  /// No description provided for @privacyCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'None. The app has no account, no ads, no analytics and no tracking, and it never sends us anything about you.'**
+  String get privacyCollect;
+
+  /// No description provided for @privacyLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location'**
+  String get privacyLocationTitle;
+
+  /// No description provided for @privacyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'If you choose \"Use my location\", the app asks your phone for your approximate location. It\'s used only on your phone, to find the nearest city or work out the prayer times, and it never leaves your phone. You can turn location off at any time in your phone\'s settings and choose a city instead.'**
+  String get privacyLocation;
+
+  /// No description provided for @privacyDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Information kept on your phone'**
+  String get privacyDeviceTitle;
+
+  /// No description provided for @privacyDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your settings, your chosen place and the timetables the app downloads are saved on your phone, so the app works offline. Prayer alerts are set on your phone too.'**
+  String get privacyDevice;
+
+  /// No description provided for @privacyInternetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet use'**
+  String get privacyInternetTitle;
+
+  /// No description provided for @privacyInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'To keep timetables up to date, the app downloads files from our website, hosted on GitHub Pages (m15uk.github.io). Like any website, GitHub receives your IP address and the name of the file requested, which shows the city chosen. GitHub\'s privacy statement covers this: docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'**
+  String get privacyInternet;
+
+  /// No description provided for @privacyPermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get privacyPermissionsTitle;
+
+  /// No description provided for @privacyPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate location, only for \"Use my location\". Notifications and alarms, for prayer alerts on time, set again after the phone restarts. Do Not Disturb access and full screen alerts, only if you turn them on. Internet, for timetable downloads. You can refuse or withdraw any of these in your phone\'s settings.'**
+  String get privacyPermissions;
+
+  /// No description provided for @privacySharingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing'**
+  String get privacySharingTitle;
+
+  /// No description provided for @privacySharing.
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t sell, rent or share any information. The app contains no advertising or analytics code.'**
+  String get privacySharing;
+
+  /// No description provided for @privacyChildrenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Children'**
+  String get privacyChildrenTitle;
+
+  /// No description provided for @privacyChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is suitable for all ages and collects no information from anyone, including children.'**
+  String get privacyChildren;
+
+  /// No description provided for @privacyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your information'**
+  String get privacyDeleteTitle;
+
+  /// No description provided for @privacyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the app\'s storage or uninstall the app, and everything it saved on your phone is deleted.'**
+  String get privacyDelete;
+
+  /// No description provided for @privacyChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to this policy'**
+  String get privacyChangesTitle;
+
+  /// No description provided for @privacyChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'If this policy changes, the new version will appear here with a new date.'**
+  String get privacyChanges;
+
+  /// No description provided for @privacyContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get privacyContactTitle;
+
+  /// No description provided for @privacyContact.
+  ///
+  /// In en, this message translates to:
+  /// **'For questions about this policy, open an issue at github.com/M15UK/prayer-times/issues'**
+  String get privacyContact;
 }
 
 class _AppLocalizationsDelegate

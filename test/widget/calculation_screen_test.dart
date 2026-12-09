@@ -52,19 +52,26 @@ void main() {
   bool isEnabled(WidgetTester tester, Finder iconButton) =>
       tester.widget<IconButton>(iconButton).onPressed != null;
 
-  testWidgets('switching official timetables off saves it and says what '
-      'happens', (tester) async {
+  /// Opens the page behind the row titled [row].
+  Future<void> openRow(WidgetTester tester, String row) async {
+    await tester.tap(find.text(row));
+    await finishTransition(tester);
+  }
+
+  testWidgets('choosing a method uses it everywhere; Automatic goes back to '
+      'official timetables first', (tester) async {
     final calculation = await pumpCalculation(tester);
-    expect(find.textContaining('your method everywhere else'), findsOneWidget);
 
-    await tester.tap(find.text('Official timetables first'));
+    await openRow(tester, 'Method');
+    await tester.tap(find.text('ISNA'));
     await tester.pump();
+    expect(calculation.current.officialFirst, isFalse);
+    expect(calculation.method.value, CalculatedMethod.northAmerica);
 
-    expect(calculation.officialFirst.value, isFalse);
-    expect(
-      find.text('Your method everywhere, always labelled Calculated'),
-      findsOneWidget,
-    );
+    await tester.tap(find.text('Automatic'));
+    await tester.pump();
+    expect(calculation.current.officialFirst, isTrue);
+    expect(calculation.method.value, isNull);
   });
 
   testWidgets('picks a method from the list, each with its angles', (
@@ -96,12 +103,13 @@ void main() {
       find.text('Fajr ${isolated('18.5°')}, Isha 90 min after sunset'),
       findsOneWidget,
     );
+    expect(find.text('Tehran'), findsNothing); // Sunni methods only
     expect(
       find.text(
-        'Fajr ${isolated('16°')}, Maghrib ${isolated('4°')}, '
-        'Isha ${isolated('14°')}',
+        'Fajr ${isolated('18°')}, Isha ${isolated('18°')}, angles not '
+        'confirmed by the organisation',
       ),
-      findsOneWidget,
+      findsOneWidget, // JAKIM
     );
     await tester.tap(find.text('ISNA'));
     await tester.pump();
@@ -134,22 +142,28 @@ void main() {
   group('custom angles', () {
     final customAngles = find.byKey(const Key('customAngles'));
 
-    Future<CalculationSettings> pumpCustom(WidgetTester tester) =>
-        pumpCalculation(
-          tester,
-          calculation: CalculationSettings(
-            method: ValueNotifier(CalculatedMethod.custom),
-          ),
-        );
+    /// The Custom method's angles page, opened from the method list.
+    Future<CalculationSettings> pumpCustom(WidgetTester tester) async {
+      final calculation = await pumpCalculation(
+        tester,
+        calculation: CalculationSettings(
+          method: ValueNotifier(CalculatedMethod.custom),
+        ),
+      );
+      await openRow(tester, 'Method');
+      await tester.tap(find.byTooltip('Custom angles'));
+      await finishTransition(tester);
+      return calculation;
+    }
 
-    testWidgets('show only for the Custom method', (tester) async {
-      final calculation = await pumpCalculation(tester);
-      expect(find.text('Custom angles'), findsNothing);
+    testWidgets("open from the Custom card's gear", (tester) async {
+      await pumpCalculation(tester);
 
-      calculation.method.value = CalculatedMethod.custom;
-      await tester.pump();
+      await openRow(tester, 'Method');
+      await tester.tap(find.byTooltip('Custom angles'));
+      await finishTransition(tester);
 
-      expect(find.text('Custom angles'), findsOneWidget);
+      expect(customAngles, findsOneWidget);
     });
 
     testWidgets('change Fajr by half a degree, within the limits', (
@@ -187,6 +201,9 @@ void main() {
           )),
         ),
       );
+      await openRow(tester, 'Method');
+      await tester.tap(find.byTooltip('Custom angles'));
+      await finishTransition(tester);
 
       await tester.tap(button('Decrease Fajr', section: customAngles));
       await tester.pump();
@@ -223,10 +240,7 @@ void main() {
 
   testWidgets('chooses the high-latitude rule', (tester) async {
     final calculation = await pumpCalculation(tester);
-    expect(
-      find.text('Not for UK summers: Isha would fall after midnight'),
-      findsOneWidget,
-    );
+    await openRow(tester, 'High-latitude rule');
 
     await tester.tap(find.text('Twilight angle'));
     await tester.pump();
@@ -236,6 +250,7 @@ void main() {
 
   testWidgets('chooses the Asr time here', (tester) async {
     await pumpCalculation(tester);
+    await openRow(tester, 'Asr time');
 
     await tester.tap(find.text('Hanafi'));
     await tester.pump();
@@ -250,6 +265,7 @@ void main() {
       tester,
     ) async {
       final calculation = await pumpCalculation(tester);
+      await openRow(tester, 'Minute changes');
 
       await tester.tap(button('Increase Fajr', section: minuteChanges));
       await tester.pump();
@@ -271,6 +287,7 @@ void main() {
           minutes: ValueNotifier(const {Prayer.asr: 1}),
         ),
       );
+      await openRow(tester, 'Minute changes');
 
       await tester.tap(button('Decrease Asr', section: minuteChanges));
       await tester.pump();
@@ -288,6 +305,7 @@ void main() {
           }),
         ),
       );
+      await openRow(tester, 'Minute changes');
 
       expect(
         isEnabled(tester, button('Increase Fajr', section: minuteChanges)),
@@ -308,6 +326,6 @@ void main() {
     await pumpCalculation(tester, locale: const Locale('ar'));
 
     expect(find.text('حساب أوقات الصلاة'), findsOneWidget);
-    expect(find.text('الجداول الرسمية أولًا'), findsOneWidget);
+    expect(find.text('الطريقة'), findsOneWidget);
   });
 }

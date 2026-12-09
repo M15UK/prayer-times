@@ -3,6 +3,8 @@ import 'dart:developer' show log;
 import 'dart:io';
 
 import 'package:dynamic_color/dynamic_color.dart';
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -21,6 +23,7 @@ import 'package:prayer_times/data/place_times.dart';
 import 'package:prayer_times/data/prayer_alerts.dart';
 import 'package:prayer_times/data/saved_place.dart';
 import 'package:prayer_times/data/saved_setting.dart';
+import 'package:prayer_times/data/share_channel.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/data/timetable_repository.dart';
 import 'package:prayer_times/data/widget_channel.dart';
@@ -34,6 +37,12 @@ import 'package:prayer_times/screens/home_screen.dart';
 Future<void> main() async {
   // Plugins (like the storage folder lookup) need Flutter started first.
   WidgetsFlutterBinding.ensureInitialized();
+  // The font's licence must travel with it: list it with the others.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Readex Pro',
+    ], await rootBundle.loadString('assets/fonts/readex_pro/OFL.txt'));
+  });
   // Time zone rules (clock changes) for every place, past and future.
   tzdata.initializeTimeZones();
   // The app's private folder, kept until the app is uninstalled.
@@ -100,6 +109,7 @@ Future<void> main() async {
       calculation: calculation,
       alertSettings: AlertSettings.saved(storage),
       replaceDnd: replaceDndWindows,
+      share: shareText,
       navigatorKey: _navigator,
       openedWith: openedWith,
     ),
@@ -124,6 +134,7 @@ class PrayerTimesApp extends StatelessWidget {
     required this.alertSettings,
     this.publishWidgets = noWidgets,
     this.replaceDnd = noDnd,
+    this.share = noShare,
     this.isFirstLaunch = false,
     this.navigatorKey,
     this.openedWith,
@@ -161,6 +172,9 @@ class PrayerTimesApp extends StatelessWidget {
 
   /// Hands Android the times to switch Do Not Disturb on and off.
   final Future<void> Function(List<DndWindow> windows) replaceDnd;
+
+  /// Opens the phone's share sheet with a message.
+  final Future<void> Function(String text) share;
 
   /// The app's page stack, for alerts that open their own page.
   final GlobalKey<NavigatorState>? navigatorKey;
@@ -203,6 +217,10 @@ class PrayerTimesApp extends StatelessWidget {
           ),
           // System: the phone's own light/dark setting picks between them.
           themeMode: display.themeMode.value,
+          // The phone's Bold Text setting reaches the Arabic font too.
+          builder: (context, child) => MediaQuery.boldTextOf(context)
+              ? Theme(data: withBoldText(Theme.of(context)), child: child!)
+              : child!,
           // Started by a full-screen alert: its page on top from the first
           // frame, so the home screen is never shown over the lock screen.
           // (Flutter takes either a home page or a list of first pages.)
@@ -235,5 +253,6 @@ class PrayerTimesApp extends StatelessWidget {
     calculation: calculation,
     alertSettings: alertSettings,
     replaceDnd: replaceDnd,
+    share: share,
   );
 }

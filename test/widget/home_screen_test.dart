@@ -9,6 +9,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'package:prayer_times/data/adjusted_timetable.dart';
 import 'package:prayer_times/data/alert_settings.dart';
+import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/clock_format.dart';
@@ -22,8 +23,13 @@ import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/data/widget_publisher.dart';
 import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
+import 'package:prayer_times/screens/app_theme.dart';
+import 'package:prayer_times/screens/clock_text.dart';
 import 'package:prayer_times/screens/home_screen.dart';
-import 'package:prayer_times/screens/times_table.dart';
+import 'package:prayer_times/screens/next_prayer_card.dart';
+import 'package:prayer_times/screens/schedule_list.dart';
+import 'package:prayer_times/screens/sky_painting.dart';
+import 'package:prayer_times/screens/top_tabs.dart';
 
 import '../unit/data/sample_places.dart';
 import '../unit/data/sample_timetable.dart';
@@ -57,10 +63,14 @@ Future<void> pumpHome(
   bool phoneIs24Hour = true,
   DateTime? now,
   Locale locale = const Locale('en'),
-}) async {
+  ThemeData? theme,
   // A tall, phone-like screen, so the whole page is built without scrolling.
-  tester.view.physicalSize = const Size(800, 1600);
+  Size screen = const Size(800, 1600),
+  double statusBar = 0,
+}) async {
+  tester.view.physicalSize = screen;
   tester.view.devicePixelRatio = 1;
+  tester.view.padding = FakeViewPadding(top: statusBar);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     // The phone's 12/24-hour setting, as the screens read it. (The test
@@ -69,6 +79,7 @@ Future<void> pumpHome(
       data: MediaQueryData.fromView(tester.view)
           .copyWith(alwaysUse24HourFormat: phoneIs24Hour),
       child: MaterialApp(
+        theme: theme,
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -95,10 +106,21 @@ Future<void> pumpHome(
   await tester.pump();
 }
 
-/// [text] in the times table (the worked-out times can repeat a time, e.g.
-/// Suhoor ends at Fajr).
-Finder inTable(String text) =>
-    find.descendant(of: find.byType(TimesTable), matching: find.text(text));
+/// A row of today's times list showing [text], e.g. "05:04" in Fajr's
+/// "05:04–06:39" (the worked-out times can repeat a time, e.g. Suhoor ends
+/// at Fajr).
+Finder inTable(String text) => find.descendant(
+  of: find.byType(ScheduleList),
+  matching: find.byWidgetPredicate(
+    (widget) => switch (widget) {
+      TimeRange(:final label) ||
+      AlignedTime(:final label) => label.contains(text),
+      Text(:final data?) => data.contains(text),
+      Text(:final textSpan?) => textSpan.toPlainText().contains(text),
+      _ => false,
+    },
+  ),
+);
 
 /// Lets a page transition finish. (pumpAndSettle would wait forever: the
 /// countdown ticks every second, so the screen never settles.)
@@ -110,114 +132,255 @@ Future<void> finishTransition(WidgetTester tester) async {
 void main() {
   setUpAll(tzdata.initializeTimeZones);
 
-  testWidgets("shows today's times, dates and countdown, but not the source "
-      'of official times', (tester) async {
+  testWidgets("shows today's times from start to end, the dates, the next "
+      'prayer with its countdown, and the source under the place', (
+    tester,
+  ) async {
     await pumpHome(tester);
 
-    expect(find.text('London'), findsOneWidget); // the place button
-    expect(inTable('05:04'), findsOneWidget); // Fajr start
-    expect(find.text("Jama'ah"), findsOneWidget);
-    expect(find.text('19:30'), findsOneWidget); // Isha jama'ah
-    expect(find.text('14:17'), findsOneWidget); // Standard Asr
-    expect(find.text('14:57'), findsNothing); // Hanafi Asr only by choice
-    expect(find.text('Asr in 2:08:00'), findsOneWidget);
-    expect(find.text('Sunday 25 October 2026'), findsOneWidget);
-    expect(find.textContaining('14 Jumada al-Ula 1448 AH'), findsOneWidget);
+    expect(find.text('London'), findsOneWidget); // the place card
     expect(
       find.textContaining('London Unified Prayer Timetable'),
-      findsNothing,
+      findsOneWidget,
+    );
+    expect(inTable('05:04'), findsOneWidget); // Fajr until sunrise
+    expect(inTable('19:30'), findsOneWidget); // Isha jama'ah
+    expect(inTable('14:17'), findsOneWidget); // Standard Asr
+    expect(find.textContaining('14:57'), findsNothing); // Hanafi by choice
+    expect(find.byType(NextPrayerCard), findsOneWidget);
+    expect(find.text('2:08:00'), findsOneWidget);
+    expect(
+      find.text('Sun 25 Oct · 14 Jumada al-Ula'),
+      findsOneWidget, // both dates on one line
     );
   });
 
-  group('the prayer screen', () {
-    testWidgets('shows the prayer whose time it is, and the time left', (
-      tester,
-    ) async {
-      await pumpHome(tester); // 12:09: Dhuhr runs until Asr at 14:17
+  group('the two styles', () {
+    testWidgets('on Sky, the tabs and the countdown sit on the colour of the '
+        'sky at the prayer whose time it is', (tester) async {
+      final theme = appTheme(AppColour.sky, Brightness.light, null);
+      await pumpHome(tester, theme: theme); // 12:09: Dhuhr's time
+      final dhuhr = theme.extension<SkyColours>()!.at(Prayer.dhuhr);
 
-      expect(find.text('Now: Dhuhr'), findsOneWidget);
-      expect(find.text('until 14:17 · 2:08:00 left'), findsOneWidget);
-    });
-
-    testWidgets('says that Isha ends at Islamic midnight while it is now', (
-      tester,
-    ) async {
-      await pumpHome(tester, now: DateTime.utc(2026, 10, 25, 19));
-
-      expect(find.text('Now: Isha'), findsOneWidget);
+      expect(tester.widget<TopTabs>(find.byType(TopTabs)).field, dhuhr);
       expect(
-        find.text('until 22:57 (Islamic midnight) · 3:57:00 left'),
-        findsOneWidget,
+        tester.widget<NextPrayerCard>(find.byType(NextPrayerCard)).field,
+        dhuhr,
       );
     });
 
-    testWidgets('reads each start and end out together', (tester) async {
+    testWidgets('the other tabs leave the sky behind', (tester) async {
+      await pumpHome(
+        tester,
+        theme: appTheme(AppColour.sky, Brightness.light, null),
+      );
+
+      await tester.tap(find.byTooltip('Alerts'));
+      await tester.pump();
+
+      expect(tester.widget<TopTabs>(find.byType(TopTabs)).field, isNull);
+    });
+
+    testWidgets('Warm has no sky: the countdown is a plain card', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        theme: appTheme(AppColour.warm, Brightness.light, null),
+      );
+
+      expect(tester.widget<TopTabs>(find.byType(TopTabs)).field, isNull);
+      expect(
+        tester.widget<NextPrayerCard>(find.byType(NextPrayerCard)).field,
+        isNull,
+      );
+    });
+
+    testWidgets('on Valley, the Times tab sits on the valley painting all '
+        'day, with light words', (tester) async {
+      await pumpHome(
+        tester,
+        theme: appTheme(AppColour.valley, Brightness.light, null),
+      ); // lunchtime: Dhuhr
+      final picture = find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            // Decoded at screen size: the file sits inside a resize step.
+            switch (widget.image) {
+                  ResizeImage(:final imageProvider) => imageProvider,
+                  final image => image,
+                } ==
+                AssetImage(valleyPainting.asset),
+      );
+
+      expect(picture, findsOneWidget);
+      expect(
+        Theme.of(tester.element(find.byType(ScheduleList))).brightness,
+        Brightness.dark,
+      );
+    });
+
+    for (final (style, painting, what) in [
+      (AppColour.valley, valleyPainting, 'town'),
+      (AppColour.riyadh, riyadhPainting, 'skyline and palaces'),
+      (AppColour.alGhat, alGhatPainting, 'escarpment and palms'),
+    ]) {
+      testWidgets("on ${style.name}, your phone shows the painting's whole "
+          '$what under the countdown, clear of the times', (tester) async {
+        await pumpHome(
+          tester,
+          theme: appTheme(style, Brightness.light, null),
+          // The front screen of a Galaxy Fold, in logical pixels.
+          screen: const Size(411, 960),
+          statusBar: 39,
+        );
+        final picture = tester.getRect(find.byKey(paintingKey));
+        final top = picture.top + painting.subjectTop * picture.height;
+        final bottom = picture.top + painting.subjectBottom * picture.height;
+        final countdown = tester.getRect(
+          find.descendant(
+            of: find.byType(NextPrayerCard),
+            matching: find.byType(ClockText),
+          ),
+        );
+        final placeName = tester.getRect(
+          find
+              .descendant(
+                of: find.byType(ListTile).first,
+                matching: find.byType(Text),
+              )
+              .first,
+        );
+
+        expect(top, greaterThan(countdown.bottom));
+        expect(bottom, lessThan(placeName.top));
+        if (style == AppColour.valley) {
+          // The town a little under the countdown, not far down the page.
+          expect(top - countdown.bottom, inInclusiveRange(50, 80));
+        }
+      });
+    }
+
+    testWidgets('Plain sky has no painting, at any time: the countdown sits '
+        "on the sky's colour", (tester) async {
+      await pumpHome(
+        tester,
+        theme: appTheme(AppColour.sky, Brightness.light, null),
+        now: DateTime.utc(2026, 10, 25, 5, 30), // after Fajr
+      );
+
+      expect(find.byType(Image), findsNothing);
+      expect(
+        tester.widget<NextPrayerCard>(find.byType(NextPrayerCard)).field,
+        isNotNull,
+      );
+    });
+
+    testWidgets('every style lays out the times the same, straight on the '
+        'page: only the background and the countdown change', (tester) async {
+      for (final colour in AppColour.values) {
+        // A fresh app each time: one app would animate from style to style.
+        await tester.pumpWidget(const SizedBox());
+        await pumpHome(tester, theme: appTheme(colour, Brightness.light, null));
+
+        expect(find.byType(ScheduleList), findsOneWidget, reason: '$colour');
+        expect(
+          find.ancestor(
+            of: find.byType(ScheduleList),
+            matching: find.byType(Card),
+          ),
+          findsNothing,
+          reason: '$colour',
+        );
+      }
+    });
+
+    testWidgets('marks the prayers that have passed today', (tester) async {
+      await pumpHome(tester); // 12:09: Fajr and sunrise have passed
+
+      expect(tester.widget<ScheduleList>(find.byType(ScheduleList)).passed, {
+        Prayer.fajr,
+        Prayer.sunrise,
+      });
+    });
+  });
+
+  group('the prayer screen', () {
+    Finder inCard(String text) => find.descendant(
+      of: find.byType(NextPrayerCard),
+      matching: find.text(text),
+    );
+
+    testWidgets('the top card shows only the next prayer and the time left', (
+      tester,
+    ) async {
+      await pumpHome(tester); // 12:09: Asr starts at 14:17
+
+      expect(inCard('Asr in'), findsOneWidget);
+      expect(inCard('2:08:00'), findsOneWidget);
+      expect(find.textContaining('until'), findsNothing);
+    });
+
+    testWidgets('reads each row out as one', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpHome(tester);
 
       expect(
-        find.bySemanticsLabel(RegExp(r'^Start 05:04\nuntil 06:39$')),
+        find.bySemanticsLabel(RegExp(r"^Fajr\s+05:04\s+Jama'ah 05:24$")),
         findsOneWidget,
       );
       semantics.dispose();
     });
 
-    testWidgets('shows no current prayer between sunrise and Dhuhr', (
-      tester,
-    ) async {
-      await pumpHome(tester, now: DateTime.utc(2026, 10, 25, 9));
-
-      expect(find.textContaining('Now:'), findsNothing);
-      expect(find.text('Dhuhr in 2:50:00'), findsOneWidget);
-    });
-
-    testWidgets("says after midnight that Isha's preferred time is over", (
-      tester,
-    ) async {
+    testWidgets('after midnight, counts down to Fajr, with no note about '
+        'Isha', (tester) async {
       await pumpHome(tester, now: DateTime.utc(2026, 10, 25, 23, 30));
 
-      expect(
-        find.text(
-          "Isha's preferred time ended at midnight. Many scholars allow it "
-          'until Fajr.',
-        ),
-        findsOneWidget,
-      );
+      expect(inCard('Fajr in'), findsOneWidget);
+      expect(find.textContaining('Many scholars'), findsNothing);
     });
 
-    testWidgets('shows when each prayer ends', (tester) async {
-      await pumpHome(tester);
-
-      expect(inTable('until 06:39'), findsOneWidget); // Fajr, at sunrise
-      expect(inTable('until 14:17'), findsOneWidget); // Dhuhr, at Asr
-      expect(inTable('until 16:50'), findsOneWidget); // Asr, at Maghrib
-      expect(inTable('until 18:17'), findsOneWidget); // Maghrib, at Isha
-      // Isha's end is worked out, so it says what it is.
-      expect(inTable('until 22:57 (Islamic midnight)'), findsOneWidget);
-      expect(
-        find.text(
-          "Isha's time ends at Islamic midnight, worked out from Maghrib and "
-          'Fajr; many scholars allow it until Fajr.',
-        ),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('shows the worked-out times, and says they are worked out', (
+    testWidgets('shows when each prayer starts, without its end', (
       tester,
     ) async {
       await pumpHome(tester);
+
+      expect(inTable('05:04'), findsOneWidget); // Fajr
+      expect(inTable('11:50'), findsOneWidget); // Dhuhr
+      expect(inTable('14:17'), findsOneWidget); // Asr
+      expect(inTable('16:50'), findsOneWidget); // Maghrib
+      expect(inTable('18:17'), findsOneWidget); // Isha
+      expect(find.textContaining('05:04–'), findsNothing); // no end time
+      expect(find.textContaining('18:17–'), findsNothing);
+      expect(find.textContaining('Many scholars'), findsNothing);
+      expect(find.byIcon(Icons.info_outline), findsNothing); // no info button
+    });
+
+    testWidgets('shows midnight in the list, and the other worked-out times '
+        'only once ticked', (tester) async {
+      await pumpHome(tester);
+
+      expect(inTable('Midnight'), findsOneWidget);
+      expect(inTable('22:57'), findsWidgets);
+      expect(find.text('Imsak (precaution)'), findsNothing);
+      expect(find.text('Worked out from these times'), findsNothing);
+    });
+
+    testWidgets('shows the ticked worked-out times, and says they are worked '
+        'out', (tester) async {
+      await pumpHome(
+        tester,
+        display: DisplaySettings()..hiddenExtras.value = {},
+      );
 
       expect(find.text('Worked out from these times'), findsOneWidget);
       expect(find.text('Imsak (precaution)'), findsOneWidget);
       expect(find.text('04:54'), findsOneWidget);
-      expect(find.text('The fast starts at Fajr'), findsOneWidget);
       expect(find.text('Suhoor ends'), findsOneWidget);
       expect(find.text('06:39–06:54'), findsOneWidget); // after sunrise
       expect(find.text('11:45–11:50'), findsOneWidget); // before Dhuhr
       expect(find.text('16:30–16:50'), findsOneWidget); // before Maghrib
-      expect(find.text('Islamic midnight'), findsOneWidget);
-      expect(find.text('22:57'), findsOneWidget);
+      expect(find.text('Midnight'), findsOneWidget);
       expect(find.text('Last third of the night'), findsOneWidget);
       expect(find.text('01:00'), findsOneWidget);
     });
@@ -225,16 +388,20 @@ void main() {
     testWidgets('shows the worked-out times in 12-hour format when chosen', (
       tester,
     ) async {
-      await pumpHome(tester, phoneIs24Hour: false);
+      await pumpHome(
+        tester,
+        phoneIs24Hour: false,
+        display: DisplaySettings()..hiddenExtras.value = {},
+      );
 
       expect(find.text('4:54 AM'), findsOneWidget); // Imsak
       expect(find.text('6:39 AM–6:54 AM'), findsOneWidget);
     });
 
-    testWidgets('leaves out the worked-out times hidden on the Display page', (
+    testWidgets('leaves out the worked-out times that are not ticked', (
       tester,
     ) async {
-      final display = DisplaySettings();
+      final display = DisplaySettings()..hiddenExtras.value = {};
       await pumpHome(tester, display: display);
 
       display.hiddenExtras.value = {ExtraTime.imsak, ExtraTime.forbidden};
@@ -242,31 +409,67 @@ void main() {
 
       expect(find.text('Imsak (precaution)'), findsNothing);
       expect(find.text('06:39–06:54'), findsNothing);
-      expect(find.text('Islamic midnight'), findsOneWidget);
+      expect(find.text('Midnight'), findsOneWidget);
+    });
+
+    testWidgets('the sliders button chooses which times show', (tester) async {
+      final display = DisplaySettings();
+      await pumpHome(tester, display: display);
+
+      await tester.tap(find.byTooltip('Times shown'));
+      await finishTransition(tester);
+      await tester.tap(find.text('Imsak (precaution)'));
+      await tester.pump();
+
+      expect(display.hiddenExtras.value, isNot(contains(ExtraTime.imsak)));
     });
 
     testWidgets('speaks Arabic', (tester) async {
       await pumpHome(tester, locale: const Locale('ar'));
 
-      expect(find.text('الآن: الظهر'), findsOneWidget);
-      expect(find.text('منتصف الليل الشرعي'), findsOneWidget);
+      expect(inCard('العصر بعد'), findsOneWidget); // next: Asr
+      expect(find.text('منتصف الليل'), findsOneWidget);
+      // The two dates joined by an Arabic comma: a dot beside Arabic
+      // numerals reads as a zero (٠).
+      expect(find.textContaining('أكتوبر، ١٤ جمادى الأولى'), findsOneWidget);
+      expect(find.textContaining('·'), findsNothing);
     });
   });
+
+  for (final style in AppColour.values) {
+    testWidgets('every tab fits a narrow phone, in Arabic with 12-hour '
+        'times (${style.name})', (tester) async {
+      await pumpHome(
+        tester,
+        locale: const Locale('ar'),
+        phoneIs24Hour: false,
+        display: DisplaySettings()..hiddenExtras.value = {},
+        theme: appTheme(style, Brightness.dark, null),
+      );
+      tester.view.physicalSize = const Size(320, 1600); // a small phone
+      await tester.pump();
+
+      for (final tab in ['التنبيهات', 'الإعدادات', 'الأوقات']) {
+        await tester.tap(find.byTooltip(tab));
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: tab);
+      }
+    });
+  }
 
   group('display settings', () {
     testWidgets('shows 12-hour times when chosen, for screen readers too', (
       tester,
     ) async {
+      final semantics = tester.ensureSemantics();
       final display = DisplaySettings()..clock.value = ClockFormat.twelveHour;
       await pumpHome(tester, display: display);
 
-      expect(find.text('2:17 PM'), findsOneWidget); // Asr start
-      expect(find.text('3:15 PM'), findsOneWidget); // Asr jama'ah
-      expect(find.text('14:17'), findsNothing);
-      expect(
-        find.bySemanticsLabel(RegExp(r'^Start 2:17 PM\n')),
-        findsOneWidget,
-      );
+      expect(inTable('2:17 PM'), findsOneWidget); // Asr
+      expect(inTable('3:15 PM'), findsOneWidget); // Asr jama'ah
+      expect(find.textContaining('14:17'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp(r'^Asr\s+2:17 PM')), findsOneWidget);
+      semantics.dispose();
     });
 
     testWidgets("follows the phone's 12-hour setting until one is chosen", (
@@ -274,7 +477,7 @@ void main() {
     ) async {
       await pumpHome(tester, phoneIs24Hour: false);
 
-      expect(find.text('2:17 PM'), findsOneWidget);
+      expect(inTable('2:17 PM'), findsOneWidget);
     });
 
     testWidgets('writes the alerts in 12-hour time on a 12-hour phone', (
@@ -316,20 +519,14 @@ void main() {
       await pumpHome(tester, display: display);
 
       expect(find.text('Sunrise'), findsNothing);
-      expect(find.text('14:17'), findsNothing);
-      expect(find.text('Asr in 2:08:00'), findsOneWidget);
+      expect(inTable('14:17'), findsNothing);
+      expect(find.text('2:08:00'), findsOneWidget); // to Asr
       expect(inTable('05:04'), findsOneWidget); // Fajr still shown
     });
   });
 
-  testWidgets('shows the source of the times on screen in Settings', (
-    tester,
-  ) async {
+  testWidgets('names the source of the times under the place', (tester) async {
     await pumpHome(tester);
-
-    await tester.tap(find.byTooltip('Settings'));
-    await finishTransition(tester);
-
     expect(
       find.textContaining(
         'Source: ${String.fromCharCode(0x2068)}London Unified Prayer '
@@ -339,12 +536,29 @@ void main() {
     );
   });
 
+  for (final (locale, credit) in [
+    (const Locale('en'), 'Source: Umm al-Qura Calendar'),
+    (const Locale('ar'), 'المصدر: تقويم أم القرى'),
+  ]) {
+    testWidgets('credits the Umm al-Qura Calendar under the place '
+        '(${locale.languageCode})', (tester) async {
+      await pumpHome(
+        tester,
+        place: ValueNotifier(riyadh),
+        loadTimes: showing(sampleSaudiTimetable(), place: riyadh),
+        locale: locale,
+      );
+
+      expect(find.text(credit), findsOneWidget);
+    });
+  }
+
   testWidgets('shows the Hanafi Asr time when chosen', (tester) async {
     await pumpHome(tester, asr: AsrMethod.hanafi);
 
-    expect(find.text('14:57'), findsOneWidget);
-    expect(find.text('14:17'), findsNothing);
-    expect(find.text('Asr in 2:48:00'), findsOneWidget);
+    expect(inTable('14:57'), findsOneWidget);
+    expect(find.textContaining('14:17'), findsNothing);
+    expect(find.text('2:48:00'), findsOneWidget); // to the Hanafi Asr
     expect(find.textContaining('only publishes the standard'), findsNothing);
   });
 
@@ -357,13 +571,17 @@ void main() {
     await finishTransition(tester);
     await tester.tap(find.text('Prayer calculation'));
     await finishTransition(tester);
+    await tester.tap(find.text('Asr time'));
+    await finishTransition(tester);
     await tester.tap(find.text('Hanafi'));
-    await tester.pageBack();
+    await tester.tap(find.text('OK'));
     await finishTransition(tester);
     await tester.pageBack();
     await finishTransition(tester);
+    await tester.tap(find.byTooltip('Times'));
+    await tester.pump();
 
-    expect(find.text('14:57'), findsOneWidget);
+    expect(inTable('14:57'), findsOneWidget);
   });
 
   testWidgets('shows the place, and reloads after choosing another', (
@@ -489,7 +707,7 @@ void main() {
         asr: AsrMethod.hanafi,
       );
 
-      expect(find.text('14:53'), findsOneWidget); // the official Asr
+      expect(inTable('14:53'), findsOneWidget); // the official Asr
       expect(
         find.text('This timetable only publishes the standard Asr time.'),
         findsOneWidget,
@@ -497,7 +715,7 @@ void main() {
     });
   });
 
-  testWidgets('labels calculated times clearly, in both languages', (
+  testWidgets('names the method of calculated times, in both languages', (
     tester,
   ) async {
     final calculated = calculateTimetable(
@@ -509,12 +727,7 @@ void main() {
     );
 
     await pumpHome(tester, loadTimes: showing(calculated));
-    expect(
-      find.textContaining(
-        'Calculated on this phone (Muslim World League method)',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Method: Muslim World League'), findsOneWidget);
     expect(find.textContaining('Calculated (muslimWorldLeague)'), findsNothing);
 
     await pumpHome(
@@ -522,7 +735,7 @@ void main() {
       loadTimes: showing(calculated),
       locale: const Locale('ar'),
     );
-    expect(find.textContaining('محسوبة على هذا الجهاز'), findsOneWidget);
+    expect(find.text('الطريقة: رابطة العالم الإسلامي'), findsOneWidget);
   });
 
   group('prayer calculation', () {
@@ -609,13 +822,11 @@ void main() {
       await tester.tap(find.text('Prayer calculation'));
       await finishTransition(tester);
 
-      expect(find.text('Official timetables first'), findsOneWidget);
+      expect(find.text('Minute changes'), findsOneWidget); // the page
     });
   });
 
-  testWidgets('labels as calculated even a method it does not know', (
-    tester,
-  ) async {
+  testWidgets('names even a method it does not know', (tester) async {
     final sample = sampleTimetable();
     final unknownMethod = Timetable(
       sourceId: 'calculated-someNewMethod',
@@ -626,29 +837,18 @@ void main() {
 
     await pumpHome(tester, loadTimes: showing(unknownMethod));
 
-    expect(find.textContaining('Calculated on this phone'), findsOneWidget);
+    expect(find.text('Method: someNewMethod'), findsOneWidget);
     expect(find.textContaining('Should not be shown'), findsNothing);
   });
 
   testWidgets('shows prayer names and labels in Arabic', (tester) async {
     await pumpHome(tester, locale: const Locale('ar'));
 
-    expect(find.text('لندن'), findsOneWidget); // the place button
+    expect(find.text('لندن'), findsOneWidget); // the place card
     expect(find.text('الفجر'), findsOneWidget);
-    expect(find.text('العصر بعد 2:08:00'), findsOneWidget);
+    expect(find.text('٢:٠٨:٠٠'), findsOneWidget); // in Arabic numerals
     expect(find.textContaining('جمادى الأولى'), findsOneWidget);
-    expect(find.textContaining('المصدر:'), findsNothing); // it's in Settings
-  });
-
-  testWidgets('tells screen readers which column each time is in', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    await pumpHome(tester);
-
-    expect(find.bySemanticsLabel(RegExp(r'^Start 05:04\n')), findsOneWidget);
-    expect(find.bySemanticsLabel("Jama'ah 05:24"), findsOneWidget);
-    semantics.dispose();
+    expect(find.textContaining('المصدر:'), findsOneWidget); // under the place
   });
 
   testWidgets('tells screen readers it is loading', (tester) async {
@@ -706,7 +906,7 @@ void main() {
       // The user's own settings can cause it too.
       await tester.tap(find.text('Prayer calculation'));
       await finishTransition(tester);
-      expect(find.text('Official timetables first'), findsOneWidget);
+      expect(find.text('Minute changes'), findsOneWidget); // the page
     });
 
     testWidgets('opens the place list by itself on a first launch', (

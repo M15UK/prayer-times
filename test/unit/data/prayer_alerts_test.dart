@@ -66,9 +66,12 @@ void main() {
       );
 
       expect(alerts.first.body, '14:57 · East London Mosque');
+      // Apart too, for the notification's large time and its place line.
+      expect(alerts.first.time, '14:57');
+      expect(alerts.first.detail, 'East London Mosque');
     });
 
-    test('says when the times are calculated, for your own location', () {
+    test('names your own location for calculated times, with no mark', () {
       final calculated = calculateTimetable(
         latitude: 53.4808,
         longitude: -2.2426,
@@ -88,10 +91,7 @@ void main() {
       // Ten days ahead: today's last three prayers and nine full days. Well
       // under the 64 alerts iOS keeps waiting at once.
       expect(alerts, hasLength(3 + 9 * 5));
-      expect(
-        alerts.first.body,
-        endsWith(' · Your location · Calculated on this phone'),
-      );
+      expect(alerts.first.body, endsWith(' · Your location'));
     });
 
     test('says when the times are adjusted', () {
@@ -111,7 +111,7 @@ void main() {
       expect(alerts.first.body, endsWith(' · Adjusted'));
     });
 
-    test('says when calculated times are adjusted too', () {
+    test('says when calculated times are adjusted', () {
       final calculated = calculateTimetable(
         latitude: 53.4808,
         longitude: -2.2426,
@@ -131,10 +131,7 @@ void main() {
         is24Hour: true,
       );
 
-      expect(
-        alerts.first.body,
-        endsWith(' · Calculated on this phone · Adjusted'),
-      );
+      expect(alerts.first.body, endsWith(' · Your location · Adjusted'));
     });
 
     test('speaks Arabic, with the Arabic place name', () {
@@ -148,7 +145,8 @@ void main() {
       );
 
       expect(alerts.first.title, 'العصر');
-      expect(alerts.first.body, '14:53 · الرياض');
+      // An Arabic comma: a dot beside Arabic numerals reads as a zero (٠).
+      expect(alerts.first.body, '١٤:٥٣، الرياض');
     });
 
     test('writes the time in 12-hour time when chosen', () {

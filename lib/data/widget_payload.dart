@@ -3,17 +3,17 @@
 library;
 
 import 'package:hijri/hijri_calendar.dart';
-import 'package:intl/intl.dart' show Bidi, DateFormat;
+import 'package:intl/intl.dart' show Bidi;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/adjusted_timetable.dart';
-import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/clock_format.dart';
 import 'package:prayer_times/data/place_times.dart';
 import 'package:prayer_times/data/prayer_clock.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
+import 'package:prayer_times/l10n/format_clock.dart';
 import 'package:prayer_times/l10n/prayer_name.dart';
 
 /// How many days of times the widgets keep: a month without the app.
@@ -32,7 +32,7 @@ Map<String, Object> widgetPayload({
   required AppLocalizations text,
   Set<Prayer> hidden = const {},
   ClockFormat clock = ClockFormat.phone,
-  AppColour colour = AppColour.teal,
+  AppColour colour = AppColour.sky,
 }) {
   final timetable = times.timetable;
   final zone = tz.getLocation(timetable.timeZone);
@@ -44,23 +44,15 @@ Map<String, Object> widgetPayload({
     // For the phone's AM/PM words in 12-hour time.
     'lang': text.localeName,
     'place': times.place?.nameFor(text.localeName) ?? text.yourLocation,
-    // Every widget shows this mark, so calculated or adjusted times never
-    // look official.
-    'calculated': [
-      if (isCalculated(timetable)) text.calculatedMark,
-      if (isAdjusted(timetable)) text.adjustedMark,
-    ].join(' · '),
+    // The widgets' mark, kept under its old name: only times the user moved
+    // say so now ("Adjusted"); calculated times carry no mark.
+    'calculated': isAdjusted(timetable) ? text.adjustedMark : '',
     'openApp': text.widgetOpenApp,
     // Display choices, left out when they are the defaults. With no
     // 'is24Hour', the widget follows the phone's own setting at each redraw.
     'is24Hour': ?clock.forced24Hour,
-    if (colour.widgetColours case final colours?)
-      'colours': {
-        'card': colours.card,
-        'pill': colours.pill,
-        'onPill': colours.onPill,
-        'icon': colours.icon,
-      },
+    // shortcut: Sky and Warm leave the widgets their own teal colours; the
+    // widgets step sends the styles' colours again under 'colours'.
     if (colour == AppColour.wallpaper) 'wallpaper': true,
     'days': [
       for (var i = 0; i < widgetDays; i++)
@@ -86,8 +78,12 @@ Map<String, Object> _day(
   return {
     'start': _ms(zone, date, '00:00'),
     'end': _ms(zone, nextDate, '00:00'),
-    'date': DateFormat('EEE d MMM', text.localeName).format(calendarDate),
-    'hijri': '${hijri.hDay} ${text.hijriMonthShort('m${hijri.hMonth}')}',
+    // In the same numerals as the widget's times (WidgetTime.kt).
+    'date': shortDate(calendarDate, text.localeName),
+    'hijri': localDigits(
+      '${hijri.hDay} ${text.hijriMonthShort('m${hijri.hMonth}')}',
+      text.localeName,
+    ),
     'rows': [
       for (final prayer in Prayer.values)
         if (day.startOf(prayer, asr) case final time?)

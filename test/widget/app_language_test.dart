@@ -47,9 +47,10 @@ Future<void> pumpApp(
   await tester.pump();
 }
 
-/// Checks the app title is [title] and the layout reads in [direction].
+/// Checks the first tab is named [title] and the layout reads in
+/// [direction].
 void expectTitle(String title, TextDirection direction, WidgetTester tester) {
-  final titleFinder = find.text(title);
+  final titleFinder = find.byTooltip(title);
   expect(titleFinder, findsOneWidget);
   expect(Directionality.of(tester.element(titleFinder)), direction);
 }
@@ -60,13 +61,13 @@ void main() {
   testWidgets('follows an English phone by default', (tester) async {
     await pumpApp(tester, phoneLanguage: 'en');
 
-    expectTitle('Prayer Times', TextDirection.ltr, tester);
+    expectTitle('Times', TextDirection.ltr, tester);
   });
 
   testWidgets('follows an Arabic phone by default', (tester) async {
     await pumpApp(tester, phoneLanguage: 'ar');
 
-    expectTitle('مواقيت الصلاة', TextDirection.rtl, tester);
+    expectTitle('الأوقات', TextDirection.rtl, tester);
   });
 
   testWidgets('falls back to English on a phone in another language', (
@@ -74,7 +75,7 @@ void main() {
   ) async {
     await pumpApp(tester, phoneLanguage: 'fr');
 
-    expectTitle('Prayer Times', TextDirection.ltr, tester);
+    expectTitle('Times', TextDirection.ltr, tester);
   });
 
   testWidgets('uses Arabic when chosen, even on an English phone', (
@@ -82,7 +83,7 @@ void main() {
   ) async {
     await pumpApp(tester, phoneLanguage: 'en', chosen: AppLanguage.arabic);
 
-    expectTitle('مواقيت الصلاة', TextDirection.rtl, tester);
+    expectTitle('الأوقات', TextDirection.rtl, tester);
   });
 
   testWidgets('uses English when chosen, even on an Arabic phone', (
@@ -90,20 +91,25 @@ void main() {
   ) async {
     await pumpApp(tester, phoneLanguage: 'ar', chosen: AppLanguage.english);
 
-    expectTitle('Prayer Times', TextDirection.ltr, tester);
+    expectTitle('Times', TextDirection.ltr, tester);
   });
 
-  testWidgets('switches to Arabic from the settings screen', (tester) async {
+  testWidgets('switches to Arabic from the Display page', (tester) async {
     await pumpApp(tester, phoneLanguage: 'en');
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('العربية'));
-    await tester.pageBack();
+    await tester.tap(find.text('Display'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('العربية'));
+    await tester.pump();
 
-    expectTitle('مواقيت الصلاة', TextDirection.rtl, tester);
+    // The page itself turns Arabic and right-to-left straight away.
+    expect(find.text('اللغة'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.text('اللغة'))),
+      TextDirection.rtl,
+    );
   });
 }

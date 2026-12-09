@@ -39,6 +39,8 @@ void main() {
             kind: AlertKind.sound,
             title: 'Asr',
             body: '14:17 · London',
+            time: '14:17',
+            detail: 'London',
             snoozeMinutes: 10,
             overLockScreen: true,
             labels: (
@@ -56,7 +58,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Stop'), findsOneWidget);
-    expect(find.text('Asr'), findsOneWidget);
+    expect(find.text('ASR'), findsOneWidget);
     expect(find.byTooltip('Settings'), findsNothing); // home is underneath
   });
 }

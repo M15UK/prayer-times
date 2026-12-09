@@ -33,6 +33,10 @@ typedef AlertPayload = ({
   AlertKind kind,
   String title,
   String body,
+
+  /// The prayer's time, and the place line under it, shown apart.
+  String time,
+  String detail,
   int snoozeMinutes,
 
   /// True if the alert may open its page over the lock screen.
@@ -44,6 +48,8 @@ String encodePayload(AlertPayload payload) => jsonEncode({
   'kind': payload.kind.name,
   'title': payload.title,
   'body': payload.body,
+  'time': payload.time,
+  'detail': payload.detail,
   'snoozeMinutes': payload.snoozeMinutes,
   'overLockScreen': payload.overLockScreen,
   'labels': {
@@ -69,6 +75,8 @@ AlertPayload? decodePayload(String? saved) {
     'kind': final String kind,
     'title': final String title,
     'body': final String body,
+    'time': final String time,
+    'detail': final String detail,
     'snoozeMinutes': final int snoozeMinutes,
     'overLockScreen': final bool overLockScreen,
     'labels': {
@@ -85,6 +93,8 @@ AlertPayload? decodePayload(String? saved) {
       kind: alertKind,
       title: title,
       body: body,
+      time: time,
+      detail: detail,
       snoozeMinutes: snoozeMinutes,
       overLockScreen: overLockScreen,
       labels: (
@@ -113,6 +123,8 @@ PrayerAlert snoozedAlert(
   ).add(Duration(minutes: payload.snoozeMinutes)),
   title: payload.title,
   body: payload.body,
+  time: payload.time,
+  detail: payload.detail,
   kind: payload.kind,
   reminder: false,
 );

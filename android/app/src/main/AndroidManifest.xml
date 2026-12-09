@@ -43,11 +43,22 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Show the scheduled prayer alerts, and set them again after a
-             restart or an app update. Not exported: other apps can't
-             trigger them. -->
+        <!-- Shows each prayer alert at its time in the app's own layout,
+             quietens it after a minute, hears its Stop and Snooze buttons,
+             and plans again after a restart, an app update or a change of
+             the clock. Not exported: other apps can't trigger it. -->
+        <receiver android:name=".alerts.AlertReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
+            </intent-filter>
+        </receiver>
+        <!-- The notifications plugin's own receivers. Android alerts no
+             longer use them; kept so any alert an older version set is
+             handled rather than crashing. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
-        <!-- The Stop and Snooze buttons on a prayer alert. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
         <!-- Switches Do Not Disturb at the planned times, and plans again
              after a restart, an app update or a change of the clock. -->

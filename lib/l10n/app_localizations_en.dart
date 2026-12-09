@@ -49,10 +49,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get useMyLocation => 'Use my location';
 
   @override
-  String get useMyLocationHint =>
-      'Official or calculated times for where you are, as set in Prayer calculation';
-
-  @override
   String get searchPlaces => 'Search for a city or mosque';
 
   @override
@@ -92,13 +88,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get asrStandard => 'Standard (Shafi\'i, Maliki, Hanbali)';
 
   @override
-  String get asrStandardHint => 'The earlier Asr time';
-
-  @override
   String get asrHanafiOption => 'Hanafi';
-
-  @override
-  String get asrHanafiHint => 'The later Asr time';
 
   @override
   String nextPrayerIn(String prayer, String countdown) {
@@ -111,22 +101,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String calculatedWith(String method) {
-    return 'Calculated on this phone ($method method)';
+  String methodSource(String method) {
+    return 'Method: $method';
+  }
+
+  @override
+  String methodNamed(String method) {
+    return 'the $method method';
   }
 
   @override
   String methodName(String method) {
     String _temp0 = intl.Intl.selectLogic(method, {
       'algerian': 'Algerian',
+      'chechnya': 'Chechen Republic Muftiate',
       'dubai': 'Dubai',
       'egyptian': 'Egyptian',
       'france': 'French UOIF',
       'gulfRegion': 'Gulf',
       'indonesian': 'Indonesian',
-      'jafari': 'Jafari',
+      'iraqSunniEndowment': 'Sunni Endowment Office, Iraq',
+      'jakim': 'JAKIM, Malaysia',
       'jordan': 'Jordanian',
       'karachi': 'Karachi',
+      'kurdistan': 'Kurdistan Region Ministry of Endowments',
       'kuwait': 'Kuwaiti',
       'moonsightingCommittee': 'Moonsighting Committee',
       'morocco': 'Moroccan',
@@ -135,9 +133,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'portugal': 'Portuguese',
       'qatar': 'Qatari',
       'russia': 'Russian',
+      'russiaDumRf': 'Russian Federation Muftiate (DUM RF)',
       'singapore': 'Singapore',
-      'tehran': 'Tehran',
+      'tatarstan': 'Tatarstan Muftiate',
       'tunisia': 'Tunisian',
+      'turkishCalendar': 'Traditional Turkish calendar',
       'turkiye': 'Turkish Diyanet',
       'ummAlQura': 'Umm al-Qura',
       'custom': 'Custom',
@@ -167,9 +167,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your minute changes put the prayer times out of order. Please change them.';
 
   @override
-  String get calculated => 'Calculated on this phone';
-
-  @override
   String hijriDate(int day, String month, int year) {
     return '$day $month $year AH';
   }
@@ -195,6 +192,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get pairSeparator => ' · ';
+
+  @override
   String get ummAlQuraCalendar => 'Umm al-Qura calendar';
 
   @override
@@ -206,10 +206,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerAlerts => 'Prayer alerts';
-
-  @override
-  String get prayerAlertsHint =>
-      'A notification when each of the five prayers starts';
 
   @override
   String get exactAlarmExplain =>
@@ -231,9 +227,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetOpenApp => 'Open the app to update the times';
-
-  @override
-  String get calculatedMark => 'Calculated';
 
   @override
   String hijriMonthShort(String month) {
@@ -265,9 +258,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get display => 'Display';
 
   @override
-  String get displayHint => 'Theme, colour, time format and times shown';
-
-  @override
   String get theme => 'Theme';
 
   @override
@@ -280,36 +270,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
-  String get colour => 'Colour';
+  String get colour => 'Style';
 
   @override
-  String get colourTeal => 'Teal';
+  String get colourSky => 'Plain sky';
 
   @override
-  String get colourBlue => 'Blue';
+  String get colourValley => 'Valley';
 
   @override
-  String get colourGreen => 'Green';
+  String get colourRiyadh => 'Riyadh';
 
   @override
-  String get colourPurple => 'Purple';
+  String get colourAlGhat => 'Al Ghat';
 
   @override
-  String get colourAmber => 'Amber';
+  String get colourWarm => 'Warm';
 
   @override
   String get colourWallpaper => 'Wallpaper colours';
-
-  @override
-  String get colourWallpaperHint =>
-      'Android 12 and newer; other phones show teal';
-
-  @override
-  String get colourHint => 'Widgets change colour on Android 12 and newer';
-
-  @override
-  String get asPhoneClockHint =>
-      'A change on the phone shows when the app next starts';
 
   @override
   String get timeFormat => 'Time format';
@@ -324,26 +303,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timesShown => 'Times shown';
 
   @override
-  String get timesShownHint =>
-      'Hidden times are still counted down to, and their alerts still come.';
-
-  @override
   String get prayerCalculation => 'Prayer calculation';
-
-  @override
-  String get prayerCalculationHint =>
-      'Method, Asr, high latitudes and minute changes';
-
-  @override
-  String get officialFirst => 'Official timetables first';
-
-  @override
-  String get officialFirstOn =>
-      'Official times where there\'s one (London, Saudi Arabia); your method everywhere else';
-
-  @override
-  String get officialFirstOff =>
-      'Your method everywhere, always labelled Calculated';
 
   @override
   String get method => 'Method';
@@ -352,8 +312,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get methodAutomatic => 'Automatic';
 
   @override
-  String get methodAutomaticHint =>
-      'Umm al-Qura in Saudi Arabia, Muslim World League elsewhere';
+  String get methodAutomaticHint => 'Official times where available';
 
   @override
   String angleOf(String prayer, String angle) {
@@ -372,10 +331,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customAngles => 'Custom angles';
 
   @override
-  String get customAnglesHint =>
-      'How far the sun is below the horizon at each time';
-
-  @override
   String get byAngle => 'Angle';
 
   @override
@@ -388,19 +343,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get highLatitude => 'High-latitude rule';
 
   @override
-  String get highLatitudeHint =>
-      'For places far from the equator, where the sky doesn\'t get dark enough, such as UK summers';
-
-  @override
-  String get highLatitudeAutomaticHint =>
-      'Seventh of the night beyond 48°, middle of the night nearer the equator';
-
-  @override
   String get middleOfTheNight => 'Middle of the night';
-
-  @override
-  String get middleOfTheNightHint =>
-      'Not for UK summers: Isha would fall after midnight';
 
   @override
   String get seventhOfTheNight => 'Seventh of the night';
@@ -410,11 +353,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get minuteChanges => 'Minute changes';
-
-  @override
-  String minuteChangesHint(int max) {
-    return 'Move a time earlier or later, by up to $max minutes. Changed times are labelled Adjusted.';
-  }
 
   @override
   String minutesValue(String minutes) {
@@ -432,45 +370,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String nowPrayer(String prayer) {
-    return 'Now: $prayer';
-  }
-
-  @override
-  String nowUntil(String time, String left) {
-    return 'until $time · $left left';
-  }
-
-  @override
   String untilTime(String time) {
     return 'until $time';
   }
 
   @override
   String atMidnight(String time) {
-    return '$time (Islamic midnight)';
+    return '$time (midnight)';
   }
-
-  @override
-  String get ishaPreferredOver =>
-      'Isha\'s preferred time ended at midnight. Many scholars allow it until Fajr.';
-
-  @override
-  String get ishaEndsNote =>
-      'Isha\'s time ends at Islamic midnight, worked out from Maghrib and Fajr; many scholars allow it until Fajr.';
 
   @override
   String get workedOut => 'Worked out from these times';
 
   @override
-  String get workedOutHint =>
-      'Not published by the source. Scholars differ on Imsak and on how long the forbidden times last.';
-
-  @override
   String get imsak => 'Imsak (precaution)';
-
-  @override
-  String get imsakHint => 'The fast starts at Fajr';
 
   @override
   String get suhoorEnd => 'Suhoor ends';
@@ -497,7 +410,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get islamicMidnight => 'Islamic midnight';
+  String get islamicMidnight => 'Midnight';
 
   @override
   String get lastThird => 'Last third of the night';
@@ -526,13 +439,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get channelReminder => 'Prayer reminders';
 
   @override
-  String get alertSettings => 'Alert settings';
-
-  @override
-  String get alertSettingsHint =>
-      'Sound, reminders, Snooze, Do Not Disturb and full screen';
-
-  @override
   String get alertSound => 'Sound';
 
   @override
@@ -556,10 +462,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dndAtPrayer => 'Do Not Disturb at prayer';
 
   @override
-  String get dndHint =>
-      'Silences the phone after each prayer starts. Your own Do Not Disturb is never undone.';
-
-  @override
   String get dndFor => 'Do Not Disturb for';
 
   @override
@@ -570,9 +472,122 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fullScreenAlert => 'Full-screen alert';
 
   @override
-  String get fullScreenHint => 'Over the lock screen, where Android allows it';
-
-  @override
   String get fullScreenRefused =>
       'Android didn\'t allow full-screen alerts. You\'ll still get the normal alert.';
+
+  @override
+  String get tabTimes => 'Times';
+
+  @override
+  String get tabAlerts => 'Alerts';
+
+  @override
+  String jamaahAt(String time) {
+    return 'Jama\'ah $time';
+  }
+
+  @override
+  String get shareApp => 'Share the app';
+
+  @override
+  String get shareMessage =>
+      'Prayer Times: official timetables in London and Saudi Arabia, and clearly labelled calculated times elsewhere. In English and Arabic. https://github.com/M15UK/prayer-times';
+
+  @override
+  String get privacyPolicy => 'Privacy and sources';
+
+  @override
+  String get anglesUnconfirmed => 'angles not confirmed by the organisation';
+
+  @override
+  String get noMinuteChanges => 'None';
+
+  @override
+  String get sourcesTitle => 'Where the times come from';
+
+  @override
+  String get sources =>
+      'London: London Unified Prayer Timetable (East London Mosque), used with their permission. Saudi Arabia: Umm al-Qura Calendar, by King Abdulaziz City for Science and Technology (KACST), used with its permission. Anywhere else, the times are worked out on this phone and labelled Calculated.';
+
+  @override
+  String prayerIn(String prayer) {
+    return '$prayer in';
+  }
+
+  @override
+  String get privacyUpdated => 'Last updated 2 December 2026';
+
+  @override
+  String get privacyIntro =>
+      'Prayer Times is a free, open source app. This policy explains what information the app uses and why. In short, we don\'t collect any personal information.';
+
+  @override
+  String get privacyCollectTitle => 'Information we collect';
+
+  @override
+  String get privacyCollect =>
+      'None. The app has no account, no ads, no analytics and no tracking, and it never sends us anything about you.';
+
+  @override
+  String get privacyLocationTitle => 'Your location';
+
+  @override
+  String get privacyLocation =>
+      'If you choose \"Use my location\", the app asks your phone for your approximate location. It\'s used only on your phone, to find the nearest city or work out the prayer times, and it never leaves your phone. You can turn location off at any time in your phone\'s settings and choose a city instead.';
+
+  @override
+  String get privacyDeviceTitle => 'Information kept on your phone';
+
+  @override
+  String get privacyDevice =>
+      'Your settings, your chosen place and the timetables the app downloads are saved on your phone, so the app works offline. Prayer alerts are set on your phone too.';
+
+  @override
+  String get privacyInternetTitle => 'Internet use';
+
+  @override
+  String get privacyInternet =>
+      'To keep timetables up to date, the app downloads files from our website, hosted on GitHub Pages (m15uk.github.io). Like any website, GitHub receives your IP address and the name of the file requested, which shows the city chosen. GitHub\'s privacy statement covers this: docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
+
+  @override
+  String get privacyPermissionsTitle => 'Permissions';
+
+  @override
+  String get privacyPermissions =>
+      'Approximate location, only for \"Use my location\". Notifications and alarms, for prayer alerts on time, set again after the phone restarts. Do Not Disturb access and full screen alerts, only if you turn them on. Internet, for timetable downloads. You can refuse or withdraw any of these in your phone\'s settings.';
+
+  @override
+  String get privacySharingTitle => 'Sharing';
+
+  @override
+  String get privacySharing =>
+      'We don\'t sell, rent or share any information. The app contains no advertising or analytics code.';
+
+  @override
+  String get privacyChildrenTitle => 'Children';
+
+  @override
+  String get privacyChildren =>
+      'The app is suitable for all ages and collects no information from anyone, including children.';
+
+  @override
+  String get privacyDeleteTitle => 'Deleting your information';
+
+  @override
+  String get privacyDelete =>
+      'Clear the app\'s storage or uninstall the app, and everything it saved on your phone is deleted.';
+
+  @override
+  String get privacyChangesTitle => 'Changes to this policy';
+
+  @override
+  String get privacyChanges =>
+      'If this policy changes, the new version will appear here with a new date.';
+
+  @override
+  String get privacyContactTitle => 'Contact';
+
+  @override
+  String get privacyContact =>
+      'For questions about this policy, open an issue at github.com/M15UK/prayer-times/issues';
 }

@@ -1,52 +1,95 @@
 # Prayer Times
 
-A prayer times app for Android and iOS that takes its times from official sources and always shows where each time came from. Calculated times are only a last resort, and they are clearly labelled.
+**Status: the Android app is being tested. Next up is the Qibla compass.**
 
-Where the times come from, and the permission to use them, is written up in [docs/sources.md](docs/sources.md).
+A prayer times app with accurate times for every country. It uses the official timetable where
+one exists, such as London and Saudi Arabia, and works the times out carefully everywhere else.
 
-## Run it
+## What it does
+
+* **Official times:** today's five prayers and sunrise, from the source each place trusts.
+  * London: the London Unified Prayer Timetable, with jama'ah times
+  * Saudi Arabia: the Umm al Qura Calendar, for all 173 cities
+  * Anywhere else: worked out on your phone, and the app names the method it used
+* **Times:** the prayer now, the next one with a countdown, and each prayer from start to end.
+  * The Hijri and Gregorian dates
+  * Extra times you can switch on: Imsak, the end of Suhoor, the forbidden times and the last
+    third of the night
+* **Alerts:** a card for each prayer.
+  * Sound, silent or off, with a reminder up to 45 minutes before
+  * Snooze, Do Not Disturb at prayer, and a full screen alert that closes itself after a minute
+  * The prayer's name in Arabic calligraphy, on the colours of that prayer's sky
+* **Calculation:** 27 methods, or your own angles.
+  * Standard or Hanafi Asr, rules for places far north, and changes of a few minutes
+* **Extras:** home screen widgets, saved timetables so it works offline, and English and Arabic.
+
+## Results
+
+I checked the Saudi times against the official Umm al Qura website, for Riyadh, every day of 2026:
+
+| What I checked | Result |
+| :-- | :-- |
+| **The official times our yearly job collects** | **364 of 365 days the same** |
+| The app's own Umm al Qura calculation | Every time within 1 minute, about 85% exact |
+| The Hijri dates | All 365 days the same |
+
+The one different day, 28 December, is a time the website itself shows differently in different
+browsers.
+
+## How it works
+
+1. Every day, a job on GitHub fetches the London timetable, checks it and publishes it as small
+   files. Once a year, another job reads each Saudi city's official table.
+2. The app downloads the file for your place and keeps a copy, so it works offline.
+3. Anywhere else, it works the times out on the phone with a well known calculation library.
+4. Alerts, Do Not Disturb and the widgets are all set on the phone itself.
+
+Your location stays on your phone, and there are no accounts, ads or tracking.
+
+## Plan
+
+1. Qibla compass
+2. Hijri calendar and a monthly timetable
+3. More home screen widgets
+4. Sundial
+5. A full accuracy check against the official timetables
+6. iPhone app, app icon and release
+
+## Built with
+
+Flutter and Dart (the app) · Kotlin (Android alerts and widgets) · adhan_dart (calculations) ·
+GitHub Actions and GitHub Pages (the daily timetables)
+
+## Run it on your computer
+
+You need Flutter 3.47 or newer, and an Android phone or emulator.
 
 ```bash
-flutter run
+flutter pub get   # downloads the packages
+flutter run       # starts the app on your phone
+flutter test      # runs the 378 tests
 ```
 
-## Test it
+## Sources
 
-```bash
-flutter test
-```
+* [London Unified Prayer Timetable](https://www.londonprayertimes.com/) (East London Mosque)
+* [Umm al Qura Calendar](https://www.ummulqura.org.sa/en) by KACST
+* How every time is checked is written up in [docs/sources.md](docs/sources.md)
 
-## Folders
+## Limits
 
-| Folder | What lives there |
-|---|---|
-| `lib/main.dart` | The app's starting point |
-| `lib/l10n/` | English and Arabic text (`.arb` files) and the code Flutter makes from them |
-| `lib/data/timetable.dart` | The timetable format shared by our API and the app, with its checks |
-| `lib/data/timetable_repository.dart` | Downloads timetables and keeps a copy on the phone for offline use |
-| `lib/data/prayer_clock.dart` | Turns clock times into real moments: next prayer and countdown, across clock changes |
-| `lib/data/saved_setting.dart` | A user choice saved on the phone (Asr time, language) |
-| `lib/l10n/app_language.dart` | The language options: the phone's language, English or Arabic |
-| `lib/screens/` | The screens: today's times, and settings |
-| `tool/build_api.dart` | Our daily job: fetches official timetables, checks them and writes our API files |
-| `tool/fetch_umm_al_qura.dart` | Our yearly job: reads every Saudi city's official Umm al-Qura timetable |
-| `api/` | The Saudi timetables that job fetched, published with the rest |
-| `lib/data/calculated_timetable.dart` | Times calculated on the phone, only where no official timetable exists |
-| `.github/workflows/api.yml` | Runs that job every day and publishes the files on GitHub Pages |
-| `test/unit/` | Tests for logic with no screens |
-| `test/widget/` | Tests that build screens and check what they show |
-| `docs/` | Research and decisions |
+* Official times cover London and Saudi Arabia only so far. Everywhere else they are calculated.
+* Seven of the methods use angles their organisations haven't published. The app says so next to
+  each one.
+* How long Imsak and the forbidden times last are scholars' estimates, so the app marks them as
+  worked out.
+* Alerts use the phone's normal sound for now. A full adhan is planned.
+* Android only for now, and tested on one phone (a Samsung Galaxy).
 
-## Our API
+## Credits
 
-Each timetable is one file per place and year, for example:
+* [adhan_dart](https://pub.dev/packages/adhan_dart) (MIT) for working out prayer times.
+* [hijri](https://pub.dev/packages/hijri) (BSD 2 Clause) for Hijri dates.
+* [Readex Pro](https://github.com/ThomasJockin/readexpro) (SIL Open Font License) for the Arabic lettering.
 
-| Place | File |
-|---|---|
-| London (London Unified Prayer Timetable, updated daily) | `https://m15uk.github.io/prayer-times/v1/london/2026.json` |
-| A Saudi city (Umm al-Qura Calendar, fetched yearly) | `https://m15uk.github.io/prayer-times/v1/saudi/1001/2026.json` (1001 is Riyadh) |
-| The list of Saudi cities, with Arabic and English names and coordinates | `https://m15uk.github.io/prayer-times/v1/saudi/cities.json` |
-
-Times are local clock times (`HH:mm`) for the time zone named in the file.
-
-The Saudi files live in `api/`, written by `tool/fetch_umm_al_qura.dart` (run yearly by `.github/workflows/umm_al_qura.yml`). The London files are built fresh every day. Each publish copies `api/` first and adds London on top.
+Not connected to East London Mosque or KACST.
