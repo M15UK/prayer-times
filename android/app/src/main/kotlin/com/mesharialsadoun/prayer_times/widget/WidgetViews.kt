@@ -2,13 +2,11 @@ package com.mesharialsadoun.prayer_times.widget
 
 import android.app.PendingIntent
 import android.content.Context
-import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
 import android.os.SystemClock
 import android.text.SpannableStringBuilder
 import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.view.View
@@ -49,12 +47,10 @@ fun styleViews(
     val growth = if (grows) textGrowth(locale) else 1f
     val sized = { text: CharSequence -> grown(text, growth) }
     val timeSize = if (grows) timeGrowth(locale) else 1f
-    // In Arabic the columns' digits are centred under the names. (Not in
-    // English: balancing the wider "PM" would shrink the times to fit.)
-    val centred = style.columnTimes && locale.language == "ar"
     val time = { row: Row, bold: Boolean, inColumn: Boolean ->
         val clock = clockText(row.time, is24Hour, locale)
-        grown(timeText(clock, bold, markerScale(locale), inColumn && centred), timeSize)
+        val shown = if (inColumn && style.columnTimes) columnClock(clock, locale) else clock
+        grown(timeText(shown, bold, markerScale(locale)), timeSize)
     }
     val colours = widgetPalette(context, payload)
     val paint = Paint(
@@ -143,20 +139,14 @@ private fun bold(text: String) = SpannableStringBuilder(text).apply {
     setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 }
 
-/**
- * "5:53 PM" with a smaller "PM" ([marker] of the time's size), bold for the
- * next prayer. [centred]: an invisible "PM " before the digits balances the
- * visible one, so the digits sit in the middle of a centred column.
- */
-private fun timeText(clock: ClockText, bold: Boolean, marker: Float, centred: Boolean): CharSequence {
-    val layout = if (centred) centredClock(clock) else plainClock(clock)
-    val text = SpannableStringBuilder(layout.text)
-    fun span(what: Any, from: Int, to: Int) {
-        if (from < to) text.setSpan(what, from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+/** "5:53 PM" with a smaller "PM" ([marker] of the time's size), bold for the next prayer. */
+private fun timeText(clock: ClockText, bold: Boolean, marker: Float): CharSequence {
+    val text = SpannableStringBuilder(clock.digits)
+    if (clock.suffix.isNotEmpty()) {
+        val start = text.length
+        text.append(' ').append(clock.suffix)
+        text.setSpan(RelativeSizeSpan(marker), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
-    span(RelativeSizeSpan(marker), 0, layout.prefixEnd)
-    span(ForegroundColorSpan(Color.TRANSPARENT), 0, layout.prefixEnd)
-    span(RelativeSizeSpan(marker), layout.suffixStart, text.length)
     if (bold) text.setSpan(StyleSpan(Typeface.BOLD), 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     return text
 }

@@ -56,10 +56,10 @@ class WidgetTimeTest {
     }
 
     @Test
-    fun aCentredTimeIsBalancedByAnInvisibleAmPmBeforeIt() {
-        // The digits sit in the middle; only the second م is seen.
-        assertEquals(ClockLayout("م ٥:٥٣ م", 2, 6), centredClock(ClockText("٥:٥٣", "م")))
-        assertEquals(ClockLayout("١٧:٥٣", 0, 5), centredClock(ClockText("١٧:٥٣", "")))
+    fun arabicColumnTimesAreJustTheNumberSoItSitsInTheMiddle() {
+        // Each column sits under its prayer's name, so ص/م add nothing.
+        assertEquals(ClockText("٥:٥٣", ""), columnClock(ClockText("٥:٥٣", "م"), arabic))
+        assertEquals(ClockText("5:53", "PM"), columnClock(ClockText("5:53", "PM"), english))
     }
 
     @Test
