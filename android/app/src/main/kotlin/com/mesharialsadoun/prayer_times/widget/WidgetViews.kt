@@ -2,11 +2,13 @@ package com.mesharialsadoun.prayer_times.widget
 
 import android.app.PendingIntent
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
 import android.os.SystemClock
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.view.View
@@ -46,8 +48,13 @@ fun styleViews(
     val grows = style.layout != R.layout.widget_mini && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
     val growth = if (grows) textGrowth(locale) else 1f
     val sized = { text: CharSequence -> grown(text, growth) }
-    val time = { row: Row, bold: Boolean ->
-        sized(timeText(clockText(row.time, is24Hour, locale), bold, markerScale(locale)))
+    val timeSize = if (grows) timeGrowth(locale) else 1f
+    // In Arabic the columns' digits are centred under the names. (Not in
+    // English: balancing the wider "PM" would shrink the times to fit.)
+    val centred = style.columnTimes && locale.language == "ar"
+    val time = { row: Row, bold: Boolean, inColumn: Boolean ->
+        val clock = clockText(row.time, is24Hour, locale)
+        grown(timeText(clock, bold, markerScale(locale), inColumn && centred), timeSize)
     }
     val colours = widgetPalette(context, payload)
     val paint = Paint(
@@ -68,7 +75,7 @@ fun styleViews(
     views.clockFormats(payload.is24Hour)
     views.setViewVisibility(R.id.ampm, if (is24Hour) View.GONE else View.VISIBLE)
     views.setTextViewText(R.id.next_name, sized(next.name))
-    views.setTextViewText(R.id.next_time, time(next, false))
+    views.setTextViewText(R.id.next_time, time(next, false, false))
     if (style.nextOnPill) {
         views.setTextColor(R.id.next_name, paint.onPill)
         views.setTextColor(R.id.next_time, paint.onPill)
@@ -86,7 +93,7 @@ fun styleViews(
 private fun RemoteViews.fillCells(
     today: Day,
     next: Row,
-    time: (Row, Boolean) -> CharSequence,
+    time: (Row, Boolean, Boolean) -> CharSequence,
     sized: (CharSequence) -> CharSequence,
     paint: Paint,
     iconsShown: Boolean,
@@ -100,7 +107,7 @@ private fun RemoteViews.fillCells(
         tintBackground(cellId, if (highlight) paint.pill else null)
         setTextViewText(NAME_IDS[i], sized(if (highlight) bold(row.name) else row.name))
         setTextColor(NAME_IDS[i], if (highlight) paint.onPill else paint.text)
-        setTextViewText(TIME_IDS[i], time(row, highlight))
+        setTextViewText(TIME_IDS[i], time(row, highlight, true))
         setTextColor(TIME_IDS[i], if (highlight) paint.onPill else paint.text)
         setViewVisibility(ICON_IDS[i], if (iconsShown) View.VISIBLE else View.GONE)
         setInt(ICON_IDS[i], "setColorFilter", if (highlight) paint.onPill else paint.icon)
@@ -136,14 +143,20 @@ private fun bold(text: String) = SpannableStringBuilder(text).apply {
     setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 }
 
-/** "5:53 PM" with a smaller "PM" ([marker] of the time's size), bold for the next prayer. */
-private fun timeText(clock: ClockText, bold: Boolean, marker: Float): CharSequence {
-    val text = SpannableStringBuilder(clock.digits)
-    if (clock.suffix.isNotEmpty()) {
-        val start = text.length
-        text.append(' ').append(clock.suffix)
-        text.setSpan(RelativeSizeSpan(marker), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+/**
+ * "5:53 PM" with a smaller "PM" ([marker] of the time's size), bold for the
+ * next prayer. [centred]: an invisible "PM " before the digits balances the
+ * visible one, so the digits sit in the middle of a centred column.
+ */
+private fun timeText(clock: ClockText, bold: Boolean, marker: Float, centred: Boolean): CharSequence {
+    val layout = if (centred) centredClock(clock) else plainClock(clock)
+    val text = SpannableStringBuilder(layout.text)
+    fun span(what: Any, from: Int, to: Int) {
+        if (from < to) text.setSpan(what, from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
+    span(RelativeSizeSpan(marker), 0, layout.prefixEnd)
+    span(ForegroundColorSpan(Color.TRANSPARENT), 0, layout.prefixEnd)
+    span(RelativeSizeSpan(marker), layout.suffixStart, text.length)
     if (bold) text.setSpan(StyleSpan(Typeface.BOLD), 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     return text
 }

@@ -48,3 +48,26 @@ fun textGrowth(locale: Locale): Float = if (locale.language == "ar") 1.25f else 
 
 /** How big AM or PM (ص or م) is beside a time, as a share of the time. */
 fun markerScale(locale: Locale): Float = if (locale.language == "ar") 0.85f else 0.7f
+
+/** How much larger the widgets draw times in [locale]: Arabic digits look small. */
+fun timeGrowth(locale: Locale): Float = if (locale.language == "ar") 1.4f else 1f
+
+/**
+ * A time as drawn: [text], with the part before [prefixEnd] drawn invisible
+ * and the part from [suffixStart] (AM or PM) drawn small.
+ */
+data class ClockLayout(val text: String, val prefixEnd: Int, val suffixStart: Int)
+
+/** "5:53 PM", or just the digits in 24-hour time. */
+fun plainClock(clock: ClockText): ClockLayout =
+    ClockLayout(if (clock.suffix.isEmpty()) clock.digits else "${clock.digits} ${clock.suffix}", 0, clock.digits.length)
+
+/**
+ * "م ٥:٥٣ م", whose first م and space are invisible: they balance the
+ * visible one, so the digits sit in the middle of a centred column.
+ */
+fun centredClock(clock: ClockText): ClockLayout {
+    if (clock.suffix.isEmpty()) return plainClock(clock)
+    val prefix = "${clock.suffix} "
+    return ClockLayout("$prefix${clock.digits} ${clock.suffix}", prefix.length, prefix.length + clock.digits.length)
+}

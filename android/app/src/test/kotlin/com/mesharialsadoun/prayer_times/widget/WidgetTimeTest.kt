@@ -50,6 +50,19 @@ class WidgetTimeTest {
     }
 
     @Test
+    fun arabicTimesGrowMoreThanTheWords() {
+        assertEquals(1f, timeGrowth(english), 0f)
+        assertEquals(1.4f, timeGrowth(arabic), 0f)
+    }
+
+    @Test
+    fun aCentredTimeIsBalancedByAnInvisibleAmPmBeforeIt() {
+        // The digits sit in the middle; only the second م is seen.
+        assertEquals(ClockLayout("م ٥:٥٣ م", 2, 6), centredClock(ClockText("٥:٥٣", "م")))
+        assertEquals(ClockLayout("١٧:٥٣", 0, 5), centredClock(ClockText("١٧:٥٣", "")))
+    }
+
+    @Test
     fun anythingElseIsShownAsItIs() {
         assertEquals(ClockText("soon", ""), clockText("soon", is24Hour = false, english))
         assertEquals(ClockText("25:00", ""), clockText("25:00", is24Hour = false, english))
