@@ -77,15 +77,68 @@ The user asked for the extra methods a friend's prayer app offers. The friend ag
 
 | Method | Fajr | Isha | What we could check |
 |---|---|---|---|
-| JAKIM (Malaysia) | 18° | 18° | Fajr: Malaysia's national council (MKI, 116th meeting, November 2019) moved Subuh to 18° ([Berita Harian, 2020](https://www.bharian.com.my/amp/rencana/komentar/2020/05/691723/bhplus)). Isha: not found. |
+| JAKIM (Malaysia) | 18° | 18° | Fajr: Malaysia's national council (MKI, 116th meeting, November 2019) moved Subuh to 18° ([Berita Harian, 2020](https://www.bharian.com.my/amp/rencana/komentar/2020/05/691723/bhplus)). Isha: fits JAKIM's own 2027 table (see the accuracy check below). |
 | Sunni Endowment Office (Iraq) | 18° | 17° | Iraqi university studies use 18° and 17° for Baghdad ([University of Baghdad, 2022](https://ijs.uobaghdad.edu.iq/index.php/eijs/article/download/5782/2850/74818)); the Endowment's own angles: not found. |
-| Traditional Turkish calendar | 19° | 17° | Fajr at 19° was Turkey's calendar method before 1983 ([Türkiye gazetesi](https://www.turkiyegazetesi.com.tr/yazarlar/prof-dr-ahmet-simsirgil/618288.aspx)). Isha: not found. |
+| Traditional Turkish calendar | 19° | 17° | Fajr at 19° was Turkey's calendar method before 1983 ([Türkiye gazetesi](https://www.turkiyegazetesi.com.tr/yazarlar/prof-dr-ahmet-simsirgil/618288.aspx)). Both angles fit Türkiye Takvimi's own 2027 table, and since 31 December 2026 our version also moves every time by 7 to 11 minutes, as that table does (see the accuracy check below). |
 | Kurdistan Region Ministry of Endowments | 16° | 13° | Not found. The ministry publishes an official timetable but not its angles ([Shafaq News, 2025](https://www.shafaq.com/ar/كوردســتانيات/ا-وقاف-كوردستان-تصدر-10-ا-رشادات-لتنظيم-العبادات-في-رمضان)). |
-| Tatarstan Muftiate | 18° | 15° | Not found. |
-| Russian Federation Muftiate (DUM RF) | 18° | 15° | Not found. |
+| Tatarstan Muftiate | 18° | 15° | Both fit the muftiate's own 2027 table while the nights are dark enough (see the accuracy check below). |
+| Russian Federation Muftiate (DUM RF) | 18° | 15° | Both fit its own Moscow tables for 2026 (see the accuracy check below). |
 | Chechen Republic Muftiate | 14.5° | 17° | Not found. |
 
-The friend's app also adds a few minutes to some of these times. We left those out, because we could not tell with confidence which prayer each one belongs to.
+The friend's app also adds a few minutes to some of these times. We left those out, because we could not tell with confidence which prayer each one belongs to. The minutes we do add come only from the organisations' own tables, compared below.
+
+## Accuracy check against official times (31 December 2026)
+
+What the app shows, or calculates, against the times each organisation publishes itself. The numbers are **official minus ours, in minutes**, so a plus means the official time is later than ours. "Lowest to highest" covers every day compared.
+
+**Official timetables the app downloads**
+
+* **London:** 396 days, 1 December 2026 to 31 December 2027, all twelve times a day, against [East London Mosque's own page](https://www.eastlondonmosque.org.uk/prayer-times). No differences.
+* **Saudi Arabia, our files against the live site:** 1 January 2027 on [ummulqura.org.sa](https://ummulqura.org.sa/en), all 13 cities on its front page. No differences.
+* **Saudi Arabia, official tables against our own calculation** (the fallback): all 173 cities, every day of 2026 and 2027, 126,290 city days. Never more than 2 minutes apart. Isha moves to 120 minutes after Maghrib for the whole of Ramadan.
+
+**Calculated methods**
+
+| Method and place | Days | Fajr | Sunrise | Dhuhr | Asr | Maghrib | Isha |
+|---|---|---|---|---|---|---|---|
+| Singapore, [MUIS](https://data.gov.sg/datasets/d_834d4037a006fcf90d5793012bf67ba9/view) | 17 across 2027 | -1 to 0 | 0 to 2 | -1 to 1 | -1 to 1 | -1 to 2 | -1 to 1 |
+| Turkey (Diyanet), [Istanbul](https://namazvakitleri.diyanet.gov.tr/tr-TR/9541/istanbul-icin-namaz-vakti) | 4 in January 2027 | -1 to 0 | 0 to 1 | -1 to 0 | -2 to -1 | -2 to -1 | -2 to -1 |
+| Egypt, [Dar al Ifta](https://www.dar-alifta.org/ar/prayer), Cairo | 7 in December 2026 | -1 to 0 | 0 to 1 | -2 to -1 | -1 to 0 | -1 to 0 | -1 to 0 |
+| Tatarstan, [Kazan, Agryz, Bugulma and Naberezhnye Chelny](https://dumrt.ru/ru/help-info/prayertime/), Hanafi Asr | 1,460, all of 2027 | -2 to 0, **5 days up to 15 early** | 0 to 1 | -1 to 1 | 0 to 2 | -1 to 1 | -1 to 1 |
+| JAKIM, [Kuala Lumpur, Penang and Kota Kinabalu](https://www.e-solat.gov.my/) | 41 across 2027 | 0 to 1 | -1 to 1 | -1 to 1 | 0 to 2 | 0 to 2 | 0 to 2 |
+| Indonesia, [Kemenag](https://bimasislam.kemenag.go.id/jadwal-sholat), Central Jakarta and Makassar | 16 in June and December 2026 | -1 to 0 | 0 to 1 | 0 | -1 to 0 | 0 to 1 | -1 to 0 |
+| Tunisia, [INM times, shown by Tunisie Numérique](https://www.tunisienumerique.com/horaires-priere-monde/fr/tn/tunis/), Tunis and Sfax | 16 across the year | -2 to -1 | 0 to 1 | -1 to 0 | -2 to 1 | 0 to 1 | 0 to 1 |
+| Russia (DUM RF), [Moscow](https://dumrf.ru/) | 48, March to August and December 2026 | -2 to 1 | -1 to 1 | -1 to 0 | -2 to 1 | -1 to 0 | -2 to 3 |
+| Portugal, [Lisbon](https://irp.cdn-website.com/cce0f1db/files/uploaded/lisboa_2027.pdf), Porto and Castelo Branco | 6, January to April 2027 | -2 to 0 | 0 | 0 | -1 to 0 | 0 | 0 |
+| Traditional Turkish calendar, [Türkiye Takvimi](https://www.turktakvim.com/index.php?link=yillikvakitler.php), Istanbul, Antalya and Erzurum | 65 across 2027 | -1 to 1 | -1 to 1 | -1 to 0 | -2 to 0 | -1 to 1 | -1 to 0 |
+| The same, Berlin | 18 in 2026, not mid May to mid August | -3 to -2 | -2 to 0 | 1 to 2 | 1 to 3 | -1 to 2 | 1 to 2 |
+
+* **Six methods were changed after the first check** (31 December 2026, the user's choice). The table shows them as they are now. Their angles were right, but the organisations also add fixed safety minutes that the calculation left out. These are the minutes added, on top of the angles:
+
+| Method | Fajr | Sunrise | Dhuhr | Asr | Maghrib | Isha |
+|---|---|---|---|---|---|---|
+| Traditional Turkish calendar | -11 | -7 | +11 | +11 | +8 | +11 |
+| Indonesia | +2 | -3 | +3 | +2 | +2 | +2 |
+| Tunisia | | | +7 | | +2 | |
+| Portugal | | | +5 | | +3 | +3 |
+| Russia (DUM RF) | | -5 | +5 | | +5 | |
+| JAKIM | | | +2 | | | |
+
+* **Short summer nights in three methods** (31 December 2026). Beyond 48° the app normally keeps Fajr and Isha within a seventh of the night. The tables of DUM RF (Moscow), the Tatarstan Muftiate and Türkiye Takvimi (Berlin) do not: with that rule our Fajr was up to 86 minutes late in Moscow, 108 in Berlin and about 160 in Kazan. These methods now use their own rule there, and a high latitude rule the user picks still wins. The two Russian rules are ours, worked out from the tables, because we found no published ones.
+  * **DUM RF:** Fajr is never before the last 30% of the night. Isha is never after the first 25% of it, which rises day by day to 30% through May, stays there in June and falls back through July. Found from 36 days of 2026 and then checked on 12 others in May and July, which it matched within 3 minutes. We have only seen Moscow's tables, for one year.
+  * **Tatarstan:** on nights when the sun does not get 18° below the horizon (6 May to 8 August in Kazan), Fajr is 2 hours before sunrise and Isha 90 minutes after Maghrib. On the other nights the angles are used as they are.
+  * On about five days a year in all the towns we compared, that table puts Fajr a few minutes before midnight (23:45 to 23:54). A day in the app starts at midnight, so it shows 00:00.
+  * Where the twilight angle would put Isha after midnight (Paris in June, for example), the app goes back to the seventh of the night, so those places keep the old gap in spring and summer. DUM RF's rule falls back to the twilight angle first.
+  * Türkiye Takvimi shows the same marked times (01:11 and 23:55) every day in Berlin from mid May to mid August. We do not copy those.
+* **Portugal's table has two Isha columns**, 60 and 77 minutes after Maghrib. The method uses the second.
+* **Dubai is not settled.** The [official page](https://www.iacad.gov.ae/en/prayer-times) said 31 December 2026 but its six times cannot be that day's (sunset is 23 minutes out). They fit 31 January, where our Dubai method is within 3 minutes. It looks like a fault on their page; check it again later.
+* **"Automatic" now uses the country's own method** (31 December 2026, the user's choice), found from the phone's time zone: Egypt, Turkey (Diyanet), Singapore, Malaysia, Indonesia, Tunisia and western Russia (Moscow time). Before, it used the Muslim World League everywhere outside London and Saudi Arabia, which put Fajr about 8 minutes late in Cairo, Singapore and Jakarta, Maghrib 5 to 6 minutes early in Istanbul, and Isha 15 minutes late in Moscow and Kazan. The new times are closer to the official ones in every one of these places.
+  * Within 250 km of Kazan it uses the Tatarstan Muftiate's method, which has the same angles as DUM RF but its own summer rule and no added minutes.
+  * Moscow time also covers Chechnya, where we found no official times, and Dagestan, where we have not looked, so we do not know which method fits there.
+  * Portugal stays on the Muslim World League. Its Isha is a fixed 77 minutes after Maghrib, about half an hour earlier than the League's in summer, and we have not seen a summer day of its table.
+  * Everywhere else stays on the Muslim World League until its official times are compared.
+* **No official times found or readable:** Iraq's Sunni Endowment, Kurdistan and Chechnya (still not confirmed), and Algeria, France, Jordan, Kuwait, Morocco, Pakistan and Qatar. Morocco's ministry site refused the page, and Jordan's and Kuwait's did not answer.
+* **Clock changes in 2027:** London, Paris, Cairo, New York and Sydney move by one hour on the right days. Morocco no longer changes its clocks: it moved to GMT for good on [20 September 2026](https://time.is/time_zone_news/morocco_changes_time_zone_to_permanent_gmt), and the app's time zone data has that.
 
 ## Midnight and the last third of the night (2 December 2026)
 
@@ -105,7 +158,7 @@ The app used to round the last third up (00:53 in the second row); it now drops 
 
 - **There is no single agreed UK standard.** Methods in use include one-seventh of the night ([Salahtimes](https://www.salahtimes.com/faq/latitude), its UK default), a fixed 65 minutes for Isha ([SeekersGuidance](https://seekersguidance.org/answers/hanafi-fiqh/what-are-the-alternative-methods-to-isha-time-in-high-latitudes-when-isha-prayer-does-not-come-in/)), and others.
 - `adhan_dart`'s own `recommended()` rule picks **Seventh of the Night above 48°** latitude.
-- **Decision:** the calculated default is Muslim World League with Seventh of the Night, with a setting to change it. Official timetables always win, and they handle summer in their own way.
+- **Decision:** the calculated default is Muslim World League with Seventh of the Night (since 31 December 2026 only where the country's own method is not known, see the accuracy check above), with a setting to change it. Official timetables always win, and they handle summer in their own way.
 - **Measured limits (25 October 2026), checking every day of 2026:**
   - Calculated times work all year up to about 60° latitude. That covers all of the UK, including Lerwick at 60.15°, plus Oslo, Bergen and Helsinki.
   - From about 61° (Anchorage, Trondheim, Reykjavik), Isha falls after midnight in early summer. The app refuses to calculate there, and anywhere inside the polar circles, rather than show impossible times.
@@ -116,7 +169,8 @@ The app used to round the last third up (00:53 in the second row); it now drops 
 
 - Umm al-Qura is a computed calendar. Communities that rely on moon sighting can differ by 1 to 3 days around Ramadan and Dhu al-Hijjah ([van Gent](https://webspace.science.uu.nl/~gent0113/islam/ummalqura_introduction.htm)).
 - [`hijri`](https://pub.dev/packages/hijri) 3.0.1 converts to Umm al-Qura, but its algorithm is **unconfirmed**. Test value from the official site: **25 Oct 2026 = 14 Jumada al-Ula 1448**.
-- **Decision:** show "Umm al-Qura" next to the Hijri date, with a ±1 day setting for UK users who follow moon sighting.
+- **Decision (31 December 2026, replaces the earlier ±1 day setting):** the Hijri dates follow Umm al-Qura only, with no setting for moon sighting.
+- **Limit:** the Calendar tab only turns between the months checked below, Rajab 1446 to Safar 1451 (1 January 2025 to 12 July 2029). Move the last month on (`lib/data/hijri_month.dart`) after the re-check.
 - **Checked on 25 October 2026:** `hijri` uses a lookup table of Umm al-Qura month starts (1356–1500 AH), not a formula.
   - It agrees with Java's built-in Umm al-Qura calendar on **every day from January 2025 to July 2029**, and with the official site for today.
   - It disagrees on one month in December 2024 and on several months from August 2029. Which side is right there is **unconfirmed**, so re-check against ummulqura.org.sa before 2029.
