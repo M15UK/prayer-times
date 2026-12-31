@@ -53,6 +53,13 @@ fun markerScale(locale: Locale): Float = if (locale.language == "ar") 0.85f else
 fun timeGrowth(locale: Locale): Float = if (locale.language == "ar") 1.4f else 1f
 
 /**
+ * The height (dp) of a column's time in [locale]. It must not follow the
+ * text (see values-v26/widget_styles.xml), and Arabic at its larger size
+ * needs about 31 to show whole.
+ */
+fun timeBoxDp(locale: Locale): Float = if (locale.language == "ar") 32f else 24f
+
+/**
  * A time in a widget's centred column, under its prayer's name: in Arabic
  * just the number, so it sits in the middle (ص/م would push it aside, and
  * the column's place in the day already says which it is).

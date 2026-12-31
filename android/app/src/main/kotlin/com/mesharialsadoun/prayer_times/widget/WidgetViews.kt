@@ -9,6 +9,7 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.mesharialsadoun.prayer_times.R
@@ -77,7 +78,7 @@ fun styleViews(
         views.setTextColor(R.id.next_time, paint.onPill)
     }
     views.countdownTo(next.at, now, countdown, style.countdownFormat)
-    views.fillCells(pick.today, next, time, sized, paint, iconsShown = payload.calculated.isEmpty())
+    views.fillCells(pick.today, next, time, sized, paint, timeBoxDp(locale), iconsShown = payload.calculated.isEmpty())
     return views
 }
 
@@ -92,6 +93,7 @@ private fun RemoteViews.fillCells(
     time: (Row, Boolean, Boolean) -> CharSequence,
     sized: (CharSequence) -> CharSequence,
     paint: Paint,
+    timeBox: Float,
     iconsShown: Boolean,
 ) {
     CELL_IDS.forEachIndexed { i, cellId ->
@@ -104,6 +106,10 @@ private fun RemoteViews.fillCells(
         setTextViewText(NAME_IDS[i], sized(if (highlight) bold(row.name) else row.name))
         setTextColor(NAME_IDS[i], if (highlight) paint.onPill else paint.text)
         setTextViewText(TIME_IDS[i], time(row, highlight, true))
+        // Android 8 to 11 can't change a widget's heights: its style's 24dp stays.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            setViewLayoutHeight(TIME_IDS[i], timeBox, TypedValue.COMPLEX_UNIT_DIP)
+        }
         setTextColor(TIME_IDS[i], if (highlight) paint.onPill else paint.text)
         setViewVisibility(ICON_IDS[i], if (iconsShown) View.VISIBLE else View.GONE)
         setInt(ICON_IDS[i], "setColorFilter", if (highlight) paint.onPill else paint.icon)

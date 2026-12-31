@@ -56,6 +56,12 @@ class WidgetTimeTest {
     }
 
     @Test
+    fun arabicTimesGetATallerBoxSoTheyShowAtFullSize() {
+        assertEquals(24f, timeBoxDp(english), 0f)
+        assertEquals(32f, timeBoxDp(arabic), 0f)
+    }
+
+    @Test
     fun arabicColumnTimesAreJustTheNumberSoItSitsInTheMiddle() {
         // Each column sits under its prayer's name, so ص/م add nothing.
         assertEquals(ClockText("٥:٥٣", ""), columnClock(ClockText("٥:٥٣", "م"), arabic))
