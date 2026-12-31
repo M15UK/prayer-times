@@ -24,8 +24,6 @@ class QiblaNotice extends StatelessWidget {
   static const _iconSize = 22.0;
   static const _gap = 8.0;
 
-  static const _gold = Color(0xFFFFD58A);
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
@@ -42,7 +40,7 @@ class QiblaNotice extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, color: _gold, size: _iconSize),
+                Icon(icon, color: goldOnGlass, size: _iconSize),
                 const SizedBox(width: _gap),
                 Flexible(
                   child: Column(

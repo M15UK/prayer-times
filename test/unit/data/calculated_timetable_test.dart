@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'package:prayer_times/data/calculated_timetable.dart';
+import 'package:prayer_times/data/place.dart';
 import 'package:prayer_times/data/timetable.dart';
 
 /// Riyadh's official times from ummulqura.org.sa (2026, Gregorian year
@@ -243,7 +244,6 @@ void main() {
           ishaMinutes: null,
           maghribAngle: null,
         ), reason: '$method');
-        expect(methodCorrections(method), isEmpty, reason: '$method');
       }
       expect(unconfirmedAngles, expected.keys.toSet());
     });
@@ -258,8 +258,245 @@ void main() {
         Prayer.asr: 4,
         Prayer.maghrib: 7,
       });
+      expect(methodCorrections(CalculatedMethod.turkishCalendar), {
+        Prayer.fajr: -11,
+        Prayer.sunrise: -7,
+        Prayer.dhuhr: 11,
+        Prayer.asr: 11,
+        Prayer.maghrib: 8,
+        Prayer.isha: 11,
+      });
       expect(methodCorrections(CalculatedMethod.ummAlQura), isEmpty);
       expect(methodCorrections(CalculatedMethod.custom), isEmpty);
+    });
+
+    test("is within 2 minutes of each organisation's own times", () {
+      // A summer and a winter day each, from the tables in docs/sources.md.
+      const official = [
+        (
+          CalculatedMethod.turkishCalendar,
+          'Istanbul',
+          (41.0082, 28.9784, 'Europe/Istanbul'),
+          '2027-01-01 06:33 08:22 13:19 15:40 17:54 19:31',
+        ),
+        (
+          CalculatedMethod.turkishCalendar,
+          'Erzurum',
+          (39.9055, 41.2658, 'Europe/Istanbul'),
+          '2027-06-15 02:23 04:39 12:26 16:25 19:53 21:50',
+        ),
+        (
+          CalculatedMethod.tunisia,
+          'Tunis',
+          (36.8065, 10.1815, 'Africa/Tunis'),
+          '2026-12-22 05:55 07:28 12:25 14:49 17:10 18:41',
+        ),
+        (
+          CalculatedMethod.tunisia,
+          'Sfax',
+          (34.7406, 10.7603, 'Africa/Tunis'),
+          '2027-06-21 03:17 05:04 12:26 16:06 19:36 21:21',
+        ),
+        (
+          CalculatedMethod.indonesian,
+          'Jakarta',
+          (-6.17291, 106.8187, 'Asia/Jakarta'),
+          '2026-06-19 04:40 05:58 11:58 15:18 17:50 19:04',
+        ),
+        (
+          CalculatedMethod.indonesian,
+          'Jakarta',
+          (-6.17291, 106.8187, 'Asia/Jakarta'),
+          '2026-12-19 04:12 05:32 11:53 15:19 18:07 19:23',
+        ),
+        (
+          CalculatedMethod.jakim,
+          'Kuala Lumpur',
+          (3.139, 101.6869, 'Asia/Kuala_Lumpur'),
+          '2027-01-01 06:04 07:17 13:19 16:42 19:16 20:31',
+        ),
+        (
+          CalculatedMethod.jakim,
+          'Kota Kinabalu',
+          (5.9804, 116.0735, 'Asia/Kuching'),
+          '2027-06-01 04:46 06:01 12:16 15:40 18:27 19:43',
+        ),
+        (
+          CalculatedMethod.portugal,
+          'Lisbon',
+          (38.7223, -9.1393, 'Europe/Lisbon'),
+          '2027-01-01 06:20 07:54 12:46 15:08 17:29 18:46',
+        ),
+        (
+          CalculatedMethod.portugal,
+          'Porto',
+          (41.1579, -8.6291, 'Europe/Lisbon'),
+          '2027-04-01 05:43 07:18 13:44 17:14 20:03 21:20',
+        ),
+        (
+          CalculatedMethod.russiaDumRf,
+          'Moscow',
+          (55.7558, 37.6173, 'Europe/Moscow'),
+          '2026-04-20 02:31 05:07 12:33 16:24 19:51 21:52',
+        ),
+        (
+          CalculatedMethod.russiaDumRf,
+          'Moscow',
+          (55.7558, 37.6173, 'Europe/Moscow'),
+          '2026-12-21 06:36 08:53 12:33 13:45 16:03 17:57',
+        ),
+      ];
+
+      for (final (method, city, (latitude, longitude, zone), row) in official) {
+        final [date, ...times] = row.split(' ');
+        final ours = calculateTimetable(
+          latitude: latitude,
+          longitude: longitude,
+          timeZone: zone,
+          year: int.parse(date.substring(0, 4)),
+          method: method,
+        ).days[date]!.start;
+        for (final (index, prayer) in Prayer.values.indexed) {
+          expect(
+            minutesOf(ours[prayer]!),
+            closeTo(minutesOf(times[index]), 2),
+            reason: '$city $date $prayer',
+          );
+        }
+      }
+    });
+
+    /// [city]'s Fajr and Isha on each of [days] ("date Fajr Isha", from its
+    /// official table) must be within [minutes] of ours.
+    void expectTwilight(
+      CalculatedMethod method,
+      GeoPoint city,
+      List<String> days, {
+      required int minutes,
+    }) {
+      final ours = calculateTimetable(
+        latitude: city.latitude,
+        longitude: city.longitude,
+        timeZone: 'Europe/Moscow',
+        year: int.parse(days.first.substring(0, 4)),
+        method: method,
+      ).days;
+      for (final day in days) {
+        final [date, fajr, isha] = day.split(' ');
+        for (final (prayer, official) in [
+          (Prayer.fajr, fajr),
+          (Prayer.isha, isha),
+        ]) {
+          expect(
+            minutesOf(ours[date]!.start[prayer]!),
+            closeTo(minutesOf(official), minutes),
+            reason: '$date $prayer',
+          );
+        }
+      }
+    }
+
+    const kazan = (latitude: 55.7961, longitude: 49.1064);
+
+    test("keeps to DUM RF's table through Moscow's short summer nights", () {
+      expectTwilight(
+        CalculatedMethod.russiaDumRf,
+        (latitude: 55.7558, longitude: 37.6173),
+        [
+          '2026-04-26 02:16 22:13',
+          '2026-05-05 02:07 22:28',
+          '2026-05-19 01:56 22:47',
+          '2026-06-01 01:50 23:06',
+          '2026-06-22 01:49 23:14',
+          '2026-07-11 01:57 23:06',
+          '2026-07-27 02:08 22:46',
+          '2026-08-15 02:21 22:19',
+        ],
+        minutes: 3,
+      );
+    });
+
+    test('keeps to the Tatarstan table in Kazan all summer: Fajr 2 hours '
+        'before sunrise and Isha 90 minutes after Maghrib once the sun stays '
+        'too near the horizon', () {
+      expectTwilight(CalculatedMethod.tatarstan, kazan, [
+        '2027-03-31 03:04 20:07',
+        '2027-05-01 00:45 21:46',
+        '2027-05-04 00:16 21:59', // the last dark evening
+        '2027-05-05 00:00 21:00',
+        '2027-05-06 01:50 21:02',
+        '2027-06-22 00:58 22:03',
+        '2027-08-08 02:00 22:07', // dark again from this evening
+        '2027-08-09 00:15 22:02',
+        '2027-09-30 03:38 19:05',
+      ], minutes: 2);
+    });
+
+    test('starts Fajr at midnight where the table has it just before', () {
+      // Bugulma: 23:53 the evening before, which a day's times can't say.
+      final bugulma = calculateTimetable(
+        latitude: 54.5364,
+        longitude: 52.7975,
+        timeZone: 'Europe/Moscow',
+        year: 2027,
+        method: CalculatedMethod.tatarstan,
+      );
+
+      expect(bugulma.days['2027-05-09']!.start[Prayer.fajr], '00:00');
+    });
+
+    test("a rule the user picks beats the method's own", () {
+      Timetable june(HighLatitude rule) => year(
+        method: CalculatedMethod.tatarstan,
+        latitude: kazan.latitude,
+        longitude: kazan.longitude,
+        timeZone: 'Europe/Moscow',
+        highLatitude: rule,
+      );
+      String? fajr(HighLatitude rule) =>
+          june(rule).days['2026-06-22']!.start[Prayer.fajr];
+
+      expect(minutesOf(fajr(HighLatitude.automatic)!), closeTo(58, 2));
+      expect(
+        minutesOf(fajr(HighLatitude.seventhOfTheNight)!),
+        greaterThan(110),
+      );
+    });
+
+    test("uses the twilight angle where DUM RF's Isha would pass midnight", () {
+      Timetable ivangorod(HighLatitude rule) => year(
+        method: CalculatedMethod.russiaDumRf,
+        latitude: 59.37,
+        longitude: 28.2,
+        timeZone: 'Europe/Moscow',
+        highLatitude: rule,
+      );
+
+      expect(
+        ivangorod(HighLatitude.automatic).days['2026-06-22']!.start,
+        ivangorod(HighLatitude.twilightAngle).days['2026-06-22']!.start,
+      );
+    });
+
+    test('the traditional Turkish calendar keeps close in Berlin in spring, '
+        'and still has times in Paris all year', () {
+      final berlin = year(
+        method: CalculatedMethod.turkishCalendar,
+        latitude: 52.52,
+        longitude: 13.405,
+        timeZone: 'Europe/Berlin',
+      ).days['2026-05-01']!.start;
+      final paris = year(
+        method: CalculatedMethod.turkishCalendar,
+        latitude: 48.8566,
+        longitude: 2.3522,
+        timeZone: 'Europe/Paris',
+      );
+
+      expect(minutesOf(berlin[Prayer.fajr]!), closeTo(minutesOf('02:31'), 3));
+      expect(minutesOf(berlin[Prayer.isha]!), closeTo(minutesOf('23:12'), 3));
+      // Its own rule would put Isha after midnight there in June.
+      expect(paris.days.length, 365);
     });
 
     test('uses its own angles: ISNA (15°) has a later Fajr and earlier '
@@ -278,20 +515,25 @@ void main() {
     });
 
     group('custom', () {
-      test("with JAKIM's angles, gives JAKIM's times", () {
+      test("with a method's angles, gives that method's times", () {
         final custom = year(
           method: CalculatedMethod.custom,
           custom: (
             fajrAngle: 18,
-            ishaAngle: 18,
+            ishaAngle: 15,
             ishaMinutes: null,
             maghribAngle: null,
           ),
         );
-        final jakim = year(method: CalculatedMethod.jakim);
+        // It adds no minutes of its own.
+        final tatarstan = year(method: CalculatedMethod.tatarstan);
 
         for (final prayer in Prayer.values) {
-          expect(time(custom, prayer), time(jakim, prayer), reason: '$prayer');
+          expect(
+            time(custom, prayer),
+            time(tatarstan, prayer),
+            reason: '$prayer',
+          );
         }
         expect(calculatedMethodOf(custom), CalculatedMethod.custom);
       });

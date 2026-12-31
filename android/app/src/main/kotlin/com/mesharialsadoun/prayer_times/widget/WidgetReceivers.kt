@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 
 /**
  * What every style's provider does: redraw all the widgets. When the last
@@ -25,6 +26,24 @@ class PrayerStripWidget : StyleWidget()
 class FullHorizontalWidget : StyleWidget()
 class DigitalClockWidget : StyleWidget()
 class FullVerticalWidget : StyleWidget()
+
+/** A widget drawn as a picture (DrawnWidgets.kt), so a new size is a new picture. */
+abstract class ArtWidget : StyleWidget() {
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
+        refreshWidgets(context)
+}
+
+// Never rename these: a widget on someone's home screen is known by its class.
+class DayWidget : ArtWidget()
+class SunPathWidget : ArtWidget()
+class SixTimesWidget : ArtWidget()
+class SlimWidget : ArtWidget()
+class NextPrayerWidget : ArtWidget()
+class RingWidget : ArtWidget()
+class HijriDayWidget : ArtWidget()
+class RamadanWidget : ArtWidget()
+class DayListWidget : ArtWidget()
+class HijriMonthWidget : ArtWidget()
 
 /**
  * Redraws the widgets when they must change, and after anything that loses

@@ -16,6 +16,7 @@ import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/data/timetable_repository.dart';
 import 'package:prayer_times/data/widget_payload.dart';
 
+import 'calculated_timetable_test.dart' show minutesOf;
 import 'real_places.dart';
 import 'sample_timetable.dart';
 
@@ -260,6 +261,94 @@ void main() {
       expect(times.place, isNull);
       expect(calculatedMethodOf(times.timetable), CalculatedMethod.ummAlQura);
     });
+
+    test("uses the country's own method, by the phone's time zone", () async {
+      const own = {
+        'Africa/Cairo': CalculatedMethod.egyptian,
+        'Africa/Tunis': CalculatedMethod.tunisia,
+        'Asia/Jakarta': CalculatedMethod.indonesian,
+        'Asia/Jayapura': CalculatedMethod.indonesian,
+        'Asia/Kuala_Lumpur': CalculatedMethod.jakim,
+        'Asia/Kuching': CalculatedMethod.jakim,
+        'Asia/Makassar': CalculatedMethod.indonesian,
+        'Asia/Pontianak': CalculatedMethod.indonesian,
+        'Asia/Singapore': CalculatedMethod.singapore,
+        'Europe/Istanbul': CalculatedMethod.turkiye,
+        'Europe/Moscow': CalculatedMethod.russiaDumRf,
+        // Not checked against official times: the Muslim World League.
+        'America/New_York': CalculatedMethod.muslimWorldLeague,
+        'Asia/Dubai': CalculatedMethod.muslimWorldLeague,
+        'Europe/Lisbon': CalculatedMethod.muslimWorldLeague,
+        'Europe/Paris': CalculatedMethod.muslimWorldLeague,
+      };
+
+      for (final MapEntry(key: zone, value: method) in own.entries) {
+        final noon = tz.TZDateTime(tz.getLocation(zone), 2026, 10, 25, 12);
+        final times = await load(
+          chosen: null,
+          // On the equator, where the zone's own noon is about right.
+          position: (latitude: 0, longitude: noon.timeZoneOffset.inMinutes / 4),
+          zone: zone,
+        );
+        expect(calculatedMethodOf(times.timetable), method, reason: zone);
+      }
+    });
+
+    test(
+      "in Tatarstan, uses its own muftiate's method, not Moscow's",
+      () async {
+        final kazan = await load(
+          chosen: null,
+          position: (latitude: 55.7961, longitude: 49.1064),
+          zone: 'Europe/Moscow',
+        );
+
+        expect(calculatedMethodOf(kazan.timetable), CalculatedMethod.tatarstan);
+      },
+    );
+
+    test(
+      'gives Fajr and Isha within 2 minutes of the official times',
+      () async {
+        // Published by each country's authority; see docs/sources.md.
+        const official = [
+          ('Africa/Cairo', 30.0444, 31.2357, '2026-12-20', '05:13', '18:22'),
+          ('Africa/Tunis', 36.8065, 10.1815, '2027-06-21', '03:08', '21:35'),
+          ('Asia/Jakarta', -6.1729, 106.8187, '2026-12-19', '04:12', '19:23'),
+          (
+            'Asia/Kuala_Lumpur',
+            3.139,
+            101.6869,
+            '2027-06-21',
+            '05:51',
+            '20:41',
+          ),
+          ('Asia/Singapore', 1.3521, 103.8198, '2027-06-21', '05:37', '20:28'),
+          ('Europe/Istanbul', 41.0082, 28.9784, '2027-01-21', '06:48', '19:37'),
+          ('Europe/Moscow', 55.7558, 37.6173, '2027-01-01', '06:39', '18:05'),
+        ];
+
+        for (final (zone, latitude, longitude, date, fajr, isha) in official) {
+          final times = await load(
+            chosen: null,
+            now: DateTime.parse('$date 09:00Z'),
+            position: (latitude: latitude, longitude: longitude),
+            zone: zone,
+          );
+          final start = times.timetable.days[date]!.start;
+          expect(
+            minutesOf(start[Prayer.fajr]!),
+            closeTo(minutesOf(fajr), 2),
+            reason: '$zone Fajr',
+          );
+          expect(
+            minutesOf(start[Prayer.isha]!),
+            closeTo(minutesOf(isha), 2),
+            reason: '$zone Isha',
+          );
+        }
+      },
+    );
 
     test('with a time zone the app does not know, says calculation is '
         'unavailable', () {

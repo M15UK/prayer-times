@@ -7,10 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/app_colour.dart';
+import 'package:prayer_times/data/hijri_month.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/app_theme.dart';
 import 'package:prayer_times/screens/clock_text.dart';
+import 'package:prayer_times/screens/month_timetable.dart';
 import 'package:prayer_times/screens/next_prayer_card.dart';
 import 'package:prayer_times/screens/schedule_list.dart';
 
@@ -124,6 +126,64 @@ void main() {
       expect(centres.length, greaterThanOrEqualTo(33));
       // Two columns of times, each two hour digits and two minute digits.
       expect(places, hasLength(8), reason: '$places');
+    });
+  }
+
+  for (final (language, is24Hour, places) in [
+    // Three digits in a column, or four where an hour has two.
+    ('ar', false, 3 + 3 + 4 + 3 + 3 + 4),
+    ('en', false, 3 + 3 + 4 + 3 + 3 + 4),
+    ('ar', true, 6 * 4),
+    ('en', true, 6 * 4),
+  ]) {
+    testWidgets('in the real font, the monthly timetable lines up on its '
+        'colons, from 12:09 to 1:00 too ($language, ${is24Hour ? 24 : 12} '
+        'hour)', (tester) async {
+      tester.view.physicalSize = const Size(411, 960);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const month = HijriMonth(1448, 7);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(language),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MonthTimetable(
+            bar: const SizedBox.shrink(),
+            month: month,
+            today: month.date(3), // its digits are heavier
+            timesOn: (date) => date.day.isEven
+                ? _day
+                : const DayTimes(
+                    start: {
+                      Prayer.fajr: '03:10',
+                      Prayer.sunrise: '05:31',
+                      Prayer.dhuhr: '13:00',
+                      Prayer.asr: '17:05',
+                      Prayer.maghrib: '21:59',
+                      Prayer.isha: '23:11',
+                    },
+                  ),
+            isLoading: (_) => false,
+            asr: AsrMethod.standard,
+            is24Hour: is24Hour,
+          ),
+        ),
+      );
+      final centres = [
+        for (final piece in find.byType(RichText).evaluate())
+          if (piece.renderObject case final RenderParagraph paragraph
+              when paragraph.text.toPlainText().contains(':'))
+            ..._digitCentres(paragraph),
+      ];
+      final distinct = <double>[];
+      for (final x in centres) {
+        if (!distinct.any((place) => (place - x).abs() < 0.5)) distinct.add(x);
+      }
+
+      // Eight days or more on screen, today's among them.
+      expect(centres.length, greaterThanOrEqualTo(8 * 6 * 3));
+      expect(distinct, hasLength(places), reason: '$distinct');
     });
   }
 

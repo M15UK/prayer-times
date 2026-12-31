@@ -234,8 +234,9 @@ class _QiblaTabState extends State<QiblaTab> {
   }
 }
 
-/// Which way to turn and how far, or that the user faces the Qibla; before
-/// the first reading (and with no compass), its direction from north.
+/// How far to turn (the ring shows which way), or that the user faces the
+/// Qibla; before the first reading (and with no compass), its direction from
+/// north.
 class _Heading extends StatelessWidget {
   const _Heading({
     required this.turn,
@@ -264,7 +265,13 @@ class _Heading extends StatelessWidget {
     return MergeSemantics(
       child: Column(
         children: [
-          Text(small, style: theme.titleLarge?.copyWith(color: ink)),
+          // The way to turn is only read out. Its line stays, empty, so the
+          // ring doesn't move when the words for facing the Qibla appear.
+          Text(
+            small == turnWay ? '' : small,
+            semanticsLabel: small,
+            style: theme.titleLarge?.copyWith(color: ink),
+          ),
           // Shrinks rather than breaks onto two lines at the largest text
           // sizes.
           FittedBox(

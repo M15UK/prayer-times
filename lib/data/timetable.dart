@@ -36,6 +36,9 @@ bool isIsoDate(String value) =>
     value.length == 10 &&
     (DateTime.tryParse(value)?.toIso8601String().startsWith(value) ?? false);
 
+/// [date] as a timetable's key: "2026-10-25".
+String isoDate(DateTime date) => date.toIso8601String().substring(0, 10);
+
 /// One day of times from one source.
 class DayTimes {
   const DayTimes({required this.start, this.asrHanafi, this.jamaah = const {}});

@@ -4,15 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/display_settings.dart';
 import 'package:prayer_times/data/timetable.dart';
+import 'package:prayer_times/data/widget_channel.dart';
 import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/settings_screen.dart';
+import 'package:prayer_times/screens/widgets_screen.dart';
 
 void main() {
   /// The Settings tab, counting taps on its place and share rows.
   Future<({List<String> taps})> pumpSettings(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
+    WidgetTools? widgetTools,
   }) async {
     final taps = <String>[];
     // A tall screen, so each page opened is built without scrolling.
@@ -32,6 +35,7 @@ void main() {
             calculation: CalculationSettings(),
             onChangePlace: () => taps.add('place'),
             onShare: () => taps.add('share'),
+            widgetTools: widgetTools,
           ),
         ),
       ),
@@ -80,6 +84,21 @@ void main() {
 
     expect(find.text('Time format'), findsOneWidget);
     expect(find.text('العربية'), findsOneWidget);
+  });
+
+  testWidgets('opens the Widgets page where the phone has widgets', (
+    tester,
+  ) async {
+    await pumpSettings(tester);
+    expect(find.text('Widgets'), findsNothing);
+
+    await pumpSettings(
+      tester,
+      widgetTools: (preview: (_, _) async => null, add: (_, _) async => true),
+    );
+    await open(tester, 'Widgets');
+
+    expect(find.byType(WidgetsScreen), findsOneWidget);
   });
 
   testWidgets('opens the place list and the share sheet', (tester) async {

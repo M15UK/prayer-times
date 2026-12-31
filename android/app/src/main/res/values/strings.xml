@@ -12,6 +12,18 @@
     <string name="widget_digital_clock_name">Digital clock</string>
     <string name="widget_full_vertical_name">Full vertical</string>
 
+    <!-- The drawn widgets, named as in the app (widgetName in app_en.arb). -->
+    <string name="widget_day_name">Today\'s prayers</string>
+    <string name="widget_sun_path_name">Sun and prayers</string>
+    <string name="widget_six_times_name">Prayer row</string>
+    <string name="widget_slim_name">Next prayer strip</string>
+    <string name="widget_next_prayer_name">Next prayer</string>
+    <string name="widget_ring_name">Ring</string>
+    <string name="widget_hijri_day_name">Hijri date</string>
+    <string name="widget_ramadan_name">Ramadan countdown</string>
+    <string name="widget_day_list_name">Prayer list</string>
+    <string name="widget_hijri_month_name">Hijri month</string>
+
     <!-- Previews only. -->
     <string name="sample_fajr">Fajr</string>
     <string name="sample_sunrise">Sunrise</string>

@@ -20,12 +20,14 @@ import 'package:prayer_times/data/place_times.dart';
 import 'package:prayer_times/data/prayer_clock.dart';
 import 'package:prayer_times/data/prayer_alerts.dart';
 import 'package:prayer_times/data/timetable.dart';
+import 'package:prayer_times/data/widget_channel.dart';
 import 'package:prayer_times/data/widget_publisher.dart';
 import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/alert_permission.dart';
 import 'package:prayer_times/screens/app_theme.dart';
 import 'package:prayer_times/screens/calculation_screen.dart';
+import 'package:prayer_times/screens/calendar_tab.dart';
 import 'package:prayer_times/screens/place_screen.dart';
 import 'package:prayer_times/screens/alerts_screen.dart';
 import 'package:prayer_times/screens/qibla_tab.dart';
@@ -35,8 +37,8 @@ import 'package:prayer_times/screens/times_shown_sheet.dart';
 import 'package:prayer_times/screens/times_tab.dart';
 import 'package:prayer_times/screens/top_tabs.dart';
 
-/// The app's main screen: four tabs at the top (Times, Qibla, Alerts,
-/// Settings).
+/// The app's main screen: five tabs at the top (Times, Qibla, Calendar,
+/// Alerts, Settings).
 /// It loads today's times for the chosen place and keeps the alerts and
 /// home-screen widgets in step with them.
 class HomeScreen extends StatefulWidget {
@@ -53,6 +55,7 @@ class HomeScreen extends StatefulWidget {
     required this.calculation,
     required this.alertSettings,
     this.publishWidgets = noWidgets,
+    this.widgetTools,
     this.replaceDnd = noDnd,
     this.share = noShare,
     this.compass = noCompass,
@@ -78,6 +81,9 @@ class HomeScreen extends StatefulWidget {
 
   /// Hands the home-screen widgets their payload (JSON).
   final Future<void> Function(String json) publishWidgets;
+
+  /// The phone's drawing and adding of widgets, for Settings (null: none).
+  final WidgetTools? widgetTools;
 
   /// Theme, colour, time format and times shown (the Display page).
   final DisplaySettings display;
@@ -144,6 +150,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   var _tab = _timesTab;
   static const _timesTab = 0;
   static const _qiblaTab = 1;
+  static const _calendarTab = 2;
 
   /// Starts loading. Times that load go on to the alerts. The screen shows
   /// any error; it is also logged, so an unexpected one is never invisible
@@ -369,6 +376,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ),
   );
 
+  Widget _calendarPage(ResolvedTimes times, {required bool onSky}) {
+    final timetable = times.timetable;
+    return CalendarTab(
+      today: DateTime.parse(
+        dateIn(tz.getLocation(timetable.timeZone), widget.now()),
+      ),
+      timetable: timetable,
+      // The same place's times, from the middle of the year asked for.
+      loadYear: (year) async {
+        final loaded = await widget.loadTimes(
+          times.place,
+          DateTime.utc(year, DateTime.july),
+        );
+        return loaded.timetable;
+      },
+      asr: widget.asrMethod.value,
+      is24Hour: _is24Hour(context),
+      onSky: onSky,
+    );
+  }
+
   /// Reads where the countdown ends and the times begin, as if the Times
   /// tab were not scrolled, for the painting behind them.
   void _measure() {
@@ -420,15 +448,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    // On the Times and Qibla tabs, the painting runs up behind the tabs and
-    // the status bar.
+    // On the Times, Qibla and Calendar tabs, the painting runs up behind the
+    // tabs and the status bar.
     return ListenableBuilder(
       // The sky takes its colour as soon as the times arrive, not at the
       // next tick.
       listenable: _shown,
       builder: (context, _) {
         final onQibla = _tab == _qiblaTab;
-        final sky = _tab == _timesTab || onQibla ? _sky(context) : null;
+        final onCalendar = _tab == _calendarTab;
+        final lookingUp = onQibla || onCalendar;
+        final sky = _tab == _timesTab || lookingUp ? _sky(context) : null;
         final field = sky?.field;
         final picture = sky?.picture;
         // Measured once drawn, and again as the countdown ticks.
@@ -441,6 +471,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ? SystemUiOverlayStyle.light
               : SystemUiOverlayStyle.dark,
           child: Scaffold(
+            resizeToAvoidBottomInset: false, // see stale_keyboard_test.dart
             backgroundColor: picture?.ground,
             body: Stack(
               key: _body,
@@ -452,10 +483,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     child: RepaintBoundary(
                       child: ValueListenableBuilder(
                         valueListenable: _marks,
-                        // Opening the Qibla tab looks up at the sky; the
-                        // Times tab comes back down.
+                        // Opening the Qibla or Calendar tab looks up at the
+                        // sky; the Times tab comes back down.
                         builder: (context, marks, _) => TweenAnimationBuilder(
-                          tween: Tween<double>(begin: 0, end: onQibla ? 1 : 0),
+                          tween: Tween<double>(
+                            begin: 0,
+                            end: lookingUp ? 1 : 0,
+                          ),
                           duration: skyGlide(context),
                           curve: Curves.easeInOutCubic,
                           builder: (context, lookUp, _) => SkyPainting(
@@ -471,7 +505,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   children: [
                     AnimatedContainer(
                       duration: skyFade(context),
-                      // On the Times and Qibla tabs the painting shows through.
+                      // Where there is a painting, it shows through.
                       color: picture != null
                           ? Colors.transparent
                           : _tab == _timesTab
@@ -483,6 +517,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           tabs: [
                             (icon: Icons.schedule, name: text.tabTimes),
                             (icon: Icons.explore_outlined, name: text.tabQibla),
+                            (
+                              icon: Icons.calendar_month_outlined,
+                              name: text.tabCalendar,
+                            ),
                             (
                               icon: Icons.notifications_none,
                               name: text.tabAlerts,
@@ -523,6 +561,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 )
                               else
                                 const SizedBox.shrink(),
+                              // Only while open, so it opens on today.
+                              if (onCalendar)
+                                _once(
+                                  loaded,
+                                  (times) => _calendarPage(
+                                    times,
+                                    onSky: field != null,
+                                  ),
+                                )
+                              else
+                                const SizedBox.shrink(),
                               AlertsScreen(
                                 settings: widget.alertSettings,
                                 alerts: widget.alerts,
@@ -542,6 +591,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                         TargetPlatform.android
                                     ? () => widget.share(text.shareMessage)
                                     : null,
+                                widgetTools: widget.widgetTools,
                               ),
                             ],
                           ),

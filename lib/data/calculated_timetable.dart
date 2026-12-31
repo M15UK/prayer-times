@@ -7,6 +7,7 @@ import 'package:adhan_dart/adhan_dart.dart' as adhan;
 import 'package:hijri/hijri_calendar.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import 'package:prayer_times/data/summer_twilight.dart';
 import 'package:prayer_times/data/timetable.dart';
 
 /// The calculation methods the user can choose: the adhan library's Sunni
@@ -30,7 +31,7 @@ enum CalculatedMethod {
   moonsightingCommittee,
   morocco,
 
-  /// What "Automatic" uses outside Saudi Arabia.
+  /// What "Automatic" uses where it does not know the country's own method.
   muslimWorldLeague,
   northAmerica,
   portugal,
@@ -123,7 +124,8 @@ const MethodAngles defaultCustomAngles = (
 /// their angles (e.g. UK summers).
 enum HighLatitude {
   /// The seventh of the night beyond 48° north or south, the middle of the
-  /// night nearer the equator (as decided in Step 1).
+  /// night nearer the equator (as decided in Step 1). Some methods have
+  /// their own rule: see [_ownSummerRules].
   automatic,
   middleOfTheNight,
   seventhOfTheNight,
@@ -147,6 +149,18 @@ const _calculatedPrefix = 'calculated-';
 
 /// Beyond the polar circles the sun can stay up, or down, all day.
 const _polarCircle = 66.5;
+
+/// Where [HighLatitude.automatic] starts to use the seventh of the night.
+const _shortNightsFrom = 48.0;
+
+/// Methods whose own tables don't follow the seventh of the night there,
+/// which is an hour or more out in summer (docs/sources.md). Null: they
+/// follow the twilight angle.
+const Map<CalculatedMethod, SummerRule?> _ownSummerRules = {
+  CalculatedMethod.russiaDumRf: dumRfTwilight,
+  CalculatedMethod.tatarstan: tatarstanTwilight,
+  CalculatedMethod.turkishCalendar: null,
+};
 
 /// True for any calculated timetable, even one from a method this version
 /// does not know, so it is always labelled as calculated.
@@ -185,7 +199,39 @@ Timetable calculateTimetable({
   if (latitude.abs() > _polarCircle) {
     throw CalculationUnavailable('$latitude° is inside a polar circle');
   }
-  final coordinates = adhan.Coordinates(latitude, longitude);
+  Timetable by(HighLatitude rule, [SummerRule? summerRule]) => _calculateYear(
+    coordinates: adhan.Coordinates(latitude, longitude),
+    timeZone: timeZone,
+    year: year,
+    method: method,
+    custom: custom,
+    highLatitude: rule,
+    summerRule: summerRule,
+  );
+  if (highLatitude == HighLatitude.automatic &&
+      latitude.abs() > _shortNightsFrom &&
+      _ownSummerRules.containsKey(method)) {
+    for (final summerRule in {_ownSummerRules[method], null}) {
+      try {
+        return by(HighLatitude.twilightAngle, summerRule);
+      } on CalculationUnavailable {
+        // Isha would pass midnight (e.g. Paris in June): the next rule, and
+        // last the seventh of the night below, still give times.
+      }
+    }
+  }
+  return by(highLatitude);
+}
+
+Timetable _calculateYear({
+  required adhan.Coordinates coordinates,
+  required String timeZone,
+  required int year,
+  required CalculatedMethod method,
+  required MethodAngles custom,
+  required HighLatitude highLatitude,
+  required SummerRule? summerRule,
+}) {
   final zone = tz.getLocation(timeZone);
   final standard = _parameters(
     method,
@@ -203,13 +249,14 @@ Timetable calculateTimetable({
         date.year == year;
         date = date.add(const Duration(days: 1))
       )
-        _isoDate(date): _calculateDay(
+        isoDate(date): _calculateDay(
           date,
           coordinates: coordinates,
           zone: zone,
           standard: standard,
           hanafi: hanafi,
           longerRamadanIsha: method == CalculatedMethod.ummAlQura,
+          summerRule: summerRule,
         ),
     },
   );
@@ -222,22 +269,38 @@ DayTimes _calculateDay(
   required adhan.CalculationParameters standard,
   required adhan.CalculationParameters hanafi,
   required bool longerRamadanIsha,
+  required SummerRule? summerRule,
 }) {
-  adhan.PrayerTimes timesWith(adhan.CalculationParameters parameters) =>
-      adhan.PrayerTimes(
-        coordinates: coordinates,
-        date: date,
-        calculationParameters: parameters,
-        precision: true, // keep the seconds; we round below
-      );
+  adhan.PrayerTimes timesWith(
+    adhan.CalculationParameters parameters, [
+    DateTime? on,
+  ]) => adhan.PrayerTimes(
+    coordinates: coordinates,
+    date: on ?? date,
+    calculationParameters: parameters,
+    precision: true, // keep the seconds; we round below
+  );
   final times = timesWith(standard);
+  final byAngles = standard.copyWith(
+    highLatitudeRule: adhan.HighLatitudeRule.middleOfTheNight,
+    methodAdjustments: const {},
+  );
+  final twilight =
+      summerRule?.call(date, (day) => timesWith(byAngles, day)) ??
+      (fajr: times.fajr, isha: times.isha);
+  // Tatarstan's table can have Fajr just before midnight, the evening
+  // before; a day here starts at midnight.
+  final midnight = tz.TZDateTime(zone, date.year, date.month, date.day);
+  final fajr = summerRule != null && twilight.fajr.isBefore(midnight)
+      ? midnight
+      : twilight.fajr;
   // Umm al-Qura: in Ramadan, Isha is 2 hours after Maghrib, not 90 minutes.
   final isha = longerRamadanIsha && HijriCalendar.fromDate(date).hMonth == 9
-      ? times.isha.add(const Duration(minutes: 30))
-      : times.isha;
+      ? twilight.isha.add(const Duration(minutes: 30))
+      : twilight.isha;
   String up(DateTime moment) => _clockTime(moment, zone, roundUp: true);
   final start = {
-    Prayer.fajr: up(times.fajr),
+    Prayer.fajr: up(fajr),
     Prayer.sunrise: _clockTime(times.sunrise, zone, roundUp: false),
     Prayer.dhuhr: up(times.dhuhr),
     Prayer.asr: up(times.asr),
@@ -246,7 +309,7 @@ DayTimes _calculateDay(
   };
   // E.g. an Isha after midnight ("00:00") would come before Maghrib.
   if (!startTimesInOrder(start)) {
-    throw CalculationUnavailable('${_isoDate(date)}: out of order: $start');
+    throw CalculationUnavailable('${isoDate(date)}: out of order: $start');
   }
   return DayTimes(start: start, asrHanafi: up(timesWith(hanafi).asr));
 }
@@ -281,7 +344,9 @@ Map<Prayer, int> methodCorrections(CalculatedMethod method) {
 }
 
 /// The library's own settings for [method], including its minute
-/// corrections (e.g. Dhuhr +1 minute for the Muslim World League).
+/// corrections (e.g. Dhuhr +1 minute for the Muslim World League). Where the
+/// organisation's own tables show it adds other minutes, ours replace them
+/// (see docs/sources.md).
 adhan.CalculationParameters _parameters(
   CalculatedMethod method,
   MethodAngles custom,
@@ -291,7 +356,15 @@ adhan.CalculationParameters _parameters(
   CalculatedMethod.egyptian => adhan.CalculationMethodParameters.egyptian(),
   CalculatedMethod.france => adhan.CalculationMethodParameters.france(),
   CalculatedMethod.gulfRegion => adhan.CalculationMethodParameters.gulfRegion(),
-  CalculatedMethod.indonesian => adhan.CalculationMethodParameters.indonesian(),
+  CalculatedMethod.indonesian =>
+    adhan.CalculationMethodParameters.indonesian().withMinutes(
+      fajr: 2,
+      sunrise: -3,
+      dhuhr: 3,
+      asr: 2,
+      maghrib: 2,
+      isha: 2,
+    ),
   CalculatedMethod.jordan => adhan.CalculationMethodParameters.jordan(),
   CalculatedMethod.karachi => adhan.CalculationMethodParameters.karachi(),
   CalculatedMethod.kuwait => adhan.CalculationMethodParameters.kuwait(),
@@ -302,19 +375,38 @@ adhan.CalculationParameters _parameters(
     adhan.CalculationMethodParameters.muslimWorldLeague(),
   CalculatedMethod.northAmerica =>
     adhan.CalculationMethodParameters.northAmerica(),
-  CalculatedMethod.portugal => adhan.CalculationMethodParameters.portugal(),
+  CalculatedMethod.portugal =>
+    adhan.CalculationMethodParameters.portugal().withMinutes(
+      dhuhr: 5,
+      maghrib: 3,
+      isha: 3,
+    ),
   CalculatedMethod.qatar => adhan.CalculationMethodParameters.qatar(),
   CalculatedMethod.russia => adhan.CalculationMethodParameters.russia(),
   CalculatedMethod.singapore => adhan.CalculationMethodParameters.singapore(),
-  CalculatedMethod.tunisia => adhan.CalculationMethodParameters.tunisia(),
+  CalculatedMethod.tunisia =>
+    adhan.CalculationMethodParameters.tunisia().withMinutes(
+      dhuhr: 7,
+      maghrib: 2,
+    ),
   CalculatedMethod.turkiye => adhan.CalculationMethodParameters.turkiye(),
   CalculatedMethod.ummAlQura => adhan.CalculationMethodParameters.ummAlQura(),
-  CalculatedMethod.jakim => _byAngles(18, 18),
+  CalculatedMethod.jakim => _byAngles(18, 18).withMinutes(dhuhr: 2),
   CalculatedMethod.iraqSunniEndowment => _byAngles(18, 17),
-  CalculatedMethod.turkishCalendar => _byAngles(19, 17),
+  CalculatedMethod.turkishCalendar => _byAngles(19, 17).withMinutes(
+    fajr: -11,
+    sunrise: -7,
+    dhuhr: 11,
+    asr: 11,
+    maghrib: 8,
+    isha: 11,
+  ),
   CalculatedMethod.kurdistan => _byAngles(16, 13),
   CalculatedMethod.tatarstan => _byAngles(18, 15),
-  CalculatedMethod.russiaDumRf => _byAngles(18, 15),
+  CalculatedMethod.russiaDumRf => _byAngles(
+    18,
+    15,
+  ).withMinutes(sunrise: -5, dhuhr: 5, maghrib: 5),
   CalculatedMethod.chechnya => _byAngles(14.5, 17),
   CalculatedMethod.custom => adhan.CalculationParameters(
     method: adhan.CalculationMethod.other,
@@ -324,6 +416,27 @@ adhan.CalculationParameters _parameters(
     maghribAngle: custom.maghribAngle,
   ),
 };
+
+extension on adhan.CalculationParameters {
+  /// These settings with the minutes the organisation adds to each time.
+  adhan.CalculationParameters withMinutes({
+    int fajr = 0,
+    int sunrise = 0,
+    int dhuhr = 0,
+    int asr = 0,
+    int maghrib = 0,
+    int isha = 0,
+  }) => copyWith(
+    methodAdjustments: {
+      adhan.Prayer.fajr: fajr,
+      adhan.Prayer.sunrise: sunrise,
+      adhan.Prayer.dhuhr: dhuhr,
+      adhan.Prayer.asr: asr,
+      adhan.Prayer.maghrib: maghrib,
+      adhan.Prayer.isha: isha,
+    },
+  );
+}
 
 /// A method set only by its Fajr and Isha angles, with no minute changes.
 adhan.CalculationParameters _byAngles(double fajr, double isha) =>
@@ -345,8 +458,6 @@ adhan.HighLatitudeRule _highLatitudeRule(
   HighLatitude.seventhOfTheNight => adhan.HighLatitudeRule.seventhOfTheNight,
   HighLatitude.twilightAngle => adhan.HighLatitudeRule.twilightAngle,
 };
-
-String _isoDate(DateTime date) => date.toIso8601String().substring(0, 10);
 
 /// "HH:mm" for [moment] in [zone], rounded up to the next whole minute, or
 /// down when [roundUp] is false.

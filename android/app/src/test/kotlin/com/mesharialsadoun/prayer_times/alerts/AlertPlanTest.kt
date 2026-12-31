@@ -170,6 +170,8 @@ class AlertPlanTest {
         assertEquals("الفجر", artFor(2026102525)) // Fajr's snoozed copy
         assertEquals("العشاء", artFor(2026102555))
         assertEquals("الشروق", artFor(2026102501))
+        // Another app can open the app with an alert of its own making.
+        assertEquals("الفجر", artFor(-1))
     }
 
     @Test

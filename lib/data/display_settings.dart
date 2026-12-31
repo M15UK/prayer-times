@@ -6,9 +6,11 @@ import 'package:prayer_times/data/clock_format.dart';
 import 'package:prayer_times/data/extra_times.dart';
 import 'package:prayer_times/data/saved_set.dart';
 import 'package:prayer_times/data/saved_setting.dart';
+import 'package:prayer_times/data/saved_value.dart';
 import 'package:prayer_times/data/timetable.dart';
+import 'package:prayer_times/data/widget_looks.dart';
 
-/// The display choices from the Display page, kept together so they travel
+/// The choices from the Display and Widgets pages, kept together so they travel
 /// through the app as one. Each is listened to on its own.
 class DisplaySettings {
   /// Unsaved choices that start as the app looks today (for tests).
@@ -18,11 +20,13 @@ class DisplaySettings {
     ValueNotifier<ClockFormat>? clock,
     ValueNotifier<Set<Prayer>>? hiddenTimes,
     ValueNotifier<Set<ExtraTime>>? hiddenExtras,
+    ValueNotifier<WidgetLooks>? widgetLooks,
   }) : themeMode = themeMode ?? ValueNotifier(ThemeMode.system),
        colour = colour ?? ValueNotifier(AppColour.valley),
        clock = clock ?? ValueNotifier(ClockFormat.phone),
        hiddenTimes = hiddenTimes ?? ValueNotifier(const {}),
-       hiddenExtras = hiddenExtras ?? ValueNotifier(defaultHiddenExtras);
+       hiddenExtras = hiddenExtras ?? ValueNotifier(defaultHiddenExtras),
+       widgetLooks = widgetLooks ?? ValueNotifier(const {});
 
   /// The choices saved on the phone. Never rename these keys.
   factory DisplaySettings.saved(SharedPreferences storage) => DisplaySettings(
@@ -51,6 +55,13 @@ class DisplaySettings {
       values: ExtraTime.values,
       fallback: defaultHiddenExtras,
     ),
+    widgetLooks: SavedValue(
+      storage,
+      key: 'widgetLooks',
+      read: readLooks,
+      write: writeLooks,
+      fallback: const {},
+    ),
   );
 
   /// Shown at first: only midnight, so the Times tab stays uncrowded. The
@@ -74,4 +85,7 @@ class DisplaySettings {
 
   /// Worked-out times left out of the home screen.
   final ValueNotifier<Set<ExtraTime>> hiddenExtras;
+
+  /// What each home-screen widget stands on (the Widgets page).
+  final ValueNotifier<WidgetLooks> widgetLooks;
 }

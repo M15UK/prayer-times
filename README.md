@@ -13,7 +13,8 @@ It is still being tested, so please tell me if something looks wrong.
 * **Official times:** today's five prayers and sunrise, from the source each place trusts.
   * London: the London Unified Prayer Timetable, with jama'ah times
   * Saudi Arabia: the Umm al Qura Calendar, for all 173 cities
-  * Anywhere else: worked out on your phone, and the app names the method it used
+  * Anywhere else: worked out on your phone, and the app names the method it used. Egypt, Turkey,
+    Singapore, Malaysia, Indonesia, Tunisia and western Russia use their own country's method
 * **Times:** a big countdown to the next prayer, then today's times in one clear list.
   * The Hijri and Gregorian dates
   * Extra times you can switch on: Imsak, the end of Suhoor, the forbidden times, midnight and
@@ -21,6 +22,9 @@ It is still being tested, so please tell me if something looks wrong.
 * **Qibla:** a compass that points you to the Qibla, with the distance to Makkah.
   * Your phone buzzes once when you face it
   * The app warns you when metal nearby is pulling the compass
+* **Calendar:** the whole Hijri month, with the times of any day you tap.
+  * Ramadan and both Eids are marked in gold
+  * A timetable of the whole month
 * **Alerts:** a card for each prayer.
   * Sound, silent or off, with a reminder up to 45 minutes before
   * Snooze, Do Not Disturb at prayer, and a full screen alert that closes itself after a minute
@@ -28,8 +32,10 @@ It is still being tested, so please tell me if something looks wrong.
 * **Calculation:** 27 methods, or your own angles.
   * Standard or Hanafi Asr, rules for places far north, and changes of a few minutes
 * **Styles:** four paintings to choose from: Valley, Riyadh, Al Ghat and Al Ghat road.
-* **Extras:** six home screen widgets, saved timetables so it works offline, and a reminder when a
-  newer version is out.
+* **Widgets:** sixteen for your home screen, such as the next prayer, the day's times, the path of
+  the sun and the Hijri month.
+  * Ten of them can stand on a painting, dark glass, white, nothing at all, or a colour you pick
+* **Extras:** saved timetables so it works offline, and a reminder when a newer version is out.
 
 ## Results
 
@@ -44,6 +50,15 @@ I checked the Saudi times against the official Umm al Qura website, for Riyadh, 
 The one different day, 28 December, is a time the website itself shows differently in different
 browsers.
 
+On 31 December 2026 I also compared the app with other official times:
+
+| Where | Result |
+| :-- | :-- |
+| **London, every day until the end of 2027** | **No differences** |
+| Singapore, Malaysia, Indonesia, Egypt, Tunisia and Istanbul, on 4 to 41 days each | Within 2 minutes |
+| Moscow, on 48 days | Within 3 minutes |
+| Kazan and three towns near it, every day of 2027 | Within 2 minutes, but Fajr is up to 15 minutes late on about five summer days |
+
 ## How it works
 
 1. Every day, a job on GitHub fetches the London timetable, checks it and publishes it as small
@@ -53,7 +68,7 @@ browsers.
 4. Alerts, Do Not Disturb and the widgets are all set on the phone itself.
 
 Your exact location stays on your phone. The
-[privacy page](https://github.com/M15UK/prayer-times/blob/v1.1.0/docs/privacy.md) lists the few
+[privacy page](docs/privacy.md) lists the few
 things the app asks the internet for.
 
 ## Install it on your phone
@@ -69,11 +84,8 @@ over the old one without losing your settings.
 
 ## Plan
 
-1. Hijri calendar and a monthly timetable
-2. More home screen widgets
-3. Sundial
-4. A full accuracy check against the official timetables
-5. iPhone app
+1. iPhone app
+2. A full adhan for the alerts
 
 ## Built with
 
@@ -99,6 +111,7 @@ flutter test      # runs all the tests
 ## Limits
 
 * Official times cover London and Saudi Arabia only so far. Everywhere else they are calculated.
+* In northern Europe, calculated Fajr and Isha can differ from your mosque's in spring and summer.
 * Seven of the methods use angles their organisations haven't published. The app says so next to
   each one.
 * How long Imsak and the forbidden times last are scholars' estimates, so the app marks them as

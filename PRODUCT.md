@@ -27,7 +27,9 @@ Official timetables first, calculation last, and the source is always named. The
 
 ## Capabilities and Constraints
 
-* Four tabs today: Times, Qibla, Alerts, Settings. Calendar comes later.
+* Five tabs: Times, Qibla, Calendar, Alerts, Settings.
+* Calendar tab: the Hijri month (Umm al-Qura) with the chosen day's times under it, and the month's whole timetable from the button beside its name. Only the start of Ramadan and both Eids are marked.
+* Widgets page (Settings, Android only): every home-screen widget as it looks now. A tap opens its editor: what it stands on (the prayer's own picture, one of the paintings, dark glass, white, clear or a colour of one's own) and the button that adds it to the home screen. The first six widgets keep their own look.
 * Times tab: a countdown to the next prayer ("Fajr in 4:58:22"), then where the times come from, then today's list with start and end times and jama'ah times where the mosque publishes them, plus optional extra times (midnight, last third and others) the user can show or hide.
 * Sunni methods only. The method is chosen automatically by country; the user can change it, the Asr school (Shafi'i or Hanafi), the high-latitude rule and minute adjustments.
 * Android first, built in Flutter. iOS later.
@@ -39,7 +41,7 @@ Official timetables first, calculation last, and the source is always named. The
 * Source credits keep the exact wording agreed with each source: "Source: London Unified Prayer Timetable (East London Mosque)" and "Source: Umm al-Qura Calendar".
 * The organisations' logos are their trademarks; do not use them without permission.
 * Arabic lettering uses Readex Pro. English uses the phone's own font.
-* Every style is a painting behind the Times and Qibla tabs, never a plain colour.
+* Every style is a painting behind the Times, Qibla and Calendar tabs, never a plain colour.
 * Every design keeps: light and dark themes designed equally; home-screen widgets that use the same colours as the app; right-to-left Arabic given the same care as English.
 
 ## Evidence on Hand

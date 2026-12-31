@@ -30,12 +30,14 @@ class CalculationScreen extends StatelessWidget {
     void open(String title, Widget section) => Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(
+          resizeToAvoidBottomInset: false, // see stale_keyboard_test.dart
           appBar: AppBar(title: Text(title)),
           body: ListView(children: [section]),
         ),
       ),
     );
     return Scaffold(
+      resizeToAvoidBottomInset: false, // see stale_keyboard_test.dart
       appBar: AppBar(title: Text(text.prayerCalculation)),
       body: ListenableBuilder(
         listenable: Listenable.merge([calculation.changes, asrMethod]),
@@ -177,6 +179,7 @@ class _MethodScreen extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(
+          resizeToAvoidBottomInset: false, // see stale_keyboard_test.dart
           appBar: AppBar(title: Text(text.customAngles)),
           body: ListView(
             children: [
@@ -195,6 +198,7 @@ class _MethodScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     return Scaffold(
+      resizeToAvoidBottomInset: false, // see stale_keyboard_test.dart
       appBar: AppBar(title: Text(text.method)),
       body: ListenableBuilder(
         // The Custom method's hint shows the user's own angles.

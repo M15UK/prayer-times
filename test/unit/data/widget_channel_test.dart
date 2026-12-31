@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:prayer_times/data/widget_channel.dart';
+import 'package:prayer_times/data/widget_looks.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +30,36 @@ void main() {
 
     expect(calls.single.method, 'publish');
     expect(calls.single.arguments, '{"v":1}');
+  });
+
+  test('asks Android to draw a widget on a look, and to add it', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          calls.add(call);
+          return call.method == 'add' ? true : Uint8List.fromList([1, 2]);
+        });
+
+    expect(await previewAndroidWidget(HomeWidget.ring, lookGlass), [1, 2]);
+    expect(await addAndroidWidget(HomeWidget.mini, lookPrayers), isTrue);
+
+    expect(calls.first.arguments, {
+      'widget': 'ring',
+      'look': 'glass',
+      'width': 170.0,
+      'height': 170.0,
+    });
+    expect(calls.last.arguments, {'widget': 'MiniWidget', 'look': 'prayers'});
+  });
+
+  test('a widget that fails to draw or be added is no crash', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          channel,
+          (_) async => throw PlatformException(code: 'broken'),
+        );
+
+    expect(await previewAndroidWidget(HomeWidget.ring, lookGlass), isNull);
+    expect(await addAndroidWidget(HomeWidget.ring, lookGlass), isFalse);
   });
 
   test('does nothing elsewhere: iOS has no widgets yet', () async {

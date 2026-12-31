@@ -65,16 +65,34 @@ void main() {
 
   QiblaRing ring(WidgetTester tester) => tester.widget(find.byType(QiblaRing));
 
-  testWidgets('says which way to turn, and how far', (tester) async {
+  testWidgets('shows only how far to turn; screen readers also hear which '
+      'way', (tester) async {
+    final semantics = tester.ensureSemantics();
     await pumpTab(tester);
 
     await face(tester, 85);
-    expect(find.text('Turn right'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1)); // the page has faded in
     expect(find.text('34°'), findsOneWidget);
+    expect(find.text('To your right'), findsNothing);
+    expect(find.bySemanticsLabel('To your right\n34°'), findsOneWidget);
 
     await face(tester, 150);
-    expect(find.text('Turn left'), findsOneWidget);
     expect(find.text('31°'), findsOneWidget);
+    expect(find.bySemanticsLabel('To your left\n31°'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('keeps the ring still when the words appear on facing it', (
+    tester,
+  ) async {
+    // Wide enough for the tests' own font, which is far wider than a phone's.
+    await pumpTab(tester, screen: const Size(700, 1000));
+    await face(tester, 85);
+    final before = tester.getRect(find.byType(QiblaRing));
+
+    await face(tester, 119);
+
+    expect(tester.getRect(find.byType(QiblaRing)), before);
   });
 
   testWidgets('turns the ring with the phone', (tester) async {
@@ -93,7 +111,7 @@ void main() {
     expect(buzzes, 0);
 
     await face(tester, 118);
-    expect(find.text('Facing'), findsOneWidget);
+    expect(find.text("You're facing the"), findsOneWidget);
     expect(find.text('Qibla'), findsOneWidget);
     expect(ring(tester).isFacing, isTrue);
     await face(tester, 122); // a shaky hand
@@ -121,7 +139,7 @@ void main() {
     await pumpTab(tester, language: 'ar');
     await face(tester, 85);
 
-    expect(find.text('استدر يمينا'), findsOneWidget);
+    expect(find.text('إلى يمينك'), findsNothing);
     expect(find.text('٣٤°'), findsOneWidget);
     expect(find.textContaining('١١٩°'), findsOneWidget);
     expect(ring(tester).letters, ['ش', 'ق', 'ج', 'غ']);
@@ -134,13 +152,13 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(QiblaNotice),
-        matching: find.text('Move your device in a figure of eight'),
+        matching: find.text('Draw an 8 with your device'),
       ),
       findsOneWidget,
     );
 
     await face(tester, 85);
-    expect(find.text('Move your device in a figure of eight'), findsNothing);
+    expect(find.text('Draw an 8 with your device'), findsNothing);
   });
 
   testWidgets('where metal nearby pulls the compass, a warning stands between '
@@ -164,10 +182,10 @@ void main() {
     expect(notice.bottom, lessThanOrEqualTo(before.top));
     // Nothing jumps as it comes and goes.
     expect(tester.getRect(find.byType(QiblaRing)), before);
-    expect(find.text('Turn right'), findsOneWidget);
+    expect(find.text('34°'), findsOneWidget);
 
     await face(tester, 119, isDisturbed: true);
-    expect(find.text('Facing'), findsOneWidget);
+    expect(find.text("You're facing the"), findsOneWidget);
     expect(ring(tester).isFacing, isTrue);
     expect(buzzes, 1);
 

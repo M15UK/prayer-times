@@ -806,28 +806,70 @@ abstract class AppLocalizations {
   /// **'Alerts'**
   String get tabAlerts;
 
+  /// Top tab: the Hijri calendar and the monthly timetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get tabCalendar;
+
+  /// Button beside the month's name: every day's times in a table. Only screen readers and a long press show it.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly timetable'**
+  String get monthlyTimetable;
+
+  /// The same button while the timetable is open: back to the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Month view'**
+  String get monthView;
+
+  /// The Gregorian months a Hijri month falls in.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} to {last}'**
+  String monthsSpanned(String first, String last);
+
+  /// A day marked in gold on the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'{occasion, select, ramadan{First day of Ramadan} eidAlFitr{Eid al-Fitr} eidAlAdha{Eid al-Adha} other{}}'**
+  String occasion(String occasion);
+
+  /// No description provided for @noTimesThatDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No times for this day'**
+  String get noTimesThatDay;
+
+  /// No description provided for @noTimesThatMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No times for this month'**
+  String get noTimesThatMonth;
+
   /// Top tab: the Qibla compass. Also shown large on it when the user faces the Qibla.
   ///
   /// In en, this message translates to:
   /// **'Qibla'**
   String get tabQibla;
 
-  /// Over how far to turn, such as 34°.
+  /// Read out by screen readers before how far to turn, such as 34°. Not shown.
   ///
   /// In en, this message translates to:
-  /// **'Turn right'**
+  /// **'To your right'**
   String get qiblaTurnRight;
 
   /// No description provided for @qiblaTurnLeft.
   ///
   /// In en, this message translates to:
-  /// **'Turn left'**
+  /// **'To your left'**
   String get qiblaTurnLeft;
 
   /// Small, over the large word Qibla, when the user faces it.
   ///
   /// In en, this message translates to:
-  /// **'Facing'**
+  /// **'You\'re facing the'**
   String get qiblaAhead;
 
   /// Over the Qibla's direction, such as 119°, on a phone with no compass.
@@ -845,7 +887,7 @@ abstract class AppLocalizations {
   /// Shown when the compass needs calibrating.
   ///
   /// In en, this message translates to:
-  /// **'Move your device in a figure of eight'**
+  /// **'Draw an 8 with your device'**
   String get compassWeak;
 
   /// Shown when something magnetic near the phone turns its compass.
@@ -1093,6 +1135,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Later'**
   String get updateLater;
+
+  /// Settings row and page: choose, colour and add the home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Widgets'**
+  String get widgets;
+
+  /// A widget's name, by HomeWidget. The phone's own widget list has the same names (android/app/src/main/res/values/strings.xml).
+  ///
+  /// In en, this message translates to:
+  /// **'{widget, select, day{Today\'s prayers} strip{Prayer row} slim{Next prayer strip} next{Next prayer} hijriDay{Hijri date} sun{Sun and prayers} hijriMonth{Hijri month} ring{Ring} ramadan{Ramadan countdown} list{Prayer list} mini{Next prayer (mini)} dateLocation{Date and location} prayerStrip{Prayer strip} fullHorizontal{Full horizontal} digitalClock{Digital clock} fullVertical{Full vertical} other{}}'**
+  String widgetName(String widget);
+
+  /// Widget look: the painting changes with the next prayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Paintings'**
+  String get lookPrayers;
+
+  /// No description provided for @lookGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark glass'**
+  String get lookGlass;
+
+  /// No description provided for @lookWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get lookWhite;
+
+  /// Widget look: no card, the words straight on the wallpaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get lookClear;
+
+  /// Widget look: a card in a colour the user picks.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a colour'**
+  String get lookOwn;
+
+  /// Slider: the hue of the user's own colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get lookColour;
+
+  /// Slider: how dark or light the user's own colour is.
+  ///
+  /// In en, this message translates to:
+  /// **'Shade'**
+  String get lookShade;
+
+  /// No description provided for @addToHomeScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addToHomeScreen;
+
+  /// Shown when the phone's home screen app doesn't let apps add widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it from your home screen\'s own Widgets list'**
+  String get addWidgetByHand;
+
+  /// Widget, under the word Ramadan.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{tomorrow} other{in {days} days}}'**
+  String ramadanIn(int days);
+
+  /// Widget during Ramadan, under the word Ramadan.
+  ///
+  /// In en, this message translates to:
+  /// **'day {day}'**
+  String ramadanDay(int day);
 }
 
 class _AppLocalizationsDelegate

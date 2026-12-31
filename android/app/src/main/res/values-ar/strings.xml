@@ -9,6 +9,17 @@
     <string name="widget_digital_clock_name">ساعة رقمية</string>
     <string name="widget_full_vertical_name">عمودي كامل</string>
 
+    <string name="widget_day_name">اليوم</string>
+    <string name="widget_sun_path_name">مسار الشمس</string>
+    <string name="widget_six_times_name">المواقيت الستة</string>
+    <string name="widget_slim_name">الصلاة القادمة، عريض</string>
+    <string name="widget_next_prayer_name">الصلاة القادمة</string>
+    <string name="widget_ring_name">الحلقة</string>
+    <string name="widget_hijri_day_name">التاريخ الهجري</string>
+    <string name="widget_ramadan_name">كم بقي على رمضان</string>
+    <string name="widget_day_list_name">قائمة اليوم</string>
+    <string name="widget_hijri_month_name">الشهر الهجري</string>
+
     <string name="sample_fajr">الفجر</string>
     <string name="sample_sunrise">الشروق</string>
     <string name="sample_dhuhr">الظهر</string>

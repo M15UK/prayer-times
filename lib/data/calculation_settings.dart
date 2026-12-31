@@ -35,8 +35,8 @@ typedef Calculation = ({
   /// off for a chosen method.
   bool officialFirst,
 
-  /// Null: automatic (Umm al-Qura in Saudi Arabia, Muslim World League
-  /// elsewhere).
+  /// Null: automatic (the country's own method where the app knows it, else
+  /// the Muslim World League's).
   CalculatedMethod? method,
   MethodAngles custom,
   HighLatitude highLatitude,

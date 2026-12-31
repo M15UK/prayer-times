@@ -133,7 +133,7 @@ Timetable _calculate(
     longitude: at.longitude,
     timeZone: zone,
     year: year,
-    method: calculation.method ?? _methodFor(zone),
+    method: calculation.method ?? _methodFor(at, zone),
     custom: calculation.custom,
     highLatitude: calculation.highLatitude,
   );
@@ -163,8 +163,32 @@ List<int?> _yearsFrom(String zone, DateTime now) {
 int _yearIn(String zone, DateTime now) =>
     tz.TZDateTime.from(now, tz.getLocation(zone)).year;
 
-/// "Automatic": Saudi Arabia's own method there, Muslim World League
-/// elsewhere.
-CalculatedMethod _methodFor(String zone) => zone == 'Asia/Riyadh'
-    ? CalculatedMethod.ummAlQura
-    : CalculatedMethod.muslimWorldLeague;
+/// "Automatic": the country's own method, known by its time zone, else the
+/// Muslim World League's. Tatarstan shares Moscow's zone but has a muftiate
+/// of its own, which does not add Moscow's minutes.
+CalculatedMethod _methodFor(GeoPoint at, String zone) =>
+    zone == 'Europe/Moscow' && distanceKm(at, _kazan) < _tatarstanRadiusKm
+    ? CalculatedMethod.tatarstan
+    : _ownMethods[zone] ?? CalculatedMethod.muslimWorldLeague;
+
+const GeoPoint _kazan = (latitude: 55.7961, longitude: 49.1064);
+
+/// Reaches Tatarstan's far towns (Bugulma), not Nizhny Novgorod.
+const _tatarstanRadiusKm = 250;
+
+/// The countries whose own method we compared with their official times. Add
+/// one only after doing the same (see docs/sources.md).
+const _ownMethods = {
+  'Africa/Cairo': CalculatedMethod.egyptian,
+  'Africa/Tunis': CalculatedMethod.tunisia,
+  'Asia/Jakarta': CalculatedMethod.indonesian,
+  'Asia/Jayapura': CalculatedMethod.indonesian,
+  'Asia/Kuala_Lumpur': CalculatedMethod.jakim,
+  'Asia/Kuching': CalculatedMethod.jakim,
+  'Asia/Makassar': CalculatedMethod.indonesian,
+  'Asia/Pontianak': CalculatedMethod.indonesian,
+  'Asia/Riyadh': CalculatedMethod.ummAlQura,
+  'Asia/Singapore': CalculatedMethod.singapore,
+  'Europe/Istanbul': CalculatedMethod.turkiye,
+  'Europe/Moscow': CalculatedMethod.russiaDumRf,
+};

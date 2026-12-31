@@ -20,6 +20,7 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
     <application
+        android:supportsRtl="true"
         android:label="Prayer Times"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
@@ -87,7 +88,8 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
-        <!-- The six home-screen widget styles (WidgetStyles.kt), and the
+        <!-- The home-screen widgets: six styles (WidgetStyles.kt), then the
+             ten drawn as pictures (DrawnWidgets.kt), and last the
              receiver that redraws them at each prayer and midnight, and after
              a restart, an app update or a change of the phone's clock. Not
              exported: only Android itself sends to them. -->
@@ -156,6 +158,116 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/full_vertical_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.DayWidget"
+            android:exported="false"
+            android:label="@string/widget_day_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/day_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.SunPathWidget"
+            android:exported="false"
+            android:label="@string/widget_sun_path_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sun_path_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.SixTimesWidget"
+            android:exported="false"
+            android:label="@string/widget_six_times_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/six_times_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.SlimWidget"
+            android:exported="false"
+            android:label="@string/widget_slim_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/slim_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.NextPrayerWidget"
+            android:exported="false"
+            android:label="@string/widget_next_prayer_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_prayer_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.RingWidget"
+            android:exported="false"
+            android:label="@string/widget_ring_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ring_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.HijriDayWidget"
+            android:exported="false"
+            android:label="@string/widget_hijri_day_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hijri_day_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.RamadanWidget"
+            android:exported="false"
+            android:label="@string/widget_ramadan_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ramadan_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.DayListWidget"
+            android:exported="false"
+            android:label="@string/widget_day_list_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/day_list_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.HijriMonthWidget"
+            android:exported="false"
+            android:label="@string/widget_hijri_month_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hijri_month_widget_info" />
         </receiver>
         <receiver android:name=".widget.RefreshReceiver" android:exported="false">
             <intent-filter>

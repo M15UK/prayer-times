@@ -23,10 +23,30 @@ String formatClock(
   );
 }
 
+/// A time from [formatClock] without its AM or PM, for where the column or
+/// the icon already says which it is.
+String clockDigits(String time) => time.split(' ').first;
+
 /// "Sun 25 Oct" (in Arabic "الأحد ٢٥ أكتوبر"), in the same numerals as the
 /// times, so a line never mixes two kinds.
 String shortDate(DateTime date, String locale) =>
-    localDigits(DateFormat('EEE d MMM', locale).format(date), locale);
+    localDate('EEE d MMM', date, locale);
+
+/// [date] written as [pattern] says, in [locale]'s words and numerals.
+String localDate(String pattern, DateTime date, String locale) =>
+    localDigits(DateFormat(pattern, locale).format(date), locale);
+
+/// Sunday to Saturday, short, in [locale]'s words: "Sun", and in Arabic
+/// "أحد" without its "ال", to fit a narrow column.
+List<String> weekdayNames(String locale) => [
+  for (var day = 1; day <= DateTime.daysPerWeek; day++)
+    // November 2026 begins on a Sunday.
+    localDate(
+      'EEE',
+      DateTime(2026, 11, day),
+      locale,
+    ).replaceFirst(RegExp('^ال'), ''),
+];
 
 /// [text] in [locale]'s numerals: Arabic numerals (٠ to ٩) in Arabic,
 /// 0 to 9 otherwise.

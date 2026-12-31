@@ -144,20 +144,23 @@ void checkCityHeading(String heading, UmmAlQuraCity city) {
 }
 
 /// The official city list, reduced to what the app needs. Throws
-/// [FormatException] if any city lacks an id, names or coordinates.
+/// [FormatException] if any city lacks an id, names or coordinates, or lies
+/// outside Saudi Arabia: the app gives a city's times to anyone near it.
 List<Map<String, Object>> parseUmmAlQuraCities(Object? json) {
   if (json is! List || json.isEmpty) {
     throw const FormatException('Expected a list of cities');
   }
   return [
     for (final city in json)
-      if (city case {
-        'id': final int id,
-        'name_en': final String nameEn,
-        'name_ar': final String nameAr,
-        'latitude': final num latitude,
-        'longitude': final num longitude,
-      })
+      if (city
+          case {
+            'id': final int id,
+            'name_en': final String nameEn,
+            'name_ar': final String nameAr,
+            'latitude': final num latitude,
+            'longitude': final num longitude,
+          }
+          when _inSaudiArabia(latitude, longitude))
         {
           'id': id,
           'nameEn': nameEn,
@@ -166,9 +169,15 @@ List<Map<String, Object>> parseUmmAlQuraCities(Object? json) {
           'longitude': longitude.toDouble(),
         }
       else
-        throw FormatException('City without id, names or coordinates: $city'),
+        throw FormatException(
+          'City without id, names or coordinates in Saudi Arabia: $city',
+        ),
   ];
 }
+
+/// A box around the whole country.
+bool _inSaudiArabia(num latitude, num longitude) =>
+    latitude >= 16 && latitude <= 33 && longitude >= 34 && longitude <= 56;
 
 Future<void> _writeYear(
   String outDir,
