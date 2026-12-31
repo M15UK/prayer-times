@@ -1,18 +1,21 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import 'package:prayer_times/data/alert_channel.dart';
 import 'package:prayer_times/data/alert_payload.dart';
 import 'package:prayer_times/data/alert_settings.dart';
 import 'package:prayer_times/data/prayer_alerts.dart';
-
-/// The ids of the two buttons on a prayer alert.
-const stopAction = 'stop';
-const snoozeAction = 'snooze';
 
 /// An alert the user opened, with what it carries.
 typedef OpenedAlert = ({int id, AlertPayload payload});
 
 /// The phone's own notifications. The only part of the app that talks to
-/// the notifications plugin, so screen tests can use a pretend phone.
+/// the notifications plugin and the app's Android alert code, so screen
+/// tests can use a pretend phone.
+///
+/// On Android the app's own code shows the alerts (alerts/AlertScheduler.kt),
+/// in its own layout, with Stop and Snooze working with the app closed. The
+/// plugin still asks for the permissions, and still tells the app which
+/// alert opened it. Elsewhere the plugin shows them.
 class PhoneNotifications {
   final _plugin = FlutterLocalNotificationsPlugin();
 
@@ -41,11 +44,9 @@ class PhoneNotifications {
           requestSoundPermission: false,
         ),
       ),
-      // The buttons don't open the app, so only onAlertAction hears them.
       onDidReceiveNotificationResponse: (response) {
         if (_overLockScreen(response) case final opened?) onOpen?.call(opened);
       },
-      onDidReceiveBackgroundNotificationResponse: onAlertAction,
     );
   }
 
@@ -103,8 +104,20 @@ class PhoneNotifications {
     List<PrayerAlert> alerts,
     AlertDelivery delivery,
   ) async {
-    // Checked before cancelling, so a failed check can't leave no alerts.
-    final mode = await _scheduleMode();
+    final now = DateTime.now();
+    final toCome = [
+      for (final alert in alerts)
+        if (alert.at.isAfter(now)) alert,
+    ];
+    if (_android != null) {
+      // Alerts the plugin set in older versions would come twice.
+      for (final waiting in await _plugin.pendingNotificationRequests()) {
+        await _plugin.cancel(id: waiting.id);
+      }
+      return replaceAlerts([
+        for (final alert in toCome) _handOver(alert, delivery),
+      ]);
+    }
     final stillAlerting = {
       for (final alert in alerts)
         if (!alert.reminder) prayerSlotOf(alert.id),
@@ -115,117 +128,55 @@ class PhoneNotifications {
           stillAlerting.contains(prayerSlotOf(waiting.id));
       if (!keep) await _plugin.cancel(id: waiting.id);
     }
-    for (final alert in alerts) {
-      // The plugin refuses a moment that has passed while planning.
-      if (!alert.at.isAfter(DateTime.now())) continue;
-      await _schedule(alert, delivery, mode);
+    for (final alert in toCome) {
+      await _schedule(alert, delivery);
     }
   }
 
   /// Sets one alert, e.g. a snoozed one.
-  Future<void> schedule(PrayerAlert alert, AlertDelivery delivery) async =>
-      _schedule(alert, delivery, await _scheduleMode());
+  Future<void> schedule(PrayerAlert alert, AlertDelivery delivery) =>
+      _android != null
+      ? scheduleAlert(_handOver(alert, delivery))
+      : _schedule(alert, delivery);
 
   /// Takes an alert away, stopping its sound.
-  Future<void> cancel(int id) => _plugin.cancel(id: id);
+  Future<void> cancel(int id) =>
+      _android != null ? cancelAlert(id) : _plugin.cancel(id: id);
 
-  /// Brings back the alert in [response] after its Snooze length.
-  Future<void> snooze(NotificationResponse response) async {
-    final payload = decodePayload(response.payload);
-    final id = response.id;
-    if (payload == null || id == null) return;
-    await schedule(snoozedAlert(payload, id: id, now: DateTime.now()), (
-      snoozeMinutes: payload.snoozeMinutes,
-      fullScreen: payload.overLockScreen,
-      labels: payload.labels,
-    ));
-  }
-
-  Future<AndroidScheduleMode> _scheduleMode() async => await canBeExact()
-      ? AndroidScheduleMode.exactAllowWhileIdle
-      : AndroidScheduleMode.inexactAllowWhileIdle;
-
-  Future<void> _schedule(
-    PrayerAlert alert,
-    AlertDelivery delivery,
-    AndroidScheduleMode mode,
-  ) {
-    // A silent alert never wakes the screen.
-    final fullScreen =
-        delivery.fullScreen && !alert.reminder && alert.kind == AlertKind.sound;
-    return _plugin.zonedSchedule(
-      id: alert.id,
-      scheduledDate: alert.at,
-      notificationDetails: _detailsFor(alert, delivery.labels, fullScreen),
-      androidScheduleMode: mode,
-      title: alert.title,
-      body: alert.body,
-      payload: encodePayload((
-        kind: alert.kind,
+  Future<void> _schedule(PrayerAlert alert, AlertDelivery delivery) =>
+      _plugin.zonedSchedule(
+        id: alert.id,
+        scheduledDate: alert.at,
+        notificationDetails: NotificationDetails(
+          iOS: DarwinNotificationDetails(
+            presentSound: alert.kind != AlertKind.silent,
+          ),
+        ),
+        // Android sets its alerts itself; this is never used there.
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         title: alert.title,
         body: alert.body,
-        snoozeMinutes: delivery.snoozeMinutes,
-        overLockScreen: fullScreen,
-        labels: delivery.labels,
-      )),
-    );
-  }
+        payload: _payload(alert, delivery),
+      );
 }
 
-/// Each kind of alert has its own Android channel: a channel's sound can't
-/// change once made. The names show in Android's settings, translated.
-NotificationDetails _detailsFor(
-  PrayerAlert alert,
-  AlertLabels labels,
-  bool fullScreen,
-) {
-  final silent = alert.kind == AlertKind.silent;
-  final (channel, name) = switch ((silent, alert.reminder)) {
-    (true, _) => ('prayer_silent', labels.silentChannel),
-    (false, true) => ('prayer_reminders', labels.reminderChannel),
-    (false, false) => ('prayer_alerts', labels.soundChannel),
-  };
-  return NotificationDetails(
-    android: AndroidNotificationDetails(
-      channel,
-      name,
-      // Reminders don't pop up over what the user is doing.
-      importance: alert.reminder
-          ? Importance.defaultImportance
-          : Importance.high,
-      priority: alert.reminder ? Priority.defaultPriority : Priority.high,
-      playSound: !silent,
-      enableVibration: !silent,
-      // On the lock screen as the phone's own privacy setting allows: the
-      // place shows only if the user lets notifications show their content.
-      visibility: NotificationVisibility.private,
-      // A snoozed alert counts as an alarm, which Do Not Disturb at prayer
-      // (priority only) lets through.
-      category: isSnoozeId(alert.id)
-          ? AndroidNotificationCategory.alarm
-          : AndroidNotificationCategory.reminder,
-      styleInformation: BigTextStyleInformation(alert.body),
-      fullScreenIntent: fullScreen,
-      actions: alert.reminder
-          ? null
-          : [
-              // Stop takes the alert away, which stops its sound.
-              AndroidNotificationAction(stopAction, labels.stop),
-              AndroidNotificationAction(snoozeAction, labels.snooze),
-            ],
-    ),
-    iOS: DarwinNotificationDetails(presentSound: !silent),
-  );
-}
+/// [alert] as the app's Android code keeps it: its id, its moment in
+/// milliseconds since 1970 (UTC), and everything it shows.
+Map<String, Object> _handOver(PrayerAlert alert, AlertDelivery delivery) => {
+  'id': alert.id,
+  'at': alert.at.millisecondsSinceEpoch,
+  'payload': _payload(alert, delivery),
+};
 
-/// A button tapped while the app is in the background or closed: Snooze
-/// brings the alert back; Stop needs nothing more (the plugin has already
-/// taken the alert away).
-@pragma('vm:entry-point')
-Future<void> onAlertAction(NotificationResponse response) async {
-  if (response.actionId != snoozeAction) return;
-  // The snoozed alert is set in UTC, so no time zone data is needed here.
-  final phone = PhoneNotifications();
-  await phone.start();
-  await phone.snooze(response);
-}
+String _payload(PrayerAlert alert, AlertDelivery delivery) => encodePayload((
+  kind: alert.kind,
+  title: alert.title,
+  body: alert.body,
+  time: alert.time,
+  detail: alert.detail,
+  snoozeMinutes: delivery.snoozeMinutes,
+  // A silent alert or a reminder never wakes the screen.
+  overLockScreen:
+      delivery.fullScreen && !alert.reminder && alert.kind == AlertKind.sound,
+  labels: delivery.labels,
+));

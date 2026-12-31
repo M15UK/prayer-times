@@ -37,7 +37,6 @@ class WidgetPayloadTest {
     @Test
     fun withNoDisplayChoicesEverythingIsAsTheWidgetsDefault() {
         assertNull(payload.is24Hour) // follow the phone
-        assertFalse(payload.wallpaper)
         assertNull(payload.colours)
         assertFalse(payload.days[0].rows.any { it.hidden })
     }
@@ -49,7 +48,6 @@ class WidgetPayloadTest {
         )!!
 
         assertEquals(false, display.is24Hour)
-        assertTrue(display.wallpaper)
         assertEquals(listOf("Sunrise"), display.days[0].rows.filter { it.hidden }.map { it.name })
     }
 

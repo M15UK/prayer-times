@@ -42,7 +42,7 @@ void main() {
   group('planAlerts', () {
     test("names the prayer, its time and the place, without sunrise", () {
       final alerts = planAlerts(
-        times: (timetable: sampleTimetable(), place: london),
+        times: (timetable: sampleTimetable(), place: london, at: london.point),
         now: lunchtime,
         asr: AsrMethod.standard,
         text: english,
@@ -58,7 +58,11 @@ void main() {
 
     test('uses the Hanafi Asr time when chosen', () {
       final alerts = planAlerts(
-        times: (timetable: sampleTimetable(), place: eastLondonMosque),
+        times: (
+          timetable: sampleTimetable(),
+          place: eastLondonMosque,
+          at: london.point,
+        ),
         now: lunchtime,
         asr: AsrMethod.hanafi,
         text: english,
@@ -66,9 +70,12 @@ void main() {
       );
 
       expect(alerts.first.body, '14:57 · East London Mosque');
+      // Apart too, for the notification's large time and its place line.
+      expect(alerts.first.time, '14:57');
+      expect(alerts.first.detail, 'East London Mosque');
     });
 
-    test('says when the times are calculated, for your own location', () {
+    test('names your own location for calculated times, with no mark', () {
       final calculated = calculateTimetable(
         latitude: 53.4808,
         longitude: -2.2426,
@@ -78,7 +85,7 @@ void main() {
       );
 
       final alerts = planAlerts(
-        times: (timetable: calculated, place: null),
+        times: (timetable: calculated, place: null, at: london.point),
         now: lunchtime,
         asr: AsrMethod.standard,
         text: english,
@@ -88,10 +95,7 @@ void main() {
       // Ten days ahead: today's last three prayers and nine full days. Well
       // under the 64 alerts iOS keeps waiting at once.
       expect(alerts, hasLength(3 + 9 * 5));
-      expect(
-        alerts.first.body,
-        endsWith(' · Your location · Calculated on this phone'),
-      );
+      expect(alerts.first.body, endsWith(' · Your location'));
     });
 
     test('says when the times are adjusted', () {
@@ -100,7 +104,7 @@ void main() {
       });
 
       final alerts = planAlerts(
-        times: (timetable: adjusted, place: london),
+        times: (timetable: adjusted, place: london, at: london.point),
         now: lunchtime,
         asr: AsrMethod.standard,
         text: english,
@@ -111,7 +115,7 @@ void main() {
       expect(alerts.first.body, endsWith(' · Adjusted'));
     });
 
-    test('says when calculated times are adjusted too', () {
+    test('says when calculated times are adjusted', () {
       final calculated = calculateTimetable(
         latitude: 53.4808,
         longitude: -2.2426,
@@ -124,6 +128,7 @@ void main() {
         times: (
           timetable: adjustTimetable(calculated, const {Prayer.asr: 2}),
           place: null,
+          at: london.point,
         ),
         now: lunchtime,
         asr: AsrMethod.standard,
@@ -131,16 +136,17 @@ void main() {
         is24Hour: true,
       );
 
-      expect(
-        alerts.first.body,
-        endsWith(' · Calculated on this phone · Adjusted'),
-      );
+      expect(alerts.first.body, endsWith(' · Your location · Adjusted'));
     });
 
     test('speaks Arabic, with the Arabic place name', () {
       // 12:00 in Riyadh, before Asr at 14:53.
       final alerts = planAlerts(
-        times: (timetable: sampleSaudiTimetable(), place: riyadh),
+        times: (
+          timetable: sampleSaudiTimetable(),
+          place: riyadh,
+          at: riyadh.point,
+        ),
         now: DateTime.utc(2026, 10, 25, 9),
         asr: AsrMethod.standard,
         text: arabic,
@@ -148,12 +154,13 @@ void main() {
       );
 
       expect(alerts.first.title, 'العصر');
-      expect(alerts.first.body, '14:53 · الرياض');
+      // An Arabic comma: a dot beside Arabic numerals reads as a zero (٠).
+      expect(alerts.first.body, '١٤:٥٣، الرياض');
     });
 
     test('writes the time in 12-hour time when chosen', () {
       final alerts = planAlerts(
-        times: (timetable: sampleTimetable(), place: london),
+        times: (timetable: sampleTimetable(), place: london, at: london.point),
         now: lunchtime,
         asr: AsrMethod.standard,
         text: english,
@@ -170,7 +177,7 @@ void main() {
       Map<Prayer, int> reminders = const {},
       DateTime? now,
     }) => planAlerts(
-      times: (timetable: sampleTimetable(), place: london),
+      times: (timetable: sampleTimetable(), place: london, at: london.point),
       now: now ?? lunchtime,
       asr: AsrMethod.standard,
       text: english,

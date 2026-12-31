@@ -140,6 +140,15 @@ class Timetable {
   /// publishes them). Not part of the API format, so never saved with it.
   final Map<Prayer, int> adjustments;
 
+  /// These days and then [next]'s: the same source's following year.
+  Timetable followedBy(Timetable next) => Timetable(
+    sourceId: sourceId,
+    sourceName: sourceName,
+    timeZone: timeZone,
+    adjustments: adjustments,
+    days: {...days, ...next.days},
+  );
+
   Map<String, Object> toJson() => {
     'sourceId': sourceId,
     'sourceName': sourceName,

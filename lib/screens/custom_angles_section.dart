@@ -4,7 +4,6 @@ import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/l10n/bidi_text.dart';
-import 'package:prayer_times/screens/choice_section.dart';
 import 'package:prayer_times/screens/stepper_tile.dart';
 
 /// The Custom method's angles, in the order of the day: Fajr, Maghrib (at
@@ -24,7 +23,6 @@ class CustomAnglesSection extends StatelessWidget {
         final (:fajrAngle, :ishaAngle, :ishaMinutes, :maghribAngle) = angles;
         return Column(
           children: [
-            SectionHeading(text.customAngles, hint: text.customAnglesHint),
             _stepper(
               title: text.prayerFajr,
               value: degrees(fajrAngle),

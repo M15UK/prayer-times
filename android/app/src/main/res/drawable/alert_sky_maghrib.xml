@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Maghrib's sky behind its prayer alert (alerts/AlertNotifier.kt). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="16dp" />
+    <gradient
+        android:angle="270"
+        android:startColor="#FF3B1E4C"
+        android:centerColor="#FFA8413A"
+        android:endColor="#FFEE8A45" />
+</shape>

@@ -9,19 +9,23 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/timetable.dart';
 
-/// The calculation methods the user can choose: every method the adhan
-/// library publishes, plus the user's own angles. Never rename one: the name
-/// is saved, and is part of a calculated timetable's sourceId.
+/// The calculation methods the user can choose: the adhan library's Sunni
+/// methods (its two Shia ones, Tehran and Jafari, are left out), the ones in
+/// [unconfirmedAngles], plus the user's own angles. Never rename one: the
+/// name is saved, and is part of a calculated timetable's sourceId.
 enum CalculatedMethod {
   algerian,
+  chechnya,
   dubai,
   egyptian,
   france,
   gulfRegion,
   indonesian,
-  jafari,
+  iraqSunniEndowment,
+  jakim,
   jordan,
   karachi,
+  kurdistan,
   kuwait,
   moonsightingCommittee,
   morocco,
@@ -32,9 +36,11 @@ enum CalculatedMethod {
   portugal,
   qatar,
   russia,
+  russiaDumRf,
   singapore,
-  tehran,
+  tatarstan,
   tunisia,
+  turkishCalendar,
   turkiye,
 
   /// Saudi Arabia's official standard, and what "Automatic" uses there.
@@ -45,6 +51,19 @@ enum CalculatedMethod {
   /// The user's own [MethodAngles].
   custom,
 }
+
+/// Methods whose angles come from other prayer apps and research papers, not
+/// from the organisation itself, so the method list labels them (see
+/// docs/sources.md). The user chose to offer them anyway.
+const unconfirmedAngles = {
+  CalculatedMethod.jakim,
+  CalculatedMethod.iraqSunniEndowment,
+  CalculatedMethod.turkishCalendar,
+  CalculatedMethod.kurdistan,
+  CalculatedMethod.tatarstan,
+  CalculatedMethod.russiaDumRf,
+  CalculatedMethod.chechnya,
+};
 
 /// The sun's angles below the horizon that set Fajr, Maghrib and Isha.
 typedef MethodAngles = ({
@@ -273,7 +292,6 @@ adhan.CalculationParameters _parameters(
   CalculatedMethod.france => adhan.CalculationMethodParameters.france(),
   CalculatedMethod.gulfRegion => adhan.CalculationMethodParameters.gulfRegion(),
   CalculatedMethod.indonesian => adhan.CalculationMethodParameters.indonesian(),
-  CalculatedMethod.jafari => adhan.CalculationMethodParameters.jafari(),
   CalculatedMethod.jordan => adhan.CalculationMethodParameters.jordan(),
   CalculatedMethod.karachi => adhan.CalculationMethodParameters.karachi(),
   CalculatedMethod.kuwait => adhan.CalculationMethodParameters.kuwait(),
@@ -288,10 +306,16 @@ adhan.CalculationParameters _parameters(
   CalculatedMethod.qatar => adhan.CalculationMethodParameters.qatar(),
   CalculatedMethod.russia => adhan.CalculationMethodParameters.russia(),
   CalculatedMethod.singapore => adhan.CalculationMethodParameters.singapore(),
-  CalculatedMethod.tehran => adhan.CalculationMethodParameters.tehran(),
   CalculatedMethod.tunisia => adhan.CalculationMethodParameters.tunisia(),
   CalculatedMethod.turkiye => adhan.CalculationMethodParameters.turkiye(),
   CalculatedMethod.ummAlQura => adhan.CalculationMethodParameters.ummAlQura(),
+  CalculatedMethod.jakim => _byAngles(18, 18),
+  CalculatedMethod.iraqSunniEndowment => _byAngles(18, 17),
+  CalculatedMethod.turkishCalendar => _byAngles(19, 17),
+  CalculatedMethod.kurdistan => _byAngles(16, 13),
+  CalculatedMethod.tatarstan => _byAngles(18, 15),
+  CalculatedMethod.russiaDumRf => _byAngles(18, 15),
+  CalculatedMethod.chechnya => _byAngles(14.5, 17),
   CalculatedMethod.custom => adhan.CalculationParameters(
     method: adhan.CalculationMethod.other,
     fajrAngle: custom.fajrAngle,
@@ -300,6 +324,14 @@ adhan.CalculationParameters _parameters(
     maghribAngle: custom.maghribAngle,
   ),
 };
+
+/// A method set only by its Fajr and Isha angles, with no minute changes.
+adhan.CalculationParameters _byAngles(double fajr, double isha) =>
+    adhan.CalculationParameters(
+      method: adhan.CalculationMethod.other,
+      fajrAngle: fajr,
+      ishaAngle: isha,
+    );
 
 adhan.HighLatitudeRule _highLatitudeRule(
   HighLatitude choice,

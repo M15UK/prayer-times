@@ -31,7 +31,8 @@ const maxMinuteChange = 30;
 /// Everything on the Prayer calculation page except Asr, as one value.
 typedef Calculation = ({
   /// Official timetables where there's one, the method elsewhere. Off: the
-  /// method everywhere.
+  /// method everywhere. The page sets it from the method: on for Automatic,
+  /// off for a chosen method.
   bool officialFirst,
 
   /// Null: automatic (Umm al-Qura in Saudi Arabia, Muslim World League
@@ -57,29 +58,21 @@ const Calculation defaultCalculation = (
 class CalculationSettings {
   /// Unsaved choices that start as [defaultCalculation] (for tests).
   CalculationSettings({
-    ValueNotifier<bool>? officialFirst,
     ValueNotifier<CalculatedMethod?>? method,
     ValueNotifier<MethodAngles>? custom,
     ValueNotifier<HighLatitude>? highLatitude,
     ValueNotifier<Map<Prayer, int>>? minutes,
-  }) : officialFirst =
-           officialFirst ?? ValueNotifier(defaultCalculation.officialFirst),
-       method = method ?? ValueNotifier(defaultCalculation.method),
+  }) : method = method ?? ValueNotifier(defaultCalculation.method),
        custom = custom ?? ValueNotifier(defaultCalculation.custom),
        highLatitude =
            highLatitude ?? ValueNotifier(defaultCalculation.highLatitude),
        minutes = minutes ?? ValueNotifier(defaultCalculation.minutes);
 
-  /// The choices saved on the phone. Never rename these keys.
+  /// The choices saved on the phone. Never rename these keys. (The old
+  /// "officialFirst" key is no longer read: Automatic now always means
+  /// official timetables first, so a saved switch can't contradict the page.)
   factory CalculationSettings.saved(SharedPreferences storage) =>
       CalculationSettings(
-        officialFirst: SavedValue(
-          storage,
-          key: 'officialFirst',
-          read: bool.parse,
-          write: (on) => '$on',
-          fallback: defaultCalculation.officialFirst,
-        ),
         method: SavedValue(
           storage,
           key: 'calculationMethod',
@@ -112,7 +105,8 @@ class CalculationSettings {
         ),
       );
 
-  final ValueNotifier<bool> officialFirst;
+  /// Null: Automatic, which uses official timetables where there are some.
+  /// Any other method is used everywhere.
   final ValueNotifier<CalculatedMethod?> method;
 
   /// The Custom method's angles (kept when another method is chosen).
@@ -125,7 +119,6 @@ class CalculationSettings {
 
   /// Fires when any choice changes, so the times can be worked out again.
   late final Listenable changes = Listenable.merge([
-    officialFirst,
     method,
     custom,
     highLatitude,
@@ -134,7 +127,7 @@ class CalculationSettings {
 
   /// The choices as they are now.
   Calculation get current => (
-    officialFirst: officialFirst.value,
+    officialFirst: method.value == null,
     method: method.value,
     custom: custom.value,
     highLatitude: highLatitude.value,

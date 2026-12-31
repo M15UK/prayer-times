@@ -2,7 +2,7 @@
 <resources>
     <string name="widget_open_app">افتح التطبيق لعرض المواقيت</string>
 
-    <string name="widget_mini_name">الصلاة القادمة (مصغّر)</string>
+    <string name="widget_mini_name">الصلاة القادمة (مصغر)</string>
     <string name="widget_date_location_name">التاريخ والموقع</string>
     <string name="widget_strip_name">شريط الصلوات</string>
     <string name="widget_full_horizontal_name">أفقي كامل</string>

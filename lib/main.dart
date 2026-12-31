@@ -2,16 +2,19 @@ import 'dart:convert';
 import 'dart:developer' show log;
 import 'dart:io';
 
-import 'package:dynamic_color/dynamic_color.dart';
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
+import 'package:prayer_times/data/app_update.dart';
 import 'package:prayer_times/data/alert_channel.dart';
 import 'package:prayer_times/data/alert_settings.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
+import 'package:prayer_times/data/compass.dart';
 import 'package:prayer_times/data/device_location.dart';
 import 'package:prayer_times/data/display_settings.dart';
 import 'package:prayer_times/data/dnd_plan.dart';
@@ -21,6 +24,7 @@ import 'package:prayer_times/data/place_times.dart';
 import 'package:prayer_times/data/prayer_alerts.dart';
 import 'package:prayer_times/data/saved_place.dart';
 import 'package:prayer_times/data/saved_setting.dart';
+import 'package:prayer_times/data/share_channel.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/data/timetable_repository.dart';
 import 'package:prayer_times/data/widget_channel.dart';
@@ -30,10 +34,17 @@ import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/app_theme.dart';
 import 'package:prayer_times/screens/full_screen_alert.dart';
 import 'package:prayer_times/screens/home_screen.dart';
+import 'package:prayer_times/screens/update_reminder.dart';
 
 Future<void> main() async {
   // Plugins (like the storage folder lookup) need Flutter started first.
   WidgetsFlutterBinding.ensureInitialized();
+  // The font's licence must travel with it: list it with the others.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Readex Pro',
+    ], await rootBundle.loadString('assets/fonts/readex_pro/OFL.txt'));
+  });
   // Time zone rules (clock changes) for every place, past and future.
   tzdata.initializeTimeZones();
   // The app's private folder, kept until the app is uninstalled.
@@ -100,6 +111,10 @@ Future<void> main() async {
       calculation: calculation,
       alertSettings: AlertSettings.saved(storage),
       replaceDnd: replaceDndWindows,
+      share: shareText,
+      compass: phoneCompass,
+      buzz: buzzPhone,
+      updates: UpdateCheck(storage),
       navigatorKey: _navigator,
       openedWith: openedWith,
     ),
@@ -124,6 +139,10 @@ class PrayerTimesApp extends StatelessWidget {
     required this.alertSettings,
     this.publishWidgets = noWidgets,
     this.replaceDnd = noDnd,
+    this.share = noShare,
+    this.compass = noCompass,
+    this.buzz = noBuzz,
+    this.updates,
     this.isFirstLaunch = false,
     this.navigatorKey,
     this.openedWith,
@@ -162,6 +181,16 @@ class PrayerTimesApp extends StatelessWidget {
   /// Hands Android the times to switch Do Not Disturb on and off.
   final Future<void> Function(List<DndWindow> windows) replaceDnd;
 
+  /// Opens the phone's share sheet with a message.
+  final Future<void> Function(String text) share;
+
+  /// The phone's compass at a place, and one short buzz, for the Qibla tab.
+  final Stream<CompassReading> Function(GeoPoint at) compass;
+  final Future<void> Function() buzz;
+
+  /// Looks for a newer version of the app; null never does.
+  final UpdateCheck? updates;
+
   /// The app's page stack, for alerts that open their own page.
   final GlobalKey<NavigatorState>? navigatorKey;
 
@@ -170,58 +199,59 @@ class PrayerTimesApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Always inside the wallpaper-colour builder, so choosing wallpaper
-    // colours never rebuilds the screens (which would close Settings).
-    return DynamicColorBuilder(
-      builder: (lightWallpaper, darkWallpaper) => ListenableBuilder(
-        // The whole app redraws the moment the language, theme or colour
-        // is chosen.
-        listenable: Listenable.merge([
-          language,
-          display.themeMode,
-          display.colour,
-        ]),
-        builder: (context, _) => MaterialApp(
-          navigatorKey: navigatorKey,
-          // The title is translated, so it is built once the language is
-          // known.
-          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-          // null follows the phone's language. Arabic also flips the layout
-          // to right-to-left automatically.
-          locale: language.value.locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: appTheme(
-            display.colour.value,
-            Brightness.light,
-            lightWallpaper,
-          ),
-          darkTheme: appTheme(
-            display.colour.value,
-            Brightness.dark,
-            darkWallpaper,
-          ),
-          // System: the phone's own light/dark setting picks between them.
-          themeMode: display.themeMode.value,
-          // Started by a full-screen alert: its page on top from the first
-          // frame, so the home screen is never shown over the lock screen.
-          // (Flutter takes either a home page or a list of first pages.)
-          home: openedWith == null ? _home() : null,
-          onGenerateRoute: (_) =>
-              MaterialPageRoute<void>(builder: (_) => _home()),
-          onGenerateInitialRoutes: switch (openedWith) {
-            final opened? => (_) => [
-              MaterialPageRoute<void>(builder: (_) => _home()),
-              fullScreenAlertRoute(opened, notifications: notifications),
-            ],
-            null => null,
-          },
-        ),
+    return ListenableBuilder(
+      // The whole app redraws the moment the language, theme or colour
+      // is chosen.
+      listenable: Listenable.merge([
+        language,
+        display.themeMode,
+        display.colour,
+      ]),
+      builder: (context, _) => MaterialApp(
+        navigatorKey: navigatorKey,
+        // The title is translated, so it is built once the language is
+        // known.
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        // null follows the phone's language. Arabic also flips the layout
+        // to right-to-left automatically.
+        locale: language.value.locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: appTheme(display.colour.value, Brightness.light),
+        darkTheme: appTheme(display.colour.value, Brightness.dark),
+        // System: the phone's own light/dark setting picks between them.
+        themeMode: display.themeMode.value,
+        // The phone's Bold Text setting reaches the Arabic font too.
+        builder: (context, child) => MediaQuery.boldTextOf(context)
+            ? Theme(data: withBoldText(Theme.of(context)), child: child!)
+            : child!,
+        // Started by a full-screen alert: its page on top from the first
+        // frame, so the home screen is never shown over the lock screen.
+        // (Flutter takes either a home page or a list of first pages.)
+        home: openedWith == null ? _home() : null,
+        onGenerateRoute: (_) =>
+            MaterialPageRoute<void>(builder: (_) => _home()),
+        onGenerateInitialRoutes: switch (openedWith) {
+          final opened? => (_) => [
+            MaterialPageRoute<void>(builder: (_) => _home()),
+            fullScreenAlertRoute(opened, notifications: notifications),
+          ],
+          null => null,
+        },
       ),
     );
   }
 
-  Widget _home() => HomeScreen(
+  Widget _home() => switch (updates) {
+    final updates? => UpdateReminder(
+      check: updates,
+      openDownload: openDownload,
+      child: _homeScreen(),
+    ),
+    null => _homeScreen(),
+  };
+
+  Widget _homeScreen() => HomeScreen(
     loadTimes: loadTimes,
     place: place,
     places: places,
@@ -235,5 +265,8 @@ class PrayerTimesApp extends StatelessWidget {
     calculation: calculation,
     alertSettings: alertSettings,
     replaceDnd: replaceDnd,
+    share: share,
+    compass: compass,
+    buzz: buzz,
   );
 }

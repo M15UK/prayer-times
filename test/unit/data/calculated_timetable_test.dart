@@ -205,9 +205,8 @@ void main() {
         maghribAngle: null,
       ));
       expect(anglesOf(CalculatedMethod.ummAlQura).ishaMinutes, 90);
-      expect(anglesOf(CalculatedMethod.jafari).maghribAngle, 4);
       // The library writes "no interval" as 0.
-      expect(anglesOf(CalculatedMethod.tehran).ishaMinutes, isNull);
+      expect(anglesOf(CalculatedMethod.egyptian).ishaMinutes, isNull);
       const mine = (
         fajrAngle: 16.5,
         ishaAngle: 15.0,
@@ -215,6 +214,38 @@ void main() {
         maghribAngle: null,
       );
       expect(anglesOf(CalculatedMethod.custom, custom: mine), mine);
+    });
+
+    test('offers Sunni methods only: no Tehran or Jafari', () {
+      final names = CalculatedMethod.values.map((method) => method.name);
+
+      expect(names, isNot(contains('tehran')));
+      expect(names, isNot(contains('jafari')));
+    });
+
+    test('knows the angles of the methods whose organisations have not '
+        'confirmed them, and labels exactly those', () {
+      const expected = {
+        CalculatedMethod.jakim: (18.0, 18.0),
+        CalculatedMethod.iraqSunniEndowment: (18.0, 17.0),
+        CalculatedMethod.turkishCalendar: (19.0, 17.0),
+        CalculatedMethod.kurdistan: (16.0, 13.0),
+        CalculatedMethod.tatarstan: (18.0, 15.0),
+        CalculatedMethod.russiaDumRf: (18.0, 15.0),
+        CalculatedMethod.chechnya: (14.5, 17.0),
+      };
+
+      for (final MapEntry(key: method, value: (fajr, isha))
+          in expected.entries) {
+        expect(anglesOf(method), (
+          fajrAngle: fajr,
+          ishaAngle: isha,
+          ishaMinutes: null,
+          maghribAngle: null,
+        ), reason: '$method');
+        expect(methodCorrections(method), isEmpty, reason: '$method');
+      }
+      expect(unconfirmedAngles, expected.keys.toSet());
     });
 
     test("knows each method's own minute corrections", () {
@@ -247,20 +278,20 @@ void main() {
     });
 
     group('custom', () {
-      test("with Jafari's angles, gives Jafari's times", () {
+      test("with JAKIM's angles, gives JAKIM's times", () {
         final custom = year(
           method: CalculatedMethod.custom,
           custom: (
-            fajrAngle: 16,
-            ishaAngle: 14,
+            fajrAngle: 18,
+            ishaAngle: 18,
             ishaMinutes: null,
-            maghribAngle: 4,
+            maghribAngle: null,
           ),
         );
-        final jafari = year(method: CalculatedMethod.jafari);
+        final jakim = year(method: CalculatedMethod.jakim);
 
         for (final prayer in Prayer.values) {
-          expect(time(custom, prayer), time(jafari, prayer), reason: '$prayer');
+          expect(time(custom, prayer), time(jakim, prayer), reason: '$prayer');
         }
         expect(calculatedMethodOf(custom), CalculatedMethod.custom);
       });

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A light shade behind a prayer alert's words, fading out towards the
+     calligraphy, so white words read on every sky. Arabic uses
+     alert_text_shade_rtl.xml. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners
+        android:bottomLeftRadius="16dp"
+        android:topLeftRadius="16dp" />
+    <gradient
+        android:angle="0"
+        android:endColor="#00000000"
+        android:startColor="#33000000" />
+</shape>

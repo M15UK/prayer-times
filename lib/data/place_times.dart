@@ -20,9 +20,10 @@ class LocationUnavailable implements Exception {
   String toString() => 'LocationUnavailable';
 }
 
-/// The times to show, and the place they are for (null: the user's own
-/// position, calculated).
-typedef ResolvedTimes = ({Timetable timetable, Place? place});
+/// The times to show, the place they are for (null: the user's own position,
+/// calculated), and where the user is: the chosen place, or in automatic
+/// mode their own position, for the Qibla. It never leaves the phone.
+typedef ResolvedTimes = ({Timetable timetable, Place? place, GeoPoint at});
 
 /// Times for [chosen], or, when it is null (automatic), for the official
 /// place within 25 km of the phone, else calculated for its exact position.
@@ -42,7 +43,7 @@ Future<ResolvedTimes> loadPlaceTimes({
   required Future<String> Function() timeZoneName,
   Calculation calculation = defaultCalculation,
 }) async {
-  final (:timetable, :place) = await _unadjusted(
+  final (:timetable, :place, :at) = await _unadjusted(
     chosen: chosen,
     now: now,
     places: places,
@@ -54,6 +55,7 @@ Future<ResolvedTimes> loadPlaceTimes({
   return (
     timetable: adjustTimetable(timetable, calculation.minutes),
     place: place,
+    at: at,
   );
 }
 
@@ -72,6 +74,7 @@ Future<ResolvedTimes> _unadjusted({
           ? await _official(chosen, now, repository, calculation)
           : _calculate(chosen.point, chosen.timeZone, now, calculation),
       place: chosen,
+      at: chosen.point,
     );
   }
   final position = await locate();
@@ -83,6 +86,7 @@ Future<ResolvedTimes> _unadjusted({
     return (
       timetable: await _official(nearest, now, repository, calculation),
       place: nearest,
+      at: position,
     );
   }
   final zone = await timeZoneName();
@@ -90,7 +94,11 @@ Future<ResolvedTimes> _unadjusted({
   if (!tz.timeZoneDatabase.locations.containsKey(zone)) {
     throw CalculationUnavailable('Unknown time zone "$zone"');
   }
-  return (timetable: _calculate(position, zone, now, calculation), place: null);
+  return (
+    timetable: _calculate(position, zone, now, calculation),
+    place: null,
+    at: position,
+  );
 }
 
 /// [place]'s official timetable, or, if it can't be had (offline with
@@ -100,28 +108,56 @@ Future<Timetable> _official(
   DateTime now,
   TimetableRepository repository,
   Calculation calculation,
-) async =>
-    await repository.load(
-      place: place.timetablePath,
-      year: _yearIn(place.timeZone, now),
-    ) ??
-    _calculate(place.point, place.timeZone, now, calculation);
+) async {
+  final [thisYear, nextYear] = await Future.wait([
+    for (final year in _yearsFrom(place.timeZone, now))
+      year == null
+          ? Future<Timetable?>.value()
+          : repository.load(place: place.timetablePath, year: year),
+  ]);
+  if (thisYear == null) {
+    return _calculate(place.point, place.timeZone, now, calculation);
+  }
+  return nextYear == null ? thisYear : thisYear.followedBy(nextYear);
+}
 
-/// A year of times for [at], worked out the way the user chose.
+/// The times for [at] from now on, worked out the way the user chose.
 Timetable _calculate(
   GeoPoint at,
   String zone,
   DateTime now,
   Calculation calculation,
-) => calculateTimetable(
-  latitude: at.latitude,
-  longitude: at.longitude,
-  timeZone: zone,
-  year: _yearIn(zone, now),
-  method: calculation.method ?? _methodFor(zone),
-  custom: calculation.custom,
-  highLatitude: calculation.highLatitude,
-);
+) {
+  Timetable timesOf(int year) => calculateTimetable(
+    latitude: at.latitude,
+    longitude: at.longitude,
+    timeZone: zone,
+    year: year,
+    method: calculation.method ?? _methodFor(zone),
+    custom: calculation.custom,
+    highLatitude: calculation.highLatitude,
+  );
+  final [thisYear!, nextYear] = _yearsFrom(zone, now);
+  final times = timesOf(thisYear);
+  if (nextYear == null) return times;
+  try {
+    return times.followedBy(timesOf(nextYear));
+  } on CalculationUnavailable {
+    return times; // Next year's trouble must not hide today's times.
+  }
+}
+
+/// How far ahead the times must reach: the widgets keep 30 days, and the
+/// last night of those ends on the day after.
+const _lookAhead = Duration(days: 31);
+
+/// The year it is in [zone] and, in its last month, the next one too (else
+/// null), so nothing stops at the last Isha of the year.
+List<int?> _yearsFrom(String zone, DateTime now) {
+  final year = _yearIn(zone, now);
+  final ahead = _yearIn(zone, now.add(_lookAhead));
+  return [year, ahead == year ? null : ahead];
+}
 
 /// The year it is in [zone]: New Year comes earlier in Riyadh than London.
 int _yearIn(String zone, DateTime now) =>

@@ -1,8 +1,16 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The release signing key lives outside the repo, named in android/key.properties
+// (git-ignored).
+val keyProps = Properties()
+val keyPropsFile = rootProject.file("key.properties")
+if (keyPropsFile.exists()) keyPropsFile.inputStream().use { keyProps.load(it) }
 
 android {
     namespace = "com.mesharialsadoun.prayer_times"
@@ -31,11 +39,25 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        // Only when the key is present (it is git-ignored). Debug builds for
+        // someone who cloned the repo without it are left untouched.
+        if (keyPropsFile.exists()) {
+            create("release") {
+                keyAlias = keyProps.getProperty("keyAlias")
+                keyPassword = keyProps.getProperty("keyPassword")
+                storeFile = file(keyProps.getProperty("storeFile"))
+                storePassword = keyProps.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // The app's own release key (android/key.properties), never the shared
+            // debug key. Without the key the release is left unsigned (and so cannot
+            // install) rather than quietly debug-signed.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 }

@@ -24,9 +24,8 @@ data class Day(val start: Long, val end: Long, val date: String, val hijri: Stri
 /**
  * Everything the app saved, with the text already in the app's language
  * ([lang]). [calculated] is the mark shown when the times aren't official,
- * and empty when they are. [is24Hour] is null to follow the phone; with
- * [wallpaper] the widget reads the phone's own colours, and [colours] (if
- * any) are a fixed colour's, both Android 12+ only.
+ * and empty when they are. [is24Hour] is null to follow the phone, and
+ * [colours] (if any) are a fixed colour's, Android 12+ only.
  */
 data class Payload(
     val rtl: Boolean,
@@ -36,7 +35,6 @@ data class Payload(
     val openApp: String,
     val days: List<Day>,
     val is24Hour: Boolean? = null,
-    val wallpaper: Boolean = false,
     val colours: WidgetColours? = null,
 )
 
@@ -59,7 +57,6 @@ fun parsePayload(json: String?): Payload? {
             days = List(days.length()) { parseDay(days.getJSONObject(it)) },
             // Display choices: each left out by the app when it's the default.
             is24Hour = if (payload.has("is24Hour")) payload.getBoolean("is24Hour") else null,
-            wallpaper = payload.optBoolean("wallpaper", false),
             colours = payload.optJSONObject("colours")?.let(::parseColours),
         )
     } catch (_: JSONException) {

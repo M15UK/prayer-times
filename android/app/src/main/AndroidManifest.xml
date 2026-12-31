@@ -8,9 +8,11 @@
     <!-- Prayer alerts: set them again after the phone restarts, and ring at
          the exact minute. Exact alarms are off by default on Android 14+;
          the app explains and asks. (The notifications plugin declares
-         POST_NOTIFICATIONS and VIBRATE itself.) -->
+         POST_NOTIFICATIONS itself.) -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- A short buzz when the phone faces the Qibla. -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
     <!-- Optional, both off until the user switches them on and allows
          them in Android's settings: prayer alerts over the lock screen
          (Google Play doesn't grant this to prayer apps by default), and
@@ -18,7 +20,7 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
     <application
-        android:label="prayer_times"
+        android:label="Prayer Times"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -43,11 +45,29 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Show the scheduled prayer alerts, and set them again after a
-             restart or an app update. Not exported: other apps can't
-             trigger them. -->
+        <!-- The way in for the app's own prayer alerts, the only one that may
+             show over the lock screen (alerts/LockScreen.kt). Not exported:
+             other apps can't use it. -->
+        <activity-alias
+            android:name=".OpenAlert"
+            android:targetActivity=".MainActivity"
+            android:exported="false"/>
+        <!-- Shows each prayer alert at its time in the app's own layout,
+             quietens it after a minute, hears its Stop and Snooze buttons,
+             and plans again after a restart, an app update or a change of
+             the clock. Not exported: other apps can't trigger it. -->
+        <receiver android:name=".alerts.AlertReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
+            </intent-filter>
+        </receiver>
+        <!-- The notifications plugin's own receivers. Android alerts no
+             longer use them; kept so any alert an older version set is
+             handled rather than crashing. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
-        <!-- The Stop and Snooze buttons on a prayer alert. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
         <!-- Switches Do Not Disturb at the planned times, and plans again
              after a restart, an app update or a change of the clock. -->

@@ -7,7 +7,6 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'package:prayer_times/data/adjusted_timetable.dart';
-import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/clock_format.dart';
 import 'package:prayer_times/data/place.dart';
@@ -23,7 +22,7 @@ import 'sample_timetable.dart';
 const widgetPayloadFixture = 'test/unit/data/widget_payload_fixture.json';
 
 /// The same payload with every display choice set (sunrise hidden, 12-hour
-/// time, wallpaper colours), also read by the Android widget's test.
+/// time), also read by the Android widget's test.
 const widgetPayloadDisplayFixture =
     'test/unit/data/widget_payload_display_fixture.json';
 
@@ -46,7 +45,7 @@ void main() {
   test('matches the shared fixture: every row of each day the timetable '
       'has, including prayers already past', () {
     final payload = widgetPayload(
-      times: (timetable: sampleTimetable(), place: london),
+      times: (timetable: sampleTimetable(), place: london, at: london.point),
       now: lunchtime,
       asr: AsrMethod.standard,
       text: english,
@@ -58,16 +57,15 @@ void main() {
     );
   });
 
-  test('marks hidden times, a chosen clock and wallpaper colours, as in the '
-      'second shared fixture', () {
+  test('marks hidden times and a chosen clock, as in the second shared '
+      'fixture', () {
     final payload = widgetPayload(
-      times: (timetable: sampleTimetable(), place: london),
+      times: (timetable: sampleTimetable(), place: london, at: london.point),
       now: lunchtime,
       asr: AsrMethod.standard,
       text: english,
       hidden: {Prayer.sunrise},
       clock: ClockFormat.twelveHour,
-      colour: AppColour.wallpaper,
     );
 
     expect(
@@ -76,28 +74,9 @@ void main() {
     );
   });
 
-  test("gives a fixed colour's widget colours", () {
-    final payload = widgetPayload(
-      times: (timetable: sampleTimetable(), place: london),
-      now: lunchtime,
-      asr: AsrMethod.standard,
-      text: english,
-      colour: AppColour.blue,
-    );
-    final colours = AppColour.blue.widgetColours!;
-
-    expect(payload['colours'], {
-      'card': colours.card,
-      'pill': colours.pill,
-      'onPill': colours.onPill,
-      'icon': colours.icon,
-    });
-    expect(payload.containsKey('wallpaper'), isFalse);
-  });
-
   test('uses the Hanafi Asr time when chosen', () {
     final payload = widgetPayload(
-      times: (timetable: sampleTimetable(), place: london),
+      times: (timetable: sampleTimetable(), place: london, at: london.point),
       now: lunchtime,
       asr: AsrMethod.hanafi,
       text: english,
@@ -116,6 +95,7 @@ void main() {
       times: (
         timetable: adjustTimetable(sampleTimetable(), const {Prayer.fajr: 2}),
         place: london,
+        at: london.point,
       ),
       now: lunchtime,
       asr: AsrMethod.standard,
@@ -125,7 +105,7 @@ void main() {
     expect(payload['calculated'], 'Adjusted');
   });
 
-  test('marks calculated times that are adjusted with both', () {
+  test('marks calculated times that are adjusted only as adjusted', () {
     final calculated = calculateTimetable(
       latitude: 53.4808,
       longitude: -2.2426,
@@ -138,16 +118,17 @@ void main() {
       times: (
         timetable: adjustTimetable(calculated, const {Prayer.fajr: 2}),
         place: null,
+        at: london.point,
       ),
       now: lunchtime,
       asr: AsrMethod.standard,
       text: english,
     );
 
-    expect(payload['calculated'], 'Calculated · Adjusted');
+    expect(payload['calculated'], 'Adjusted');
   });
 
-  test('says when the times are calculated, for your own location, and '
+  test('names your own location for calculated times, with no mark, and '
       'covers $widgetDays days', () {
     final calculated = calculateTimetable(
       latitude: 53.4808,
@@ -158,15 +139,14 @@ void main() {
     );
 
     final payload = widgetPayload(
-      times: (timetable: calculated, place: null),
+      times: (timetable: calculated, place: null, at: london.point),
       now: lunchtime,
       asr: AsrMethod.standard,
       text: english,
     );
 
     expect(payload['place'], 'Your location');
-    // The widgets show this mark whenever the times aren't official.
-    expect(payload['calculated'], 'Calculated');
+    expect(payload['calculated'], '');
     expect(payload['days'], hasLength(widgetDays));
   });
 
@@ -183,7 +163,11 @@ void main() {
 
     List<Map<String, Object?>> daysFrom(DateTime now) =>
         widgetPayload(
-              times: (timetable: calculatedLondon, place: null),
+              times: (
+                timetable: calculatedLondon,
+                place: null,
+                at: london.point,
+              ),
               now: now,
               asr: AsrMethod.standard,
               text: english,
@@ -210,7 +194,11 @@ void main() {
 
   test('speaks Arabic, right to left, with the Arabic place name', () {
     final payload = widgetPayload(
-      times: (timetable: sampleSaudiTimetable(), place: riyadh),
+      times: (
+        timetable: sampleSaudiTimetable(),
+        place: riyadh,
+        at: riyadh.point,
+      ),
       now: DateTime.utc(2026, 10, 25, 9),
       asr: AsrMethod.standard,
       text: arabic,
@@ -222,8 +210,9 @@ void main() {
     expect(payload['place'], 'الرياض');
     expect(payload['calculated'], '');
     expect(payload['openApp'], 'افتح التطبيق لتحديث المواقيت');
-    expect(today['date'], contains('أكتوبر'));
-    expect(today['hijri'], '14 جمادى الأولى');
+    // Arabic numerals, as in the app.
+    expect(today['date'], contains('٢٥ أكتوبر'));
+    expect(today['hijri'], '١٤ جمادى الأولى');
     expect(firstRows(payload).first['name'], 'الفجر');
   });
 }

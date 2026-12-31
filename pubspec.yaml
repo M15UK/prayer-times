@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.1.0+3
 
 environment:
   sdk: ^3.13.5
@@ -29,7 +29,6 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   adhan_dart: ^2.0.1
-  dynamic_color: ^1.9.0
   flutter:
     sdk: flutter
   flutter_local_notifications: ^22.3.3
@@ -70,6 +69,22 @@ flutter:
   # so choosing a place works offline.
   assets:
     - api/v1/saudi/cities.json
+    # The font's licence, shown on the app's licences page.
+    - assets/fonts/readex_pro/OFL.txt
+    # The styles' paintings behind the Times and Qibla tabs.
+    - assets/backgrounds/
+
+  # One font for English and Arabic: Readex Pro (SIL Open Font License),
+  # from github.com/google/fonts. A variable font: one file, every weight.
+  fonts:
+    - family: ReadexPro
+      fonts:
+        - asset: assets/fonts/readex_pro/ReadexPro-Variable.ttf
+    # The prayer's name in calligraphy on the full-screen alert.
+    - family: ArefRuqaa
+      fonts:
+        - asset: assets/fonts/aref_ruqaa/ArefRuqaa-Bold.ttf
+          weight: 700
 
   # Generates the AppLocalizations class from lib/l10n/*.arb (see l10n.yaml).
   generate: true

@@ -1,5 +1,5 @@
 /// Times worked out from a day's prayer times: Imsak, the end of Suhoor,
-/// the times voluntary prayer is forbidden, Islamic midnight and the last
+/// the times voluntary prayer is forbidden, midnight and the last
 /// third of the night. No source publishes them, so the app always shows
 /// them as worked out. The minutes are scholars' estimates, chosen by the
 /// user in Step 11 (see the sources there).
@@ -29,9 +29,9 @@ const forbiddenBeforeMaghrib = 20;
 /// From one moment to another.
 typedef TimeSpan = ({tz.TZDateTime from, tz.TZDateTime to});
 
-/// The night after a day's Maghrib: Islamic midnight, halfway from Maghrib
-/// to the next Fajr (rounded down, so Isha never seems to last longer), and
-/// the start of its last third (rounded up).
+/// The night after a day's Maghrib: midnight, halfway from Maghrib to the
+/// next Fajr, and the start of its last third. Both drop the seconds, as the
+/// night calculator the user trusts does (th22-7d79b.firebaseapp.com).
 typedef IslamicNight = ({tz.TZDateTime midnight, tz.TZDateTime lastThird});
 
 /// A day's extra times. The night ones are null when the timetable has no
@@ -91,18 +91,15 @@ IslamicNight? nightAfter(Timetable timetable, String date) {
   final from = momentOf(zone, date, maghrib);
   final length = momentOf(zone, tomorrow, fajr).difference(from);
   return (
-    midnight: _wholeMinute(from.add(length ~/ 2), roundUp: false),
-    lastThird: _wholeMinute(from.add(length * 2 ~/ 3), roundUp: true),
+    midnight: _wholeMinute(from.add(length ~/ 2)),
+    lastThird: _wholeMinute(from.add(length * 2 ~/ 3)),
   );
 }
 
-tz.TZDateTime _wholeMinute(tz.TZDateTime moment, {required bool roundUp}) {
-  const minute = Duration.millisecondsPerMinute;
-  final extra = moment.millisecondsSinceEpoch % minute;
-  if (extra == 0) return moment;
-  final down = moment.millisecondsSinceEpoch - extra;
-  return tz.TZDateTime.fromMillisecondsSinceEpoch(
-    moment.location,
-    roundUp ? down + minute : down,
-  );
-}
+/// [moment] with its seconds dropped.
+tz.TZDateTime _wholeMinute(tz.TZDateTime moment) =>
+    tz.TZDateTime.fromMillisecondsSinceEpoch(
+      moment.location,
+      moment.millisecondsSinceEpoch -
+          moment.millisecondsSinceEpoch % Duration.millisecondsPerMinute,
+    );

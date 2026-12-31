@@ -89,6 +89,34 @@ void main() {
     expect(clock(night.lastThird), '00:55'); // 18:35 + 6:20
   });
 
+  test('matches the night calculator the user trusts '
+      '(th22-7d79b.firebaseapp.com): Maghrib to Fajr, seconds dropped', () {
+    // Checked on that site on 2 December 2026: Maghrib 17:19, Fajr 04:39
+    // gives midnight 10:59 pm and the last third 12:52 am (00:52:20).
+    Map<Prayer, String> day(String fajr, String maghrib) => {
+      Prayer.fajr: fajr,
+      Prayer.sunrise: '06:00',
+      Prayer.dhuhr: '11:40',
+      Prayer.asr: '14:50',
+      Prayer.maghrib: maghrib,
+      Prayer.isha: '18:49',
+    };
+    final riyadh = Timetable(
+      sourceId: 'umm-al-qura',
+      sourceName: 'Umm al-Qura Calendar',
+      timeZone: 'Asia/Riyadh',
+      days: {
+        '2026-12-02': DayTimes(start: day('04:38', '17:19')),
+        '2026-12-03': DayTimes(start: day('04:39', '17:19')),
+      },
+    );
+
+    final night = nightAfter(riyadh, '2026-12-02')!;
+
+    expect(clock(night.midnight), '22:59');
+    expect(clock(night.lastThird), '00:52');
+  });
+
   test('has no night times when tomorrow is not in the timetable', () {
     final lastDay = dayExtras(london, '2026-10-26')!;
 

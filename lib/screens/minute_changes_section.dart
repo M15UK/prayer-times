@@ -35,10 +35,7 @@ class MinuteChangesSection extends StatelessWidget {
 
         return Column(
           children: [
-            SectionHeading(
-              text.minuteChanges,
-              hint: text.minuteChangesHint(maxMinuteChange),
-            ),
+            SectionHeading(text.minuteChanges),
             for (final prayer in Prayer.values)
               StepperTile(
                 title: prayerName(text, prayer),

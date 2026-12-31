@@ -1,5 +1,4 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'package:prayer_times/data/alert_payload.dart';
 import 'package:prayer_times/data/phone_notifications.dart';
@@ -98,9 +97,12 @@ class FakeNotifications implements PhoneNotifications {
   Future<void> schedule(PrayerAlert alert, AlertDelivery delivery) async =>
       scheduled.add(alert);
 
-  @override
-  Future<void> cancel(int id) async => cancelled.add(id);
+  /// Whether taking an alert away fails, as a platform call can.
+  bool cancelFails = false;
 
   @override
-  Future<void> snooze(NotificationResponse response) async {}
+  Future<void> cancel(int id) async {
+    if (cancelFails) throw PlatformException(code: 'cancel_failed');
+    cancelled.add(id);
+  }
 }

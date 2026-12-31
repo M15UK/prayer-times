@@ -20,7 +20,11 @@ void main() {
   setUpAll(tzdata.initializeTimeZones);
 
   final english = lookupAppLocalizations(const Locale('en'));
-  final londonTimes = (timetable: sampleTimetable(), place: london);
+  final londonTimes = (
+    timetable: sampleTimetable(),
+    place: london,
+    at: london.point,
+  );
 
   late ValueNotifier<AsrMethod> asr;
   late ValueNotifier<PrayerAlerts> alerts;

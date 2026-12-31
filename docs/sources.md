@@ -9,7 +9,7 @@ Researched 25 October 2026. Every claim links to where it came from. Anything no
 | London | 2 Authority (and ELM jama'ah) | London Unified Prayer Timetable API | Good fit: start times, jama'ah times and both Asr times. **Permission granted by email, 25 Oct 2026** (see below). | Our daily API job fetches it with the key kept secret. |
 | Saudi Arabia (173 cities) | 2 Authority | Umm al-Qura Calendar (KACST) | **Permission granted by KACST, 25 Oct 2026**, to retrieve the times from the website automatically. | Yearly job reads every city's official table into our API. A labelled calculation (within 1 minute) is the fallback. |
 | Any mosque | 1 Mosque | Mawaqit, Masjidbox, MyMasjid | No public API for any of them. | Only mosques that give us permission and a feed. |
-| Everywhere else | 3 Calculated | `adhan_dart` library (MIT) | Yes | Labelled "Calculated". |
+| Everywhere else | 3 Calculated | `adhan_dart` library (MIT) | Yes | Shown as "Method: <name>", never as a source. |
 
 ## London: London Unified Prayer Timetable
 
@@ -44,7 +44,7 @@ Researched 25 October 2026. Every claim links to where it came from. Anything no
   - That needs the official rounding: prayers **up** to the next minute, sunrise **down**. Rounding to the nearest minute matched only about 50%, with some 2-minute gaps.
   - The remaining ±1 minute (mostly Fajr and Asr) goes both ways, so their astronomical code differs slightly. It isn't published for reuse, so we don't copy it.
   - **Hijri dates:** the `hijri` library matched the official date on all 365 days.
-- **Decision (updated after KACST's permission, below):** Saudi times come from the **official Umm al-Qura tables** through our API, credited "Umm al-Qura Calendar". Our own calculation is only the fallback, and it is **labelled "Calculated on this phone (Umm al-Qura method)"** because it is not minute-exact.
+- **Decision (updated after KACST's permission, below):** Saudi times come from the **official Umm al-Qura tables** through our API, credited "Umm al-Qura Calendar". Our own calculation is only the fallback, and it shows as **"Method: Umm al-Qura"** rather than as the official source, because it is not minute-exact.
 - **To get exact official times:** ask KACST through the site's contact form for permission to republish its timetable through our API, as was done for London.
 - **Permission:** we asked KACST, through the site's contact form, to use and republish the site's prayer times for app users, with the credit "Source: Umm al-Qura Calendar". KACST replied on 25 October 2026 giving permission, and said to retrieve the times automatically from the website (rather than through an API or a data file). Keep that email; it's our record of permission.
 - **How we retrieve them:** `tool/fetch_umm_al_qura.dart`, run once a year by GitHub Actions.
@@ -69,6 +69,37 @@ Researched 25 October 2026. Every claim links to where it came from. Anything no
 
 - [`adhan_dart`](https://pub.dev/packages/adhan_dart) 2.0.1: a port of the Adhan JavaScript library, MIT licence, published 5 months ago, 160 pub points. It supports Umm al-Qura, Muslim World League, Moonsighting Committee and more, Shafi'i and Hanafi Asr, and three high-latitude rules.
 - Not chosen: [`adhan`](https://pub.dev/packages/adhan), last published about 3 years ago.
+- The app offers the library's Sunni methods only. Its two Shia methods (Tehran and Jafari) were removed on 2 December 2026, at the user's request.
+
+## Methods whose angles are not confirmed (2 December 2026)
+
+The user asked for the extra methods a friend's prayer app offers. The friend agreed that we may study his app's code to learn from it, and the angles below are the ones it uses. We searched for each organisation's own published angles and could not find them, so the method list labels these **"Angles not confirmed by the organisation"**. None of the friend's code, text, icons or logos is used.
+
+| Method | Fajr | Isha | What we could check |
+|---|---|---|---|
+| JAKIM (Malaysia) | 18° | 18° | Fajr: Malaysia's national council (MKI, 116th meeting, November 2019) moved Subuh to 18° ([Berita Harian, 2020](https://www.bharian.com.my/amp/rencana/komentar/2020/05/691723/bhplus)). Isha: not found. |
+| Sunni Endowment Office (Iraq) | 18° | 17° | Iraqi university studies use 18° and 17° for Baghdad ([University of Baghdad, 2022](https://ijs.uobaghdad.edu.iq/index.php/eijs/article/download/5782/2850/74818)); the Endowment's own angles: not found. |
+| Traditional Turkish calendar | 19° | 17° | Fajr at 19° was Turkey's calendar method before 1983 ([Türkiye gazetesi](https://www.turkiyegazetesi.com.tr/yazarlar/prof-dr-ahmet-simsirgil/618288.aspx)). Isha: not found. |
+| Kurdistan Region Ministry of Endowments | 16° | 13° | Not found. The ministry publishes an official timetable but not its angles ([Shafaq News, 2025](https://www.shafaq.com/ar/كوردســتانيات/ا-وقاف-كوردستان-تصدر-10-ا-رشادات-لتنظيم-العبادات-في-رمضان)). |
+| Tatarstan Muftiate | 18° | 15° | Not found. |
+| Russian Federation Muftiate (DUM RF) | 18° | 15° | Not found. |
+| Chechen Republic Muftiate | 14.5° | 17° | Not found. |
+
+The friend's app also adds a few minutes to some of these times. We left those out, because we could not tell with confidence which prayer each one belongs to.
+
+## Midnight and the last third of the night (2 December 2026)
+
+The app splits the night from Maghrib to the next Fajr, by the real hours (so a clock change in the night is counted right). Midnight is halfway, and the last third starts two thirds of the way through. Both drop the seconds.
+
+This matches the night calculator the user relies on, [th22-7d79b.firebaseapp.com](https://th22-7d79b.firebaseapp.com/) ("حساب الثلث الاخير من الليل"), which also takes Maghrib and Fajr. Checked on 2 December 2026:
+
+| Maghrib | Fajr | Midnight | Last third |
+|---|---|---|---|
+| 15:58 | 06:01 | 22:59 | 01:20 |
+| 17:19 | 04:39 | 22:59 | 00:52 |
+| 16:50 | 05:05 | 22:57 | 01:00 |
+
+The app used to round the last third up (00:53 in the second row); it now drops the seconds like the calculator, so the two always agree.
 
 ## UK summer Fajr and Isha (calculated times only)
 

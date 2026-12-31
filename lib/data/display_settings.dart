@@ -19,10 +19,10 @@ class DisplaySettings {
     ValueNotifier<Set<Prayer>>? hiddenTimes,
     ValueNotifier<Set<ExtraTime>>? hiddenExtras,
   }) : themeMode = themeMode ?? ValueNotifier(ThemeMode.system),
-       colour = colour ?? ValueNotifier(AppColour.teal),
+       colour = colour ?? ValueNotifier(AppColour.valley),
        clock = clock ?? ValueNotifier(ClockFormat.phone),
        hiddenTimes = hiddenTimes ?? ValueNotifier(const {}),
-       hiddenExtras = hiddenExtras ?? ValueNotifier(const {});
+       hiddenExtras = hiddenExtras ?? ValueNotifier(defaultHiddenExtras);
 
   /// The choices saved on the phone. Never rename these keys.
   factory DisplaySettings.saved(SharedPreferences storage) => DisplaySettings(
@@ -36,7 +36,7 @@ class DisplaySettings {
       storage,
       key: 'appColour',
       values: AppColour.values,
-      fallback: AppColour.teal,
+      fallback: AppColour.valley,
     ),
     clock: SavedSetting(
       storage,
@@ -49,8 +49,18 @@ class DisplaySettings {
       storage,
       key: 'hiddenExtraTimes',
       values: ExtraTime.values,
+      fallback: defaultHiddenExtras,
     ),
   );
+
+  /// Shown at first: only midnight, so the Times tab stays uncrowded. The
+  /// rest are a tick away (the sliders button).
+  static const defaultHiddenExtras = {
+    ExtraTime.imsak,
+    ExtraTime.suhoorEnd,
+    ExtraTime.forbidden,
+    ExtraTime.lastThird,
+  };
 
   /// Light, dark, or as the phone.
   final ValueNotifier<ThemeMode> themeMode;

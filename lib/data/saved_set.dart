@@ -10,26 +10,28 @@ class SavedSet<T extends Enum> extends ValueNotifier<Set<T>> {
     SharedPreferences storage, {
     required this.key,
     required List<T> values,
+    Set<T> fallback = const {},
   }) : _storage = storage,
-       super(_load(storage, key, values));
+       super(_load(storage, key, values, fallback));
 
   final SharedPreferences _storage;
 
   /// Where the set is saved. Never rename one: saved choices would be lost.
   final String key;
 
-  // Names this version doesn't know (from a newer or older version) are
-  // skipped, so they can never stop the app starting.
+  // [fallback] until the user first chooses. Names this version doesn't
+  // know (from a newer or older version) are skipped, so they can never stop
+  // the app starting.
   static Set<T> _load<T extends Enum>(
     SharedPreferences storage,
     String key,
     List<T> values,
+    Set<T> fallback,
   ) {
+    final saved = storage.getStringList(key);
+    if (saved == null) return Set.unmodifiable(fallback);
     final byName = values.asNameMap();
-    return Set.unmodifiable({
-      for (final name in storage.getStringList(key) ?? const <String>[])
-        ?byName[name],
-    });
+    return Set.unmodifiable({for (final name in saved) ?byName[name]});
   }
 
   /// Choosing a new set also saves it. The set itself can't be changed in
