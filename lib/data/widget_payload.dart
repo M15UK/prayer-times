@@ -6,7 +6,6 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart' show Bidi;
 import 'package:timezone/timezone.dart' as tz;
 
-import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/adjusted_timetable.dart';
 import 'package:prayer_times/data/clock_format.dart';
 import 'package:prayer_times/data/place_times.dart';
@@ -32,7 +31,6 @@ Map<String, Object> widgetPayload({
   required AppLocalizations text,
   Set<Prayer> hidden = const {},
   ClockFormat clock = ClockFormat.phone,
-  AppColour colour = AppColour.sky,
 }) {
   final timetable = times.timetable;
   final zone = tz.getLocation(timetable.timeZone);
@@ -51,9 +49,8 @@ Map<String, Object> widgetPayload({
     // Display choices, left out when they are the defaults. With no
     // 'is24Hour', the widget follows the phone's own setting at each redraw.
     'is24Hour': ?clock.forced24Hour,
-    // shortcut: Sky and Warm leave the widgets their own teal colours; the
+    // shortcut: the widgets keep their own teal colours in every style; the
     // widgets step sends the styles' colours again under 'colours'.
-    if (colour == AppColour.wallpaper) 'wallpaper': true,
     'days': [
       for (var i = 0; i < widgetDays; i++)
         if (timetable.days[dates[i]] case final day?)

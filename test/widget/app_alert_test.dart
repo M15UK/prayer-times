@@ -22,8 +22,11 @@ void main() {
       'the home screen over the lock screen', (tester) async {
     await tester.pumpWidget(
       PrayerTimesApp(
-        loadTimes: (chosen, _) async =>
-            (timetable: sampleTimetable(), place: chosen ?? london),
+        loadTimes: (chosen, _) async => (
+          timetable: sampleTimetable(),
+          place: chosen ?? london,
+          at: london.point,
+        ),
         place: ValueNotifier(london),
         places: samplePlaces,
         display: DisplaySettings(),

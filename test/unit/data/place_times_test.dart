@@ -3,14 +3,18 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/adjusted_timetable.dart';
 import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
+import 'package:prayer_times/data/extra_times.dart';
 import 'package:prayer_times/data/place.dart';
 import 'package:prayer_times/data/place_times.dart';
+import 'package:prayer_times/data/prayer_clock.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/data/timetable_repository.dart';
+import 'package:prayer_times/data/widget_payload.dart';
 
 import 'real_places.dart';
 import 'sample_timetable.dart';
@@ -70,6 +74,7 @@ void main() {
 
       expect('${requested.single}', '$apiBaseUrl/london/2026.json');
       expect(times.place, eastLondonMosque);
+      expect(times.at, eastLondonMosque.point); // for the Qibla
     });
 
     test('a Saudi city uses its official timetable', () async {
@@ -108,6 +113,104 @@ void main() {
     );
   });
 
+  group('near New Year', () {
+    /// A timetable with only [year]'s first and last day.
+    String yearBody(String year) {
+      final timetable = sampleTimetable();
+      final day = timetable.days.values.first;
+      return jsonEncode({
+        ...timetable.toJson(),
+        'days': {
+          for (final date in ['$year-01-01', '$year-12-31']) date: day.toJson(),
+        },
+      });
+    }
+
+    /// London's times at [now], from a server that has only [published].
+    Future<Timetable> london2026(
+      DateTime now, {
+      required Set<String> published,
+      List<Uri>? requested,
+    }) async {
+      final times = await loadPlaceTimes(
+        chosen: london,
+        now: now,
+        places: places,
+        repository: TimetableRepository(
+          cacheDir: cacheDir,
+          fetch: (url) async {
+            requested?.add(url);
+            final year = url.pathSegments.last.split('.').first;
+            return published.contains(year)
+                ? (status: 200, body: yearBody(year))
+                : (status: 404, body: '');
+          },
+        ),
+        locate: () async => null,
+        timeZoneName: () async => 'Europe/London',
+      );
+      return times.timetable;
+    }
+
+    // After the last Isha of 2026, when the user saw the countdown gone.
+    final lastNight = DateTime.utc(2026, 12, 31, 18, 30);
+
+    test('after the last Isha of the year, the next prayer is Fajr on '
+        '1 January', () async {
+      final timetable = await london2026(
+        lastNight,
+        published: {'2026', '2027'},
+      );
+
+      final next = nextPrayer(timetable, lastNight);
+      expect(next?.prayer, Prayer.fajr);
+      expect(next?.date, '2027-01-01');
+      expect(nightAfter(timetable, '2026-12-31'), isNotNull); // midnight too
+    });
+
+    test('a next year that is not out yet leaves this one as it is', () async {
+      final timetable = await london2026(lastNight, published: {'2026'});
+
+      expect(timetable.sourceId, sampleTimetable().sourceId);
+      expect(timetable.days.keys, ['2026-01-01', '2026-12-31']);
+    });
+
+    test('the rest of the year, only this year is downloaded', () async {
+      final requested = <Uri>[];
+      await london2026(
+        DateTime.utc(2026, 11, 30, 12),
+        published: {'2026', '2027'},
+        requested: requested,
+      );
+
+      expect('${requested.single}', '$apiBaseUrl/london/2026.json');
+    });
+
+    test("the widgets' whole month is loaded, from its first day on", () async {
+      for (var day = 1; day <= 31; day++) {
+        final now = DateTime.utc(2026, 12, day, 12);
+        final last = datesFrom(
+          tz.getLocation('Europe/London'),
+          now,
+          widgetDays,
+        ).last;
+        if (last.startsWith('2026')) continue;
+        final timetable = await london2026(now, published: {'2026', '2027'});
+        expect(timetable.days, contains('2027-01-01'), reason: '$now');
+      }
+    });
+
+    test('calculated times carry on into the new year too', () async {
+      final times = await load(
+        chosen: null,
+        now: lastNight,
+        position: (latitude: 53.48, longitude: -2.24), // Manchester
+      );
+
+      expect(nextPrayer(times.timetable, lastNight)?.date, '2027-01-01');
+    });
+  });
+
   group('automatic', () {
     test('without a position, says the location is unavailable', () {
       expect(load(chosen: null), throwsA(isA<LocationUnavailable>()));
@@ -123,6 +226,8 @@ void main() {
       );
 
       expect(times.place, riyadh);
+      // The Qibla from where they really are, not the city's centre.
+      expect(times.at, (latitude: 24.70, longitude: 46.72));
       expect('${requested.single}', '$apiBaseUrl/saudi/1001/2026.json');
     });
 
@@ -135,6 +240,7 @@ void main() {
       );
 
       expect(times.place, isNull);
+      expect(times.at, (latitude: 53.4808, longitude: -2.2426));
       expect(
         calculatedMethodOf(times.timetable),
         CalculatedMethod.muslimWorldLeague,

@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
-import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/clock_format.dart';
 import 'package:prayer_times/data/display_settings.dart';
 import 'package:prayer_times/data/place.dart';
@@ -23,7 +22,11 @@ void main() {
   });
 
   final english = lookupAppLocalizations(const Locale('en'));
-  final londonTimes = (timetable: sampleTimetable(), place: london);
+  final londonTimes = (
+    timetable: sampleTimetable(),
+    place: london,
+    at: london.point,
+  );
 
   late ValueNotifier<AsrMethod> asr;
   late DisplaySettings display;
@@ -65,14 +68,12 @@ void main() {
 
     display.hiddenTimes.value = {Prayer.sunrise};
     display.clock.value = ClockFormat.twelveHour;
-    display.colour.value = AppColour.wallpaper;
     await pumpEventQueue();
 
-    expect(published, hasLength(4));
+    expect(published, hasLength(3));
     final sunrise = (published.last['days'] as List).first['rows'][1] as Map;
     expect(sunrise['hidden'], isTrue);
     expect(published.last['is24Hour'], isFalse);
-    expect(published.last['wallpaper'], isTrue);
   });
 
   test('publishes once the times and the language are both known', () async {

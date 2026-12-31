@@ -1,20 +1,24 @@
 import 'dart:math' show max, min;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
-/// A painting behind the Times tab: its file, where its subject (the town,
+/// A painting behind the Times and Qibla tabs: its file, the file of the sky
+/// above it (tool/extend_skies.py paints it), where its subject (the town,
 /// the skyline) starts and ends, as shares of its height from the top,
-/// measured on the file, and the colour of its ground at the bottom, which
-/// carries on down the page where the painting stops short.
+/// measured on the file, and the colour at its very bottom, which carries on
+/// where the painting stops short.
 typedef Painting = ({
   String asset,
+  String skyAsset,
   double subjectTop,
   double subjectBottom,
   Color ground,
 });
 
-/// Marks the painting's picture.
+/// Marks the painting's picture, and the sky above it.
 const paintingKey = ValueKey('painting');
+const skyAboveKey = ValueKey('sky above');
 
 /// Where the countdown really ends and the times really begin on screen, as
 /// if the Times tab were not scrolled: measured once drawn, as fonts differ
@@ -35,6 +39,10 @@ const timesTopBelowStatusBar = 355.0;
 const paintingSubjectBelowStatusBar =
     countdownFootBelowStatusBar + _subjectBelowCountdown;
 
+/// Looking up at the sky, for the Qibla tab: where the subject then starts,
+/// as a share of the screen's height, clear of the compass ring above it.
+const _subjectLookingUp = 0.745;
+
 /// The bottom share of a painting that fades into its ground's colour, so no
 /// edge shows where it stops short of the screen's bottom.
 const _fade = 0.15;
@@ -53,18 +61,29 @@ const _textPartOfCountdown = 109.0;
 /// into the times, but never into the countdown; and the painting only grows
 /// to reach the bottom of the screen while its subject still clears the
 /// times; otherwise its ground's colour carries on below it.
+///
+/// [lookUp] moves it, from there (0) to a view of the sky (1): the subject
+/// low on the screen, with its ground darkened under the Qibla tab's words.
 class SkyPainting extends StatelessWidget {
-  const SkyPainting({super.key, required this.painting, this.marks});
+  const SkyPainting({
+    super.key,
+    required this.painting,
+    this.marks,
+    this.lookUp = 0,
+  });
 
   final Painting painting;
 
   /// The measured countdown and times; until then, the estimates above.
   final PaintingMarks? marks;
 
+  final double lookUp;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, screen) {
-      final (:asset, :subjectTop, :subjectBottom, :ground) = painting;
+      final (:asset, :skyAsset, :subjectTop, :subjectBottom, :ground) =
+          painting;
       final textGrowth = MediaQuery.textScalerOf(context).scale(1) - 1;
       final shift =
           MediaQuery.paddingOf(context).top + _textPartOfCountdown * textGrowth;
@@ -91,23 +110,43 @@ class SkyPainting extends StatelessWidget {
         ),
       );
       final width = height / paintingAspect;
-      final top = landing - subjectTop * height;
+      final low = max(landing, _subjectLookingUp * screen.maxHeight);
+      final top = lerpDouble(landing, low, lookUp)! - subjectTop * height;
+      final left = (screen.maxWidth - width) / 2;
+      // Decoded at the size they are drawn, not the files' full size.
+      final cacheWidth = (width * MediaQuery.devicePixelRatioOf(context))
+          .ceil();
+      // The sky above is square; stretched on a screen taller than any yet.
+      final skyHeight = max(width, top + 1);
       return Stack(
         clipBehavior: Clip.hardEdge,
         children: [
           Positioned.fill(child: ColoredBox(color: ground)),
+          // Always there, so it is ready before the painting glides down. It
+          // reaches a little under the painting, so no gap shows between them.
+          Positioned(
+            top: top + 1 - skyHeight,
+            left: left,
+            width: width,
+            height: skyHeight,
+            child: Image.asset(
+              skyAsset,
+              key: skyAboveKey,
+              fit: BoxFit.fill,
+              cacheWidth: cacheWidth,
+              gaplessPlayback: true,
+            ),
+          ),
           Positioned(
             top: top,
-            left: (screen.maxWidth - width) / 2,
+            left: left,
             width: width,
             height: height,
             child: Image.asset(
               asset,
               key: paintingKey,
               fit: BoxFit.fill,
-              // Decoded at the size it is drawn, not the file's full size.
-              cacheWidth: (width * MediaQuery.devicePixelRatioOf(context))
-                  .ceil(),
+              cacheWidth: cacheWidth,
               gaplessPlayback: true,
             ),
           ),
@@ -123,6 +162,27 @@ class SkyPainting extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [ground.withValues(alpha: 0), ground],
+                  ),
+                ),
+              ),
+            ),
+          if (lookUp > 0)
+            Positioned(
+              top: low,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0, 0.55, 1],
+                    colors: [
+                      ground.withValues(alpha: 0),
+                      ground.withValues(alpha: 0.85 * lookUp),
+                      ground.withValues(alpha: lookUp),
+                    ],
                   ),
                 ),
               ),

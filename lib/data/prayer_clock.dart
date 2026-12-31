@@ -67,8 +67,8 @@ typedef UpcomingPrayer = ({
 
 /// Every prayer that starts after [now], in order, over [days] calendar days
 /// from today in the timetable's own time zone, with Asr chosen by [asr].
-/// [prayers] can add sunrise. Days missing from the timetable (e.g. after
-/// 31 December) are skipped.
+/// [prayers] can add sunrise. Days missing from the timetable (a new year
+/// not published yet) are skipped.
 List<UpcomingPrayer> upcomingPrayers(
   Timetable timetable,
   DateTime now, {
@@ -121,7 +121,8 @@ Iterable<UpcomingPrayer> _prayersOn(
 }
 
 /// The first prayer that starts after [now], today or tomorrow.
-/// Null if the timetable has no more days (e.g. after Isha on 31 December).
+/// Null if the timetable has no more days (the new year is not published
+/// yet).
 UpcomingPrayer? nextPrayer(
   Timetable timetable,
   DateTime now, {

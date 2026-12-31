@@ -53,7 +53,7 @@ fun styleViews(
         val shown = if (inColumn && style.columnTimes) columnClock(clock, locale) else clock
         grown(timeText(shown, bold, markerScale(locale)), timeSize)
     }
-    val colours = widgetPalette(context, payload)
+    val colours = widgetPalette(payload)
     val paint = Paint(
         pill = colours?.pill,
         text = context.getColor(R.color.widget_text),

@@ -8,9 +8,11 @@
     <!-- Prayer alerts: set them again after the phone restarts, and ring at
          the exact minute. Exact alarms are off by default on Android 14+;
          the app explains and asks. (The notifications plugin declares
-         POST_NOTIFICATIONS and VIBRATE itself.) -->
+         POST_NOTIFICATIONS itself.) -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- A short buzz when the phone faces the Qibla. -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
     <!-- Optional, both off until the user switches them on and allows
          them in Android's settings: prayer alerts over the lock screen
          (Google Play doesn't grant this to prayer apps by default), and

@@ -13,6 +13,7 @@ import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/clock_format.dart';
+import 'package:prayer_times/data/compass.dart';
 import 'package:prayer_times/data/display_settings.dart';
 import 'package:prayer_times/data/extra_times.dart';
 import 'package:prayer_times/data/place.dart';
@@ -27,6 +28,8 @@ import 'package:prayer_times/screens/app_theme.dart';
 import 'package:prayer_times/screens/clock_text.dart';
 import 'package:prayer_times/screens/home_screen.dart';
 import 'package:prayer_times/screens/next_prayer_card.dart';
+import 'package:prayer_times/screens/qibla_ring.dart';
+import 'package:prayer_times/screens/qibla_tab.dart';
 import 'package:prayer_times/screens/schedule_list.dart';
 import 'package:prayer_times/screens/sky_painting.dart';
 import 'package:prayer_times/screens/top_tabs.dart';
@@ -44,7 +47,8 @@ Future<ResolvedTimes> Function(Place?, DateTime) showing(
   Timetable timetable, {
   Place? place = london,
 }) =>
-    (chosen, _) async => (timetable: timetable, place: chosen ?? place);
+    (chosen, _) async =>
+        (timetable: timetable, place: chosen ?? place, at: london.point);
 
 /// Shows the home screen. [loadTimes] stands in for the internet and the
 /// phone's location; by default it shows London's sample timetable.
@@ -57,11 +61,14 @@ Future<void> pumpHome(
   PrayerAlerts alerts = PrayerAlerts.on,
   FakeNotifications? notifications,
   Future<void> Function(String json) publishWidgets = noWidgets,
+  Stream<CompassReading> Function(GeoPoint at) compass = noCompass,
+  Future<void> Function() buzz = noBuzz,
   DisplaySettings? display,
   CalculationSettings? calculation,
   AlertSettings? alertSettings,
   bool phoneIs24Hour = true,
   DateTime? now,
+  DateTime Function()? clock, // for a time that moves on during the test
   Locale locale = const Locale('en'),
   ThemeData? theme,
   // A tall, phone-like screen, so the whole page is built without scrolling.
@@ -93,10 +100,12 @@ Future<void> pumpHome(
           alerts: ValueNotifier(alerts),
           notifications: notifications ?? FakeNotifications(),
           publishWidgets: publishWidgets,
+          compass: compass,
+          buzz: buzz,
           display: display ?? DisplaySettings(),
           calculation: calculation ?? CalculationSettings(),
           alertSettings: alertSettings ?? AlertSettings(),
-          now: () => now ?? lunchtime,
+          now: clock ?? () => now ?? lunchtime,
         ),
       ),
     ),
@@ -155,24 +164,22 @@ void main() {
     );
   });
 
-  group('the two styles', () {
-    testWidgets('on Sky, the tabs and the countdown sit on the colour of the '
-        'sky at the prayer whose time it is', (tester) async {
-      final theme = appTheme(AppColour.sky, Brightness.light, null);
+  group('the styles', () {
+    testWidgets('the open tab takes the colour of the sky at the prayer whose '
+        'time it is', (tester) async {
+      final theme = appTheme(AppColour.valley, Brightness.light);
       await pumpHome(tester, theme: theme); // 12:09: Dhuhr's time
-      final dhuhr = theme.extension<SkyColours>()!.at(Prayer.dhuhr);
 
-      expect(tester.widget<TopTabs>(find.byType(TopTabs)).field, dhuhr);
       expect(
-        tester.widget<NextPrayerCard>(find.byType(NextPrayerCard)).field,
-        dhuhr,
+        tester.widget<TopTabs>(find.byType(TopTabs)).field,
+        theme.extension<SkyColours>()!.at(Prayer.dhuhr),
       );
     });
 
     testWidgets('the other tabs leave the sky behind', (tester) async {
       await pumpHome(
         tester,
-        theme: appTheme(AppColour.sky, Brightness.light, null),
+        theme: appTheme(AppColour.valley, Brightness.light),
       );
 
       await tester.tap(find.byTooltip('Alerts'));
@@ -181,26 +188,11 @@ void main() {
       expect(tester.widget<TopTabs>(find.byType(TopTabs)).field, isNull);
     });
 
-    testWidgets('Warm has no sky: the countdown is a plain card', (
-      tester,
-    ) async {
-      await pumpHome(
-        tester,
-        theme: appTheme(AppColour.warm, Brightness.light, null),
-      );
-
-      expect(tester.widget<TopTabs>(find.byType(TopTabs)).field, isNull);
-      expect(
-        tester.widget<NextPrayerCard>(find.byType(NextPrayerCard)).field,
-        isNull,
-      );
-    });
-
     testWidgets('on Valley, the Times tab sits on the valley painting all '
         'day, with light words', (tester) async {
       await pumpHome(
         tester,
-        theme: appTheme(AppColour.valley, Brightness.light, null),
+        theme: appTheme(AppColour.valley, Brightness.light),
       ); // lunchtime: Dhuhr
       final picture = find.byWidgetPredicate(
         (widget) =>
@@ -230,7 +222,7 @@ void main() {
           '$what under the countdown, clear of the times', (tester) async {
         await pumpHome(
           tester,
-          theme: appTheme(style, Brightness.light, null),
+          theme: appTheme(style, Brightness.light),
           // The front screen of a Galaxy Fold, in logical pixels.
           screen: const Size(411, 960),
           statusBar: 39,
@@ -262,27 +254,12 @@ void main() {
       });
     }
 
-    testWidgets('Plain sky has no painting, at any time: the countdown sits '
-        "on the sky's colour", (tester) async {
-      await pumpHome(
-        tester,
-        theme: appTheme(AppColour.sky, Brightness.light, null),
-        now: DateTime.utc(2026, 10, 25, 5, 30), // after Fajr
-      );
-
-      expect(find.byType(Image), findsNothing);
-      expect(
-        tester.widget<NextPrayerCard>(find.byType(NextPrayerCard)).field,
-        isNotNull,
-      );
-    });
-
     testWidgets('every style lays out the times the same, straight on the '
         'page: only the background and the countdown change', (tester) async {
       for (final colour in AppColour.values) {
         // A fresh app each time: one app would animate from style to style.
         await tester.pumpWidget(const SizedBox());
-        await pumpHome(tester, theme: appTheme(colour, Brightness.light, null));
+        await pumpHome(tester, theme: appTheme(colour, Brightness.light));
 
         expect(find.byType(ScheduleList), findsOneWidget, reason: '$colour');
         expect(
@@ -303,6 +280,122 @@ void main() {
         Prayer.fajr,
         Prayer.sunrise,
       });
+    });
+  });
+
+  group('the Qibla tab', () {
+    /// Where the painting is after pressing the [tab], [wait] later.
+    Future<Rect> paintingAfter(
+      WidgetTester tester,
+      String tab, {
+      Duration wait = const Duration(seconds: 1),
+    }) async {
+      await tester.tap(find.byTooltip(tab));
+      await tester.pump(); // starts to move
+      await tester.pump(wait);
+      return tester.getRect(find.byKey(paintingKey));
+    }
+
+    Future<void> pumpRoad(WidgetTester tester) => pumpHome(
+      tester,
+      theme: appTheme(AppColour.alGhatRoad, Brightness.light),
+      screen: const Size(411, 960),
+      statusBar: 39,
+    );
+
+    testWidgets('pressing it glides the painting up to the sky, and Times '
+        'brings it back', (tester) async {
+      await pumpRoad(tester);
+      await tester.pump(); // measured and drawn in its place
+      final before = tester.getRect(find.byKey(paintingKey));
+
+      final halfway = await paintingAfter(
+        tester,
+        'Qibla',
+        wait: const Duration(milliseconds: 450),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      final after = tester.getRect(find.byKey(paintingKey));
+      final back = await paintingAfter(tester, 'Times');
+
+      expect(after.width, closeTo(before.width, 0.001));
+      expect(after.height, closeTo(before.height, 0.001));
+      expect(after.top, greaterThan(before.top + 200));
+      expect(halfway.top, inExclusiveRange(before.top + 20, after.top - 20));
+      expect(back, before);
+    });
+
+    testWidgets('its ring stays clear of the ridge, and its words on the '
+        'screen', (tester) async {
+      await pumpRoad(tester);
+      final picture = await paintingAfter(tester, 'Qibla');
+      final ridge =
+          picture.top + alGhatRoadPainting.subjectTop * picture.height;
+
+      expect(tester.getRect(find.byType(QiblaRing)).bottom, lessThan(ridge));
+      expect(tester.getRect(find.text('London')).top, greaterThan(ridge));
+      expect(
+        tester.getRect(find.textContaining('km to Makkah')).bottom,
+        lessThan(960),
+      );
+    });
+
+    testWidgets('with animations off, the painting is simply there', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pumpRoad(tester);
+      await tester.tap(find.byTooltip('Qibla'));
+      await tester.pump();
+      await tester.pump();
+      final start = tester.getRect(find.byKey(paintingKey));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(tester.getRect(find.byKey(paintingKey)), start);
+    });
+
+    testWidgets('reads the compass at the chosen place, only while open', (
+      tester,
+    ) async {
+      final asked = <GeoPoint>[];
+      final compass = StreamController<CompassReading>.broadcast();
+      addTearDown(compass.close);
+      await pumpHome(
+        tester,
+        place: ValueNotifier(eastLondonMosque),
+        loadTimes: (chosen, _) async =>
+            (timetable: sampleTimetable(), place: chosen, at: chosen!.point),
+        compass: (at) {
+          asked.add(at);
+          return compass.stream;
+        },
+      );
+      expect(compass.hasListener, isFalse);
+
+      await tester.tap(find.byTooltip('Qibla'));
+      await tester.pump();
+      expect(compass.hasListener, isTrue);
+      expect(asked, [eastLondonMosque.point]);
+
+      await tester.tap(find.byTooltip('Alerts'));
+      await tester.pump();
+      expect(compass.hasListener, isFalse);
+    });
+
+    testWidgets('without a location, asks for a place', (tester) async {
+      await pumpHome(
+        tester,
+        loadTimes: (_, _) async => throw const LocationUnavailable(),
+      );
+      await tester.tap(find.byTooltip('Qibla'));
+      await tester.pump();
+
+      expect(find.byType(QiblaTab), findsNothing);
+      expect(find.text('Choose a place'), findsOneWidget);
     });
   });
 
@@ -445,7 +538,7 @@ void main() {
         locale: const Locale('ar'),
         phoneIs24Hour: false,
         display: DisplaySettings()..hiddenExtras.value = {},
-        theme: appTheme(style, Brightness.dark, null),
+        theme: appTheme(style, Brightness.dark),
       );
       tester.view.physicalSize = const Size(320, 1600); // a small phone
       await tester.pump();
@@ -668,6 +761,34 @@ void main() {
     expect(published, hasLength(2));
   });
 
+  testWidgets('loads the times again when it comes back in a new month: '
+      'December brings the next year too', (tester) async {
+    var now = DateTime.utc(2026, 11, 30, 12);
+    final loadedAt = <DateTime>[];
+    await pumpHome(
+      tester,
+      clock: () => now,
+      loadTimes: (chosen, at) {
+        loadedAt.add(at);
+        return showing(sampleTimetable())(chosen, at);
+      },
+    );
+    Future<void> comeBack() async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await comeBack();
+    expect(loadedAt, hasLength(1)); // the same month: nothing new
+
+    now = DateTime.utc(2026, 12, 1, 12);
+    await comeBack();
+    await comeBack();
+    expect(loadedAt, hasLength(2)); // once for the new month
+  });
+
   testWidgets('says "Your location" for times calculated for my spot', (
     tester,
   ) async {
@@ -781,9 +902,14 @@ void main() {
       second.complete((
         timetable: adjustTimetable(sampleTimetable(), const {Prayer.fajr: 2}),
         place: london,
+        at: london.point,
       ));
       await tester.pump();
-      first.complete((timetable: sampleTimetable(), place: london));
+      first.complete((
+        timetable: sampleTimetable(),
+        place: london,
+        at: london.point,
+      ));
       await tester.pump();
 
       expect(inTable('05:06'), findsOneWidget);

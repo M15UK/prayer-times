@@ -55,18 +55,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noPlacesFound => 'لا توجد أماكن مطابقة';
 
   @override
-  String get choosePlace => 'اختر مكانًا';
+  String get choosePlace => 'اختر مكانا';
 
   @override
   String get locationUnavailable =>
-      'تعذّر تحديد موقعك. اسمح بالوصول إلى الموقع، أو اختر مكانًا.';
+      'تعذر تحديد موقعك. اسمح بالوصول إلى الموقع، أو اختر مكانا.';
 
   @override
   String get calculationUnavailable =>
-      'لا يمكن حساب مواقيت الصلاة لمكانك بهذه الإعدادات (مثل المناطق القريبة جدًا من القطبين، أو إذا وقع العشاء بعد منتصف الليل). يُرجى اختيار مكان، أو تغيير حساب أوقات الصلاة في الإعدادات.';
+      'لا يمكن حساب مواقيت الصلاة لمكانك بهذه الإعدادات (مثل المناطق القريبة جدا من القطبين، أو إذا وقع العشاء بعد منتصف الليل). يرجى اختيار مكان، أو تغيير حساب أوقات الصلاة في الإعدادات.';
 
   @override
-  String get loadingTimes => 'جارٍ تحميل مواقيت الصلاة';
+  String get loadingTimes => 'جار تحميل مواقيت الصلاة';
 
   @override
   String get hanafiNotPublished => 'هذا الجدول ينشر وقت العصر عند الجمهور فقط.';
@@ -139,7 +139,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'turkishCalendar': 'التقويم التركي التقليدي',
       'turkiye': 'الشؤون الدينية التركية',
       'ummAlQura': 'أم القرى',
-      'custom': 'مخصّصة',
+      'custom': 'مخصصة',
       'other': '',
     });
     return '$_temp0';
@@ -147,7 +147,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String adjustedFrom(String changes, String source) {
-    return 'معدّلة: $changes عن $source';
+    return 'معدلة: $changes عن $source';
   }
 
   @override
@@ -159,11 +159,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listSeparator => '، ';
 
   @override
-  String get adjustedMark => 'معدّلة';
+  String get adjustedMark => 'معدلة';
 
   @override
   String get timesOutOfOrder =>
-      'تعديل الدقائق جعل أوقات الصلاة غير مرتّبة. يُرجى تغييره.';
+      'تعديل الدقائق جعل أوقات الصلاة غير مرتبة. يرجى تغييره.';
 
   @override
   String hijriDate(int day, String month, int year) {
@@ -198,7 +198,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loadFailed =>
-      'تعذّر تحميل مواقيت الصلاة. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+      'تعذر تحميل مواقيت الصلاة. تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
 
   @override
   String get retry => 'حاول مرة أخرى';
@@ -208,7 +208,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exactAlarmExplain =>
-      'لتنبيهك عند دخول وقت كل صلاة تماماً، يطلب أندرويد أن تسمح لهذا التطبيق بـ«المنبّهات والتذكيرات». بدون ذلك قد تتأخر التنبيهات.';
+      'لتنبيهك عند دخول وقت كل صلاة تماما، يطلب أندرويد أن تسمح لهذا التطبيق بـ«المنبهات والتذكيرات». بدون ذلك قد تتأخر التنبيهات.';
 
   @override
   String get continueLabel => 'متابعة';
@@ -272,9 +272,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get colour => 'النمط';
 
   @override
-  String get colourSky => 'السماء';
-
-  @override
   String get colourValley => 'الوادي';
 
   @override
@@ -285,12 +282,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get colourAlGhatRoad => 'طلعة الغاط';
-
-  @override
-  String get colourWarm => 'دافئ';
-
-  @override
-  String get colourWallpaper => 'ألوان الخلفية';
 
   @override
   String get timeFormat => 'صيغة الوقت';
@@ -330,7 +321,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get limitedBySeason => 'مع حدود موسمية';
 
   @override
-  String get customAngles => 'زوايا مخصّصة';
+  String get customAngles => 'زوايا مخصصة';
 
   @override
   String get byAngle => 'زاوية';
@@ -348,7 +339,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get middleOfTheNight => 'منتصف الليل';
 
   @override
-  String get seventhOfTheNight => 'سُبع الليل';
+  String get seventhOfTheNight => 'سبع الليل';
 
   @override
   String get twilightAngle => 'زاوية الشفق';
@@ -385,7 +376,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get workedOut => 'محسوبة من هذه الأوقات';
 
   @override
-  String get imsak => 'الإمساك (احتياطًا)';
+  String get imsak => 'الإمساك (احتياطا)';
 
   @override
   String get suhoorEnd => 'نهاية السحور';
@@ -467,8 +458,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dndFor => 'مدة عدم الإزعاج';
 
   @override
-  String get dndRefused =>
-      'لم يُسمح بالوصول إلى عدم الإزعاج، لذا يبقى متوقفًا.';
+  String get dndRefused => 'لم يسمح بالوصول إلى عدم الإزعاج، لذا يبقى متوقفا.';
 
   @override
   String get fullScreenAlert => 'تنبيه بملء الشاشة';
@@ -482,6 +472,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tabAlerts => 'التنبيهات';
+
+  @override
+  String get tabQibla => 'القبلة';
+
+  @override
+  String get qiblaTurnRight => 'استدر يمينا';
+
+  @override
+  String get qiblaTurnLeft => 'استدر يسارا';
+
+  @override
+  String get qiblaAhead => 'أمامك';
+
+  @override
+  String get qiblaFromNorth => 'من الشمال';
+
+  @override
+  String qiblaDetails(String degrees, String distance) {
+    return '$degrees° من الشمال، $distance كم إلى مكة';
+  }
+
+  @override
+  String get compassWeak => 'حرك جهازك على شكل الرقم 8';
+
+  @override
+  String get compassDisturbed => 'قد لا تكون البوصلة دقيقة هنا';
+
+  @override
+  String get compassDisturbedAdvice => 'معدن قريب يؤثر عليها';
+
+  @override
+  String get compassMissing => 'لا توجد بوصلة في هذا الجهاز';
+
+  @override
+  String get compassNorth => 'ش';
+
+  @override
+  String get compassEast => 'ق';
+
+  @override
+  String get compassSouth => 'ج';
+
+  @override
+  String get compassWest => 'غ';
 
   @override
   String jamaahAt(String time) {
@@ -509,7 +543,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sources =>
-      'لندن: جدول لندن الموحد لمواقيت الصلاة (مسجد شرق لندن)، بإذن منهم. السعودية: تقويم أم القرى، من مدينة الملك عبدالعزيز للعلوم والتقنية، بإذنها. وفي غيرهما تُحسب الأوقات على هذا الهاتف ويُذكر أنها محسوبة.';
+      'لندن: جدول لندن الموحد لمواقيت الصلاة (مسجد شرق لندن)، بإذن منهم. السعودية: تقويم أم القرى، من مدينة الملك عبدالعزيز للعلوم والتقنية، بإذنها. وفي غيرهما تحسب الأوقات على هذا الهاتف ويذكر أنها محسوبة.';
 
   @override
   String prayerIn(String prayer) {
@@ -517,7 +551,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get privacyUpdated => 'آخر تحديث: 2 ديسمبر 2026';
+  String get privacyUpdated => 'آخر تحديث: 31 ديسمبر 2026';
 
   @override
   String get privacyIntro =>
@@ -528,42 +562,42 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyCollect =>
-      'لا شيء. لا يوجد في التطبيق حساب ولا إعلانات ولا أدوات تحليل ولا تتبّع، ولا يرسل إلينا أي شيء عنك.';
+      'لا شيء. لا يوجد في التطبيق حساب ولا إعلانات ولا أدوات تحليل ولا تتبع، ولا يرسل إلينا أي شيء عنك.';
 
   @override
   String get privacyLocationTitle => 'موقعك';
 
   @override
   String get privacyLocation =>
-      'إذا اخترت «استخدام موقعي» يطلب التطبيق من هاتفك موقعك التقريبي. ويُستخدم على هاتفك فقط، لإيجاد أقرب مدينة أو لحساب أوقات الصلاة، ولا يغادر هاتفك أبدًا. ويمكنك إيقاف الموقع في أي وقت من إعدادات هاتفك واختيار مدينة بدلًا منه.';
+      'إذا اخترت «استخدام موقعي» يطلب التطبيق من هاتفك موقعك التقريبي. ويستخدم على هاتفك فقط، لإيجاد أقرب مدينة أو لحساب أوقات الصلاة واتجاه القبلة، ولا يغادر هاتفك أبدا. ويمكنك إيقاف الموقع في أي وقت من إعدادات هاتفك واختيار مدينة بدلا منه.';
 
   @override
-  String get privacyDeviceTitle => 'ما يُحفظ على هاتفك';
+  String get privacyDeviceTitle => 'ما يحفظ على هاتفك';
 
   @override
   String get privacyDevice =>
-      'تُحفظ إعداداتك والمكان الذي اخترته والجداول التي ينزّلها التطبيق على هاتفك، ليعمل التطبيق دون اتصال. وتُضبط تنبيهات الصلاة على هاتفك أيضًا.';
+      'تحفظ إعداداتك والمكان الذي اخترته والجداول التي ينزلها التطبيق على هاتفك، ليعمل التطبيق دون اتصال. وتضبط تنبيهات الصلاة على هاتفك أيضا.';
 
   @override
   String get privacyInternetTitle => 'استخدام الإنترنت';
 
   @override
   String get privacyInternet =>
-      'لتبقى الجداول محدّثة ينزّل التطبيق ملفات من موقعنا المستضاف على GitHub Pages ‏(m15uk.github.io). ومثل أي موقع، يستلم GitHub عنوان IP الخاص بك واسم الملف المطلوب، وهو يدل على المدينة المختارة. وتنطبق على ذلك سياسة الخصوصية لدى GitHub: docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
+      'لتبقى الجداول محدثة ينزل التطبيق ملفات من موقعنا المستضاف على GitHub Pages ‏(m15uk.github.io). ومثل أي موقع، يستلم GitHub عنوان IP الخاص بك واسم الملف المطلوب، وهو يدل على المدينة المختارة. ومرة في اليوم تقريبا يسأل التطبيق GitHub ‏(api.github.com) هل توجد نسخة أحدث منه، فيستلم GitHub عنوان IP الخاص بك عندها أيضا. وتنطبق على ذلك سياسة الخصوصية لدى GitHub: docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
 
   @override
   String get privacyPermissionsTitle => 'الأذونات';
 
   @override
   String get privacyPermissions =>
-      'الموقع التقريبي، لخيار «استخدام موقعي» فقط. الإشعارات والمنبّهات، لتنبيهات الصلاة في وقتها، وتُضبط من جديد بعد إعادة تشغيل الهاتف. الوصول إلى «عدم الإزعاج» والتنبيه بملء الشاشة، فقط إذا شغّلتهما. والإنترنت، لتنزيل الجداول. ويمكنك رفض أي منها أو سحبه من إعدادات هاتفك.';
+      'الموقع التقريبي، لخيار «استخدام موقعي» فقط. الإشعارات والمنبهات، لتنبيهات الصلاة في وقتها، وتضبط من جديد بعد إعادة تشغيل الهاتف. الوصول إلى «عدم الإزعاج» والتنبيه بملء الشاشة، فقط إذا شغلتهما. والإنترنت، لتنزيل الجداول والبحث عن نسخة أحدث. ويمكنك رفض أي منها أو سحبه من إعدادات هاتفك.';
 
   @override
   String get privacySharingTitle => 'المشاركة';
 
   @override
   String get privacySharing =>
-      'لا نبيع أي معلومات ولا نؤجّرها ولا نشاركها. ولا يحتوي التطبيق على أي شيفرة للإعلانات أو التحليل.';
+      'لا نبيع أي معلومات ولا نؤجرها ولا نشاركها. ولا يحتوي التطبيق على أي شيفرة للإعلانات أو التحليل.';
 
   @override
   String get privacyChildrenTitle => 'الأطفال';
@@ -577,19 +611,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyDelete =>
-      'امسح بيانات التطبيق أو احذفه، فيُحذف كل ما حفظه على هاتفك.';
+      'امسح بيانات التطبيق أو احذفه، فيحذف كل ما حفظه على هاتفك.';
 
   @override
   String get privacyChangesTitle => 'التغييرات على هذه السياسة';
 
   @override
   String get privacyChanges =>
-      'إذا تغيّرت هذه السياسة فستظهر النسخة الجديدة هنا بتاريخ جديد.';
+      'إذا تغيرت هذه السياسة فستظهر النسخة الجديدة هنا بتاريخ جديد.';
 
   @override
   String get privacyContactTitle => 'التواصل';
 
   @override
   String get privacyContact =>
-      'لأي سؤال عن هذه السياسة افتح بلاغًا على github.com/M15UK/prayer-times/issues';
+      'لأي سؤال عن هذه السياسة افتح بلاغا على github.com/M15UK/prayer-times/issues';
+
+  @override
+  String get updateAvailable => 'تحديث جديد';
+
+  @override
+  String get updateNow => 'تحديث';
+
+  @override
+  String get updateLater => 'لاحقا';
 }

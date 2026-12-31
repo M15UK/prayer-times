@@ -28,8 +28,11 @@ Future<void> pumpApp(
 
   await tester.pumpWidget(
     PrayerTimesApp(
-      loadTimes: (chosen, _) async =>
-          (timetable: sampleTimetable(), place: chosen ?? london),
+      loadTimes: (chosen, _) async => (
+        timetable: sampleTimetable(),
+        place: chosen ?? london,
+        at: london.point,
+      ),
       place: ValueNotifier(london),
       places: samplePlaces,
       display: display ?? DisplaySettings(),

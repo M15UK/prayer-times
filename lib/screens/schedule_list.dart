@@ -258,7 +258,10 @@ _StyleSet _stylesOf(BuildContext context) {
   final colours = theme.colorScheme;
   // Every time, the prayers' and the jama'ah alike, in one size and weight;
   // only a passed prayer's are lighter in colour.
-  final time = withWeight(theme.textTheme.titleMedium, FontWeight.w500);
+  final time = withWeight(
+    theme.textTheme.titleMedium,
+    FontWeight.w500,
+  )?.copyWith(fontFeatures: evenDigits);
   return (
     regular: withWeight(theme.textTheme.titleMedium, FontWeight.w400),
     bold: withWeight(theme.textTheme.titleMedium, FontWeight.w600),
@@ -296,9 +299,9 @@ class TimeRange extends StatelessWidget {
 }
 
 /// One time, lined up with the others in its column: the hours end, the
-/// colon sits and the minutes start at the same place in every row, however
-/// wide the digits are (Arabic digits differ a lot), with AM or PM beside
-/// them. [label] is the whole time, also read out.
+/// colon sits and the minutes start at the same place in every row, and with
+/// [evenDigits] every digit sits under the one above, with AM or PM close
+/// beside them. [label] is the whole time, also read out.
 class AlignedTime extends StatelessWidget {
   const AlignedTime({
     super.key,
@@ -316,48 +319,48 @@ class AlignedTime extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = DefaultTextStyle.of(context).style.merge(style);
-    Widget slot(double width, String piece, Alignment side, TextStyle look) =>
-        SizedBox(
-          width: width,
-          child: Align(
-            alignment: side,
-            child: Text(piece, style: look, maxLines: 1, softWrap: false),
-          ),
-        );
-    // The clock reads left to right in Arabic too: hours, colon, minutes.
-    final digits = [
-      slot(slots.hours, parts.hours, Alignment.centerRight, base),
-      slot(slots.colon, ':', Alignment.center, base),
-      slot(slots.minutes, parts.minutes, Alignment.centerLeft, base),
-    ];
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final marker = [
-      if (slots.marker > 0) ...[
-        const SizedBox(width: _markerGap),
-        // Beside the digits: after them in English, before them in Arabic.
-        slot(
-          slots.marker,
-          parts.marker,
-          rtl ? Alignment.centerRight : Alignment.centerLeft,
-          base.merge(clockMarkerStyle(base)),
-        ),
-      ],
-    ];
+    final faint = base.merge(clockMarkerStyle(base));
+    // Pieces side by side, against one [side] of their room.
+    Widget slot(double width, Alignment side, List<Widget> pieces) => SizedBox(
+      width: width,
+      child: Align(alignment: side, child: _besides(pieces)),
+    );
+    Widget piece(String text, [TextStyle? look]) =>
+        Text(text, style: look ?? base, maxLines: 1, softWrap: false);
+    // In Arabic, ص and م stand before the hours, and close to them: they
+    // move in when the hour has one digit. AM and PM stand after the minutes,
+    // which always have two.
+    final before = Directionality.of(context) == TextDirection.rtl;
+    final hasMarker = slots.marker > 0;
+    final markerRoom = hasMarker ? _markerGap + slots.marker : 0.0;
+    const gap = SizedBox(width: _markerGap);
     return Semantics(
       label: label,
       excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        textDirection: TextDirection.ltr,
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: rtl
-            ? [...marker.reversed, ...digits]
-            : [...digits, ...marker],
-      ),
+      // The clock reads left to right in Arabic too: hours, colon, minutes.
+      child: _besides([
+        slot(slots.hours + (before ? markerRoom : 0), Alignment.centerRight, [
+          if (before && hasMarker) ...[piece(parts.marker, faint), gap],
+          piece(parts.hours),
+        ]),
+        slot(slots.colon, Alignment.center, [piece(':')]),
+        slot(slots.minutes + (before ? 0 : markerRoom), Alignment.centerLeft, [
+          piece(parts.minutes),
+          if (!before && hasMarker) ...[gap, piece(parts.marker, faint)],
+        ]),
+      ]),
     );
   }
 }
+
+/// [pieces] in a row from left to right, on one line of writing.
+Widget _besides(List<Widget> pieces) => Row(
+  mainAxisSize: MainAxisSize.min,
+  textDirection: TextDirection.ltr,
+  crossAxisAlignment: CrossAxisAlignment.baseline,
+  textBaseline: TextBaseline.alphabetic,
+  children: pieces,
+);
 
 /// [row]'s times as one line: "6:00 AM–7:42 AM", or its one time.
 String _timesOf(AppLocalizations text, _Row row) => switch (row.end) {

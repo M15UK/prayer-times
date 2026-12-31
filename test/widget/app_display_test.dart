@@ -24,27 +24,17 @@ void main() {
     expect(homeTheme(tester).brightness, Brightness.dark);
   });
 
-  testWidgets('starts in Sky', (tester) async {
+  testWidgets('starts in Valley', (tester) async {
     await pumpApp(tester, phoneLanguage: 'en');
 
-    expect(homeTheme(tester).extension<SkyColours>(), isNotNull);
+    expect(homeTheme(tester).extension<SkyColours>()?.painting, valleyPainting);
   });
 
-  testWidgets('dresses the whole app in Warm when chosen', (tester) async {
-    final display = DisplaySettings()..colour.value = AppColour.warm;
+  testWidgets('dresses the whole app in the chosen style', (tester) async {
+    final display = DisplaySettings()..colour.value = AppColour.riyadh;
 
     await pumpApp(tester, phoneLanguage: 'en', display: display);
 
-    expect(homeTheme(tester).extension<SkyColours>(), isNull);
-    expect(homeTheme(tester).colorScheme.primary, const Color(0xFF0F7A62));
-  });
-
-  testWidgets('looks like Warm for wallpaper colours where the phone gives '
-      'none', (tester) async {
-    final display = DisplaySettings()..colour.value = AppColour.wallpaper;
-
-    await pumpApp(tester, phoneLanguage: 'en', display: display);
-
-    expect(homeTheme(tester).colorScheme.primary, const Color(0xFF0F7A62));
+    expect(homeTheme(tester).extension<SkyColours>()?.painting, riyadhPainting);
   });
 }

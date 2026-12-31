@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,6 +17,7 @@ void main() {
     double top = 24,
     double textScale = 1,
     PaintingMarks? marks,
+    double lookUp = 0,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -25,7 +29,11 @@ void main() {
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(textScale)),
-            child: SkyPainting(painting: painting, marks: marks),
+            child: SkyPainting(
+              painting: painting,
+              marks: marks,
+              lookUp: lookUp,
+            ),
           ),
         ),
       ),
@@ -107,6 +115,28 @@ void main() {
     expect(palaces, lessThan(marks.timesTop));
   });
 
+  testWidgets('Al Ghat road leaves as much sky under the countdown on a tall '
+      'phone as the other desert paintings do', (tester) async {
+    // As measured on the user's phone, in Arabic.
+    const marks = (countdownFoot: 227.0, timesTop: 412.0);
+    final ridges = [
+      for (final painting in [alGhatPainting, alGhatRoadPainting])
+        subjectOf(
+          painting,
+          await paintedOn(
+            tester,
+            painting,
+            const Size(411, 960),
+            top: 39,
+            marks: marks,
+          ),
+        ).$1,
+    ];
+
+    expect(ridges.last, closeTo(ridges.first, 1));
+    expect(ridges.last - marks.countdownFoot, greaterThan(45));
+  });
+
   for (final (name, painting) in [
     ('Riyadh', riyadhPainting),
     ('Al Ghat road', alGhatRoadPainting),
@@ -149,6 +179,81 @@ void main() {
 
     expect(ground.computeLuminance(), greaterThan(0.01));
     expect(1.05 / (ground.computeLuminance() + 0.05), greaterThan(7));
+  });
+
+  const paintings = [
+    valleyPainting,
+    riyadhPainting,
+    alGhatPainting,
+    alGhatRoadPainting,
+  ];
+
+  for (final (name, size) in [
+    ('a tall phone (your front screen)', const Size(411, 960)),
+    ('a very tall phone', const Size(360, 1080)),
+    ('a small phone', const Size(360, 640)),
+    ('your phone unfolded', const Size(750, 832)),
+    ('a phone turned sideways', const Size(800, 360)),
+  ]) {
+    testWidgets('looking up on $name, painted sky fills all the room above '
+        'each painting', (tester) async {
+      for (final painting in paintings) {
+        final picture = await paintedOn(tester, painting, size, lookUp: 1);
+        final sky = tester.getRect(find.byKey(skyAboveKey));
+
+        // Up to the top of the screen, from the painting's own top edge.
+        if (picture.top > 0) expect(sky.top, lessThanOrEqualTo(0));
+        expect(sky.bottom, inInclusiveRange(picture.top, picture.top + 1));
+        // As wide as the painting, so the two join up.
+        expect((sky.left, sky.right), (picture.left, picture.right));
+      }
+    });
+  }
+
+  testWidgets('the sky above waits over the Times tab, out of sight, so it '
+      'never pops in as the painting glides', (tester) async {
+    for (final painting in paintings) {
+      await paintedOn(tester, painting, const Size(411, 960), top: 39);
+
+      expect(
+        tester.getRect(find.byKey(skyAboveKey)).bottom,
+        lessThanOrEqualTo(1),
+      );
+    }
+  });
+
+  testWidgets("each sky's foot has the colours of its painting's top, so no "
+      'edge shows between them', (tester) async {
+    const rows = 12;
+
+    /// The mean red, green and blue of [rows] rows of the picture [file], its
+    /// first ones or its last.
+    Future<List<double>> edgeOf(String file, {required bool last}) async {
+      final codec = await ui.instantiateImageCodec(
+        File(file).readAsBytesSync(),
+      );
+      final image = (await codec.getNextFrame()).image;
+      final bytes = (await image.toByteData())!.buffer.asUint8List();
+      final length = rows * image.width * 4;
+      final start = last ? bytes.length - length : 0;
+      return [
+        for (var colour = 0; colour < 3; colour++)
+          [for (var i = start + colour; i < start + length; i += 4) bytes[i]]
+                  .reduce((a, b) => a + b) /
+              (rows * image.width),
+      ];
+    }
+
+    await tester.runAsync(() async {
+      for (final painting in paintings) {
+        final foot = await edgeOf(painting.skyAsset, last: true);
+        final top = await edgeOf(painting.asset, last: false);
+
+        for (final (index, colour) in foot.indexed) {
+          expect(colour, closeTo(top[index], 4), reason: painting.asset);
+        }
+      }
+    });
   });
 
   testWidgets('with large text, the town moves down with the bigger '

@@ -244,9 +244,7 @@ class _FullScreenAlertState extends State<_FullScreenAlert>
                                       fontWeight: FontWeight.w200,
                                       height: 1.1,
                                       color: white,
-                                      fontFeatures: [
-                                        FontFeature.tabularFigures(),
-                                      ],
+                                      fontFeatures: naturalDigits,
                                     ),
                                   ),
                                 ),

@@ -11,6 +11,7 @@ import 'package:prayer_times/data/alert_scheduler.dart';
 import 'package:prayer_times/data/alert_settings.dart';
 import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
+import 'package:prayer_times/data/compass.dart';
 import 'package:prayer_times/data/display_settings.dart';
 import 'package:prayer_times/data/dnd_plan.dart';
 import 'package:prayer_times/data/phone_notifications.dart';
@@ -27,13 +28,15 @@ import 'package:prayer_times/screens/app_theme.dart';
 import 'package:prayer_times/screens/calculation_screen.dart';
 import 'package:prayer_times/screens/place_screen.dart';
 import 'package:prayer_times/screens/alerts_screen.dart';
+import 'package:prayer_times/screens/qibla_tab.dart';
 import 'package:prayer_times/screens/settings_screen.dart';
 import 'package:prayer_times/screens/sky_painting.dart';
 import 'package:prayer_times/screens/times_shown_sheet.dart';
 import 'package:prayer_times/screens/times_tab.dart';
 import 'package:prayer_times/screens/top_tabs.dart';
 
-/// The app's main screen: three tabs at the top (Times, Alerts, Settings).
+/// The app's main screen: four tabs at the top (Times, Qibla, Alerts,
+/// Settings).
 /// It loads today's times for the chosen place and keeps the alerts and
 /// home-screen widgets in step with them.
 class HomeScreen extends StatefulWidget {
@@ -52,6 +55,8 @@ class HomeScreen extends StatefulWidget {
     this.publishWidgets = noWidgets,
     this.replaceDnd = noDnd,
     this.share = noShare,
+    this.compass = noCompass,
+    this.buzz = noBuzz,
     this.isFirstLaunch = false,
     this.now = DateTime.now,
   });
@@ -90,6 +95,10 @@ class HomeScreen extends StatefulWidget {
   /// Opens the phone's share sheet with a message.
   final Future<void> Function(String text) share;
 
+  /// The phone's compass at a place, and one short buzz, for the Qibla tab.
+  final Stream<CompassReading> Function(GeoPoint at) compass;
+  final Future<void> Function() buzz;
+
   /// True on the app's very first run: if there's no location then, the
   /// place list opens by itself.
   final bool isFirstLaunch;
@@ -102,9 +111,11 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
-  // shortcut: loads once; if the app stays open across midnight on
-  // 31 December, "Try again" loads the new year. Fix when adding refresh.
   late Future<ResolvedTimes> _times;
+
+  /// The month [_times] were loaded in: December's load brings the next year
+  /// too, so an app left open since November must load again.
+  late int _loadedIn;
 
   /// Redraws the screen every second, for the countdown.
   late final Timer _ticker;
@@ -129,14 +140,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final _countdown = GlobalKey();
   final _timesTop = GlobalKey();
 
-  /// The open tab: Times, Alerts or Settings.
-  var _tab = 0;
+  /// The open tab, by its place in the row.
+  var _tab = _timesTab;
+  static const _timesTab = 0;
+  static const _qiblaTab = 1;
 
   /// Starts loading. Times that load go on to the alerts. The screen shows
   /// any error; it is also logged, so an unexpected one is never invisible
   /// (and never counts as "unhandled" in the moment before the screen
   /// listens).
   Future<ResolvedTimes> _load() {
+    _loadedIn = widget.now().month;
     _shown.value = null; // until the new times arrive
     final times = widget.loadTimes(widget.place.value, widget.now());
     unawaited(
@@ -174,6 +188,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
+    if (widget.now().month != _loadedIn) return _reload();
     _scheduler.replan();
     _widgets.republish();
   }
@@ -293,8 +308,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     };
   }
 
-  /// What to show while loading, with times, or with a message instead.
-  Widget _content(BuildContext context, AsyncSnapshot<ResolvedTimes> loaded) {
+  /// What a tab that needs the times shows: [tab] once they have loaded, and
+  /// until then a sign of loading, or a message instead.
+  Widget _once(
+    AsyncSnapshot<ResolvedTimes> loaded,
+    Widget Function(ResolvedTimes times) tab,
+  ) {
     final text = AppLocalizations.of(context);
     return switch (loaded) {
       AsyncSnapshot(connectionState: ConnectionState.waiting) => Center(
@@ -303,25 +322,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               text.loadingTimes, // finding a location can take a while
         ),
       ),
-      // Redraws whenever the Asr, time format or shown times change (and
-      // every second).
-      AsyncSnapshot(:final data?) => ListenableBuilder(
-        listenable: _timesLook,
-        builder: (context, _) => TimesTab(
-          times: data,
-          automatic: widget.place.value == null,
-          now: widget.now(),
-          asr: widget.asrMethod.value,
-          is24Hour: _is24Hour(context),
-          hidden: widget.display.hiddenTimes.value,
-          hiddenExtras: widget.display.hiddenExtras.value,
-          onRetry: _reload,
-          onChangePlace: _openPlaces,
-          onChooseTimes: () => showTimesShownSheet(context, widget.display),
-          countdownKey: _countdown,
-          timesKey: _timesTop,
-        ),
-      ),
+      AsyncSnapshot(:final data?) => tab(data),
       AsyncSnapshot(error: LocationUnavailable()) => TimesNotice(
         message: text.locationUnavailable,
         action: text.choosePlace,
@@ -347,6 +348,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
     };
   }
+
+  /// Redraws whenever the Asr, time format or shown times change (and every
+  /// second).
+  Widget _timesPage(ResolvedTimes times) => ListenableBuilder(
+    listenable: _timesLook,
+    builder: (context, _) => TimesTab(
+      times: times,
+      automatic: widget.place.value == null,
+      now: widget.now(),
+      asr: widget.asrMethod.value,
+      is24Hour: _is24Hour(context),
+      hidden: widget.display.hiddenTimes.value,
+      hiddenExtras: widget.display.hiddenExtras.value,
+      onRetry: _reload,
+      onChangePlace: _openPlaces,
+      onChooseTimes: () => showTimesShownSheet(context, widget.display),
+      countdownKey: _countdown,
+      timesKey: _timesTop,
+    ),
+  );
 
   /// Reads where the countdown ends and the times begin, as if the Times
   /// tab were not scrolled, for the painting behind them.
@@ -382,9 +403,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   /// Sky for the times on screen right now: this part of the day's colour,
-  /// and the style's painting, if it has one. Null in the other styles, while
-  /// loading, or when the timetable lacks today.
-  ({Color field, Painting? picture})? _sky(BuildContext context) {
+  /// and the style's painting. Null while loading, or when the timetable
+  /// lacks today.
+  ({Color field, Painting picture})? _sky(BuildContext context) {
     final sky = Theme.of(context).extension<SkyColours>();
     final timetable = _shown.value;
     if (sky == null || timetable == null) return null;
@@ -399,13 +420,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    // On Sky's Times tab the sky runs up behind the tabs and the status bar.
+    // On the Times and Qibla tabs, the painting runs up behind the tabs and
+    // the status bar.
     return ListenableBuilder(
       // The sky takes its colour as soon as the times arrive, not at the
       // next tick.
       listenable: _shown,
       builder: (context, _) {
-        final sky = _tab == 0 ? _sky(context) : null;
+        final onQibla = _tab == _qiblaTab;
+        final sky = _tab == _timesTab || onQibla ? _sky(context) : null;
         final field = sky?.field;
         final picture = sky?.picture;
         // Measured once drawn, and again as the countdown ticks.
@@ -429,8 +452,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     child: RepaintBoundary(
                       child: ValueListenableBuilder(
                         valueListenable: _marks,
-                        builder: (context, marks, _) =>
-                            SkyPainting(painting: picture, marks: marks),
+                        // Opening the Qibla tab looks up at the sky; the
+                        // Times tab comes back down.
+                        builder: (context, marks, _) => TweenAnimationBuilder(
+                          tween: Tween<double>(begin: 0, end: onQibla ? 1 : 0),
+                          duration: skyGlide(context),
+                          curve: Curves.easeInOutCubic,
+                          builder: (context, lookUp, _) => SkyPainting(
+                            painting: picture,
+                            marks: marks,
+                            lookUp: lookUp,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -438,19 +471,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   children: [
                     AnimatedContainer(
                       duration: skyFade(context),
-                      // On the Times tab, the countdown's band runs up behind
-                      // the tabs in every style (or the painting shows through).
+                      // On the Times and Qibla tabs the painting shows through.
                       color: picture != null
                           ? Colors.transparent
-                          : field ??
-                                (_tab == 0
-                                    ? theme.colorScheme.surfaceContainerLow
-                                    : theme.colorScheme.surface),
+                          : _tab == _timesTab
+                          ? theme.colorScheme.surfaceContainerLow
+                          : theme.colorScheme.surface,
                       child: SafeArea(
                         bottom: false,
                         child: TopTabs(
                           tabs: [
                             (icon: Icons.schedule, name: text.tabTimes),
+                            (icon: Icons.explore_outlined, name: text.tabQibla),
                             (
                               icon: Icons.notifications_none,
                               name: text.tabAlerts,
@@ -469,31 +501,50 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     Expanded(
                       child: SafeArea(
                         top: false,
-                        child: IndexedStack(
-                          index: _tab,
-                          children: [
-                            FutureBuilder(future: _times, builder: _content),
-                            AlertsScreen(
-                              settings: widget.alertSettings,
-                              alerts: widget.alerts,
-                              notifications: widget.notifications,
-                              times: _todayStarts(),
-                              is24Hour: _is24Hour(context),
-                            ),
-                            SettingsScreen(
-                              language: widget.language,
-                              asrMethod: widget.asrMethod,
-                              display: widget.display,
-                              calculation: widget.calculation,
-                              onChangePlace: _openPlaces,
-                              // shortcut: Android only until the iOS polish step.
-                              onShare:
-                                  defaultTargetPlatform ==
-                                      TargetPlatform.android
-                                  ? () => widget.share(text.shareMessage)
-                                  : null,
-                            ),
-                          ],
+                        child: FutureBuilder(
+                          future: _times,
+                          builder: (context, loaded) => IndexedStack(
+                            index: _tab,
+                            children: [
+                              _once(loaded, _timesPage),
+                              // Only while open, so the compass rests otherwise.
+                              if (onQibla)
+                                _once(
+                                  loaded,
+                                  (times) => QiblaTab(
+                                    at: times.at,
+                                    place:
+                                        times.place?.nameFor(text.localeName) ??
+                                        text.yourLocation,
+                                    compass: widget.compass,
+                                    buzz: widget.buzz,
+                                    onSky: field != null,
+                                  ),
+                                )
+                              else
+                                const SizedBox.shrink(),
+                              AlertsScreen(
+                                settings: widget.alertSettings,
+                                alerts: widget.alerts,
+                                notifications: widget.notifications,
+                                times: _todayStarts(),
+                                is24Hour: _is24Hour(context),
+                              ),
+                              SettingsScreen(
+                                language: widget.language,
+                                asrMethod: widget.asrMethod,
+                                display: widget.display,
+                                calculation: widget.calculation,
+                                onChangePlace: _openPlaces,
+                                // shortcut: Android only until the iOS polish step.
+                                onShare:
+                                    defaultTargetPlatform ==
+                                        TargetPlatform.android
+                                    ? () => widget.share(text.shareMessage)
+                                    : null,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -513,3 +564,9 @@ Future<void> noDnd(List<DndWindow> windows) async {}
 
 /// For tests and phones that cannot share: does nothing.
 Future<void> noShare(String text) async {}
+
+/// For tests: a compass that never answers.
+Stream<CompassReading> noCompass(GeoPoint at) => const Stream.empty();
+
+/// For tests: does nothing.
+Future<void> noBuzz() async {}

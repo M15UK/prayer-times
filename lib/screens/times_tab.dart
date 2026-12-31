@@ -71,11 +71,6 @@ class TimesTab extends StatelessWidget {
     final extras = dayExtras(timetable, today);
     final smallText = Theme.of(context).textTheme.bodySmall;
     final current = prayerAt(timetable, today, now, asr: asr);
-    // Sky's colour for this part of the day; null in the other styles.
-    final sky = Theme.of(context).extension<SkyColours>();
-    final field = sky?.at(current);
-    // The style's painting, all day; null for Plain sky and the others.
-    final picture = sky?.painting;
     final list = Column(
       children: [
         _PlaceCard(
@@ -114,7 +109,6 @@ class TimesTab extends StatelessWidget {
     final view = ListView(
       padding: const EdgeInsets.only(bottom: 16),
       children: [
-        // Edge to edge in every style, under the tabs' band.
         NextPrayerCard(
           now: now,
           next: switch (next) {
@@ -124,20 +118,17 @@ class TimesTab extends StatelessWidget {
             ),
             null => null,
           },
-          field: field,
-          onPicture: picture != null,
           countdownKey: countdownKey,
         ),
         Padding(
-          // On Sky's painting the list sits a little lower, so the town
-          // shows between the countdown and the times.
-          padding: EdgeInsets.fromLTRB(16, picture == null ? 8 : 96, 16, 0),
+          // A little lower, so the painting's town shows between the
+          // countdown and the times.
+          padding: const EdgeInsets.fromLTRB(16, 96, 16, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // The same in every style, straight on the page: only the
-              // background and the countdown above change. Space, not lines,
-              // between the rows.
+              // Straight on the page, with space, not lines, between the
+              // rows.
               list,
               // Hanafi chosen, but this source only publishes the standard
               // Asr.
@@ -157,9 +148,8 @@ class TimesTab extends StatelessWidget {
         ),
       ],
     );
-    if (picture == null) return view;
     // On the painting's dark hillside, the words are light, as in dark mode.
-    final dark = appTheme(AppColour.sky, Brightness.dark, null);
+    final dark = appTheme(AppColour.valley, Brightness.dark);
     return Theme(
       data: MediaQuery.boldTextOf(context) ? withBoldText(dark) : dark,
       child: view,

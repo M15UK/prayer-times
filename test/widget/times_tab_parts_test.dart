@@ -228,83 +228,31 @@ void main() {
       expect(find.byType(Card), findsNothing);
     });
 
-    testWidgets('on Sky, sits edge to edge on the colour of the sky, in '
-        'white', (tester) async {
-      const field = Color(0xFF2F62A0);
+    testWidgets('is white on the painting, and draws nothing over it: no '
+        'card, no band', (tester) async {
       await pumpIn(
         tester,
         NextPrayerCard(
           now: at(14, 30),
           next: (prayer: Prayer.maghrib, start: at(16, 50)),
-          field: field,
         ),
       );
-
-      expect(find.byType(Card), findsNothing);
-      // A real sky: the colour at the top, lighter towards the horizon.
-      final sky = tester
-          .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
-          .map((box) => (box.decoration as BoxDecoration?)?.gradient)
-          .whereType<LinearGradient>()
-          .toList();
-      expect(sky.first.colors.first, field);
-      expect(
-        sky.first.colors.last.computeLuminance(),
-        greaterThan(field.computeLuminance()),
+      Finder inCard(Type type) => find.descendant(
+        of: find.byType(NextPrayerCard),
+        matching: find.byType(type),
       );
-      // Below the horizon, a glow fading into the page.
-      expect(sky.last.colors.last.a, 0);
+
       expect(
         tester.widget<Text>(find.text('Maghrib in')).style?.color,
         Colors.white,
       );
-    });
-
-    testWidgets('on Sky\'s painting, draws nothing over it: no band, no '
-        'line, no glow', (tester) async {
-      await pumpIn(
-        tester,
-        NextPrayerCard(
-          now: at(14, 30),
-          next: (prayer: Prayer.maghrib, start: at(16, 50)),
-          field: const Color(0xFF2F62A0),
-          onPicture: true,
-        ),
-      );
-      final colours = [
-        for (final box in tester.widgetList<Container>(find.byType(Container)))
-          if (box.decoration case BoxDecoration(:final gradient?))
-            ...gradient.colors
-          else
-            ?box.color,
-      ];
-
-      expect(colours.map((colour) => colour.a), everyElement(0));
-    });
-
-    testWidgets('without Sky, the same band in the style\'s quiet card '
-        'colour, with dark words', (tester) async {
-      await pumpIn(
-        tester,
-        NextPrayerCard(
-          now: at(14, 30),
-          next: (prayer: Prayer.maghrib, start: at(16, 50)),
-        ),
-      );
-      final colours = Theme.of(tester.element(find.text('Maghrib in')))
-          .colorScheme;
-      final band = tester
-          .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
-          .map((box) => (box.decoration as BoxDecoration?)?.gradient)
-          .whereType<LinearGradient>()
-          .first;
-
-      expect(find.byType(Card), findsNothing);
-      expect(band.colors, everyElement(colours.surfaceContainerLow));
       expect(
-        tester.widget<Text>(find.text('Maghrib in')).style?.color,
-        colours.onSurfaceVariant,
+        tester.widget<ClockText>(find.byType(ClockText)).style?.color,
+        Colors.white,
       );
+      for (final type in [Card, ColoredBox, DecoratedBox]) {
+        expect(inCard(type), findsNothing);
+      }
     });
 
     testWidgets('keeps the countdown on one line at the largest text size, '
@@ -312,28 +260,25 @@ void main() {
       tester.view.physicalSize = const Size(320, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      for (final field in [null, const Color(0xFF2F62A0)]) {
-        await pumpIn(
-          tester,
-          MediaQuery(
-            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-            child: NextPrayerCard(
-              now: at(4, 30),
-              next: (prayer: Prayer.isha, start: at(18, 17)),
-              field: field,
-            ),
+      await pumpIn(
+        tester,
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: NextPrayerCard(
+            now: at(4, 30),
+            next: (prayer: Prayer.isha, start: at(18, 17)),
           ),
-        );
+        ),
+      );
 
-        expect(
-          find.ancestor(
-            of: find.text('13:47:00'),
-            matching: find.byType(FittedBox),
-          ),
-          findsOneWidget,
-        );
-        expect(tester.takeException(), isNull);
-      }
+      expect(
+        find.ancestor(
+          of: find.text('13:47:00'),
+          matching: find.byType(FittedBox),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('the countdown is well above the largest text size, and a '

@@ -93,7 +93,7 @@ void main() {
 
       expect(
         sourceLine(adjusted, arabic),
-        'معدّلة: الفجر ${signed('+2')} د عن تقويم أم القرى',
+        'معدلة: الفجر ${signed('+2')} د عن تقويم أم القرى',
       );
     });
 

@@ -27,7 +27,7 @@ Official timetables first, calculation last, and the source is always named. The
 
 ## Capabilities and Constraints
 
-* Three tabs today: Times, Alerts, Settings. Qibla and Calendar come later.
+* Four tabs today: Times, Qibla, Alerts, Settings. Calendar comes later.
 * Times tab: a countdown to the next prayer ("Fajr in 4:58:22"), then where the times come from, then today's list with start and end times and jama'ah times where the mosque publishes them, plus optional extra times (midnight, last third and others) the user can show or hide.
 * Sunni methods only. The method is chosen automatically by country; the user can change it, the Asr school (Shafi'i or Hanafi), the high-latitude rule and minute adjustments.
 * Android first, built in Flutter. iOS later.
@@ -39,7 +39,8 @@ Official timetables first, calculation last, and the source is always named. The
 * Source credits keep the exact wording agreed with each source: "Source: London Unified Prayer Timetable (East London Mosque)" and "Source: Umm al-Qura Calendar".
 * The organisations' logos are their trademarks; do not use them without permission.
 * Arabic lettering uses Readex Pro. English uses the phone's own font.
-* Every design keeps: the option to take colours from the phone's wallpaper (Android 12+); light and dark themes designed equally; home-screen widgets that use the same colours as the app; right-to-left Arabic given the same care as English.
+* Every style is a painting behind the Times and Qibla tabs, never a plain colour.
+* Every design keeps: light and dark themes designed equally; home-screen widgets that use the same colours as the app; right-to-left Arabic given the same care as English.
 
 ## Evidence on Hand
 

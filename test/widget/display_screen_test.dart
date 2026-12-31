@@ -40,26 +40,15 @@ void main() {
     expect(display.themeMode.value, ThemeMode.dark);
   });
 
-  testWidgets('chooses a style from a preview of each: Valley, Riyadh, Al '
-      'Ghat, Al Ghat road, Plain sky, Warm or wallpaper colours', (
-    tester,
-  ) async {
+  testWidgets('chooses a style from a preview of each painting: Valley, '
+      'Riyadh, Al Ghat or Al Ghat road', (tester) async {
     final display = await pumpDisplay(tester);
 
     expect(find.text('Style'), findsOneWidget);
-    for (final name in [
-      'Valley',
-      'Riyadh',
-      'Al Ghat',
-      'Al Ghat road',
-      'Plain sky',
-      'Warm',
-      'Wallpaper colours',
-    ]) {
+    for (final name in ['Valley', 'Riyadh', 'Al Ghat', 'Al Ghat road']) {
       expect(find.text(name), findsOneWidget);
     }
-    expect(find.byType(StylePreview), findsNWidgets(7));
-    // The four paintings' previews show them; the others have none.
+    expect(find.byType(StylePreview), findsNWidgets(4));
     expect(
       find.descendant(
         of: find.byType(StylePreview),
@@ -67,18 +56,20 @@ void main() {
       ),
       findsNWidgets(4),
     );
-    expect(find.text('Teal'), findsNothing); // the old colours are gone
-    expect(find.textContaining('Android 12'), findsNothing);
-    await tester.tap(find.text('Plain sky'));
+    // The plain styles are gone.
+    for (final name in ['Plain sky', 'Warm', 'Wallpaper colours']) {
+      expect(find.text(name), findsNothing);
+    }
+    await tester.tap(find.text('Riyadh'));
     await tester.pump();
 
-    expect(display.colour.value, AppColour.sky);
+    expect(display.colour.value, AppColour.riyadh);
     // The chosen one is ticked, not only ringed in colour.
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
-    await tester.tap(find.text('Warm'));
+    await tester.tap(find.text('Al Ghat road'));
     await tester.pump();
 
-    expect(display.colour.value, AppColour.warm);
+    expect(display.colour.value, AppColour.alGhatRoad);
   });
 
   testWidgets('screen readers hear the styles as one choice, with the '
@@ -96,8 +87,8 @@ void main() {
       ),
     );
     expect(
-      tester.getSemantics(find.text('Plain sky')),
-      isSemantics(label: 'Plain sky', isChecked: false),
+      tester.getSemantics(find.text('Riyadh')),
+      isSemantics(label: 'Riyadh', isChecked: false),
     );
     semantics.dispose();
   });

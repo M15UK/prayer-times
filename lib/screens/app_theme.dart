@@ -10,27 +10,12 @@ import 'package:prayer_times/screens/sky_painting.dart';
 /// font lacks are drawn in it.
 const appFont = 'ReadexPro';
 
-/// The app's look for [colour] in [brightness]. [wallpaper] is the phone's
-/// own colour scheme, used for AppColour.wallpaper when the phone gives one
-/// (Android 12+); otherwise that choice looks like Warm. Only the sky styles
-/// (Plain sky and the paintings) carry [SkyColours].
-ThemeData appTheme(
-  AppColour colour,
-  Brightness brightness,
-  ColorScheme? wallpaper,
-) {
+/// The app's look for [colour] in [brightness]: the same calm colours in every
+/// style, with its painting in [SkyColours].
+ThemeData appTheme(AppColour colour, Brightness brightness) {
   final dark = brightness == Brightness.dark;
-  final scheme = switch (colour) {
-    AppColour.sky ||
-    AppColour.valley ||
-    AppColour.riyadh ||
-    AppColour.alGhat ||
-    AppColour.alGhatRoad => _skyScheme(dark: dark),
-    AppColour.wallpaper when wallpaper != null => wallpaper,
-    AppColour.warm || AppColour.wallpaper => _warmScheme(dark: dark),
-  };
   final base = ThemeData(
-    colorScheme: scheme,
+    colorScheme: _scheme(dark: dark),
     fontFamilyFallback: const [appFont],
     // Flat cards with large, soft corners, set apart by colour, not shadow.
     cardTheme: const CardThemeData(
@@ -39,15 +24,7 @@ ThemeData appTheme(
         borderRadius: BorderRadius.all(Radius.circular(24)),
       ),
     ),
-    extensions: [
-      if (colour
-          case AppColour.sky ||
-              AppColour.valley ||
-              AppColour.riyadh ||
-              AppColour.alGhat ||
-              AppColour.alGhatRoad)
-        (dark ? _darkSky : _lightSky).copyWith(painting: stylePainting(colour)),
-    ],
+    extensions: [(dark ? _darkSky : _lightSky)(stylePainting(colour))],
   );
   return base.copyWith(
     textTheme: _weighted(base.textTheme),
@@ -59,6 +36,7 @@ ThemeData appTheme(
 /// from the minaret's tip to the lowest houses (measured on the file).
 const Painting valleyPainting = (
   asset: 'assets/backgrounds/valley.jpg',
+  skyAsset: 'assets/backgrounds/valley_sky.jpg',
   subjectTop: 0.433,
   subjectBottom: 0.49,
   ground: Colors.black,
@@ -68,6 +46,7 @@ const Painting valleyPainting = (
 /// tip to the foot of Diriyah's palace walls (measured on the file).
 const Painting riyadhPainting = (
   asset: 'assets/backgrounds/riyadh.jpg',
+  skyAsset: 'assets/backgrounds/riyadh_sky.jpg',
   subjectTop: 0.4263,
   subjectBottom: 0.6042,
   ground: Colors.black,
@@ -77,6 +56,7 @@ const Painting riyadhPainting = (
 /// line of palms in front of it (measured on the file).
 const Painting alGhatPainting = (
   asset: 'assets/backgrounds/al_ghat.jpg',
+  skyAsset: 'assets/backgrounds/al_ghat_sky.jpg',
   subjectTop: 0.453,
   subjectBottom: 0.53,
   ground: Colors.black,
@@ -84,33 +64,26 @@ const Painting alGhatPainting = (
 
 /// The road up through the cut in the ridge above Al Ghat, just after
 /// sunset: from the ridge's flat top (its masts stand up beside the
-/// countdown) to a strip of ground below the bridge, so the bridge keeps
-/// clear of the words under it (measured on the file). Its road carries on
-/// down the page.
+/// countdown) to the foot of the bridge's deck, which stays just above the
+/// words under it (measured on the file). Its road carries on down the page.
 const Painting alGhatRoadPainting = (
   asset: 'assets/backgrounds/al_ghat_road.jpg',
+  skyAsset: 'assets/backgrounds/al_ghat_road_sky.jpg',
   subjectTop: 0.4622,
-  subjectBottom: 0.644,
+  subjectBottom: 0.597,
   ground: Color(0xFF22263A),
 );
 
-/// [colour]'s painting behind the Times tab, all day; null for a style with
-/// none.
-Painting? stylePainting(AppColour colour) => switch (colour) {
+/// [colour]'s painting behind the Times and Qibla tabs, all day.
+Painting stylePainting(AppColour colour) => switch (colour) {
   AppColour.valley => valleyPainting,
   AppColour.riyadh => riyadhPainting,
   AppColour.alGhat => alGhatPainting,
   AppColour.alGhatRoad => alGhatRoadPainting,
-  AppColour.sky || AppColour.warm || AppColour.wallpaper => null,
 };
 
-/// [sky] near the horizon: a little lighter, as a real sky is, while white
-/// words still read on it.
-Color skyNearHorizon(Color sky) => Color.lerp(sky, Colors.white, 0.18)!;
-
-/// Sky: calm colours grown from a clear noon blue, on a quiet neutral
-/// ground.
-ColorScheme _skyScheme({required bool dark}) =>
+/// Calm colours grown from a clear noon blue, on a quiet neutral ground.
+ColorScheme _scheme({required bool dark}) =>
     ColorScheme.fromSeed(
       seedColor: const Color(0xFF2F62A0),
       brightness: dark ? Brightness.dark : Brightness.light,
@@ -119,24 +92,9 @@ ColorScheme _skyScheme({required bool dark}) =>
       onSurface: dark ? const Color(0xFFE6EAF0) : const Color(0xFF18202B),
     );
 
-/// Warm: a warm grey ground, white cards, ink text, and one green kept for
-/// what you can tap.
-ColorScheme _warmScheme({required bool dark}) =>
-    ColorScheme.fromSeed(
-      seedColor: const Color(0xFF0F7A62),
-      brightness: dark ? Brightness.dark : Brightness.light,
-      dynamicSchemeVariant: DynamicSchemeVariant.neutral,
-    ).copyWith(
-      primary: dark ? const Color(0xFF4FBF9F) : const Color(0xFF0F7A62),
-      onPrimary: dark ? const Color(0xFF00382A) : Colors.white,
-      surface: dark ? const Color(0xFF141312) : const Color(0xFFF3F1EE),
-      surfaceContainerLow: dark ? const Color(0xFF1F1E1C) : Colors.white,
-      onSurface: dark ? const Color(0xFFEEEBE6) : const Color(0xFF1C1B1A),
-    );
-
-/// Sky's colours: behind the countdown (and the tabs above it), the colour
-/// of the sky for the time whose part of the day it is. White text is easy
-/// to read on every one (4.5:1 or more).
+/// The style's painting, and the colour of the sky for the time whose part of
+/// the day it is, for the open tab's icon on its white circle. The two read
+/// easily on each other (4.5:1 or more).
 @immutable
 class SkyColours extends ThemeExtension<SkyColours> {
   const SkyColours({
@@ -147,7 +105,7 @@ class SkyColours extends ThemeExtension<SkyColours> {
     required this.asr,
     required this.maghrib,
     required this.isha,
-    this.painting,
+    required this.painting,
   });
 
   /// Before Fajr.
@@ -161,9 +119,8 @@ class SkyColours extends ThemeExtension<SkyColours> {
   final Color maghrib;
   final Color isha;
 
-  /// The painting behind the Times tab all day; null for Plain sky, which
-  /// shows the colours instead.
-  final Painting? painting;
+  /// The painting behind the Times and Qibla tabs, all day.
+  final Painting painting;
 
   /// The sky while it is [now]'s time; null is the night before Fajr.
   Color at(Prayer? now) => switch (now) {
@@ -209,29 +166,38 @@ class SkyColours extends ThemeExtension<SkyColours> {
 
 /// Indigo night, blue dawn, hazy morning, clear noon, low golden sun,
 /// sunset red and violet dusk.
-const _lightSky = SkyColours(
-  night: Color(0xFF1F2547),
-  fajr: Color(0xFF3D5A8A),
-  morning: Color(0xFF4A7598),
-  dhuhr: Color(0xFF2F62A0),
-  asr: Color(0xFF7E6033),
-  maghrib: Color(0xFF9A4632),
-  isha: Color(0xFF3A2F5E),
+SkyColours _lightSky(Painting painting) => SkyColours(
+  painting: painting,
+  night: const Color(0xFF1F2547),
+  fajr: const Color(0xFF3D5A8A),
+  morning: const Color(0xFF4A7598),
+  dhuhr: const Color(0xFF2F62A0),
+  asr: const Color(0xFF7E6033),
+  maghrib: const Color(0xFF9A4632),
+  isha: const Color(0xFF3A2F5E),
 );
 
 /// The same skies, deeper, for the dark theme.
-const _darkSky = SkyColours(
-  night: Color(0xFF141831),
-  fajr: Color(0xFF2A3F63),
-  morning: Color(0xFF2E4A63),
-  dhuhr: Color(0xFF1F4170),
-  asr: Color(0xFF5A4425),
-  maghrib: Color(0xFF6E3224),
-  isha: Color(0xFF282042),
+SkyColours _darkSky(Painting painting) => SkyColours(
+  painting: painting,
+  night: const Color(0xFF141831),
+  fajr: const Color(0xFF2A3F63),
+  morning: const Color(0xFF2E4A63),
+  dhuhr: const Color(0xFF1F4170),
+  asr: const Color(0xFF5A4425),
+  maghrib: const Color(0xFF6E3224),
+  isha: const Color(0xFF282042),
 );
 
-/// How long Sky takes to change colour at a new prayer: a slow fade, or at
-/// once when the phone's animations are off.
+/// How long the painting takes to glide up to the sky for the Qibla tab, and
+/// back: at once when the phone's animations are off.
+Duration skyGlide(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context)
+    ? Duration.zero
+    : const Duration(milliseconds: 900);
+
+/// How long the tabs' ground takes to come and go over the painting: a slow
+/// fade, or at once when the phone's animations are off.
 Duration skyFade(BuildContext context) =>
     MediaQuery.disableAnimationsOf(context)
     ? Duration.zero
@@ -242,6 +208,23 @@ Duration skyFade(BuildContext context) =>
 TextStyle? withWeight(TextStyle? style, FontWeight weight) => style?.copyWith(
   fontWeight: weight,
   fontVariations: [FontVariation.weight(weight.value.toDouble())],
+);
+
+/// The dark glass of the cards over a painting, and the same where there is
+/// no painting to show through.
+const glass = Color(0x66101A33);
+const solidGlass = Color(0xFF101A33);
+
+/// [size] for words on [glass]: the app's own font in both languages, at
+/// [weight], or bold when the phone asks for bold text.
+TextStyle? onGlass(
+  BuildContext context,
+  TextStyle? size,
+  FontWeight weight, {
+  Color ink = Colors.white,
+}) => withWeight(
+  size?.copyWith(fontFamily: appFont, color: ink, letterSpacing: 0),
+  MediaQuery.boldTextOf(context) ? FontWeight.w700 : weight,
 );
 
 TextStyle? _matchWeight(TextStyle? style) =>

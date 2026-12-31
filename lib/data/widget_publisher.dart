@@ -27,15 +27,10 @@ class WidgetPublisher {
 
   final ValueListenable<AsrMethod> asr;
 
-  /// The hidden times, 12/24-hour choice and colour, for the widgets too.
+  /// The hidden times and the 12/24-hour choice, for the widgets too.
   final DisplaySettings display;
 
-  List<Listenable> get _settings => [
-    asr,
-    display.hiddenTimes,
-    display.clock,
-    display.colour,
-  ];
+  List<Listenable> get _settings => [asr, display.hiddenTimes, display.clock];
 
   /// Hands the payload (JSON) to the widgets.
   final Future<void> Function(String json) publish;
@@ -70,7 +65,6 @@ class WidgetPublisher {
       text: text,
       hidden: display.hiddenTimes.value,
       clock: display.clock.value,
-      colour: display.colour.value,
     );
     unawaited(_publish(jsonEncode(payload)));
   }

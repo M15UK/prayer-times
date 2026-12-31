@@ -42,7 +42,7 @@ void main() {
   group('planAlerts', () {
     test("names the prayer, its time and the place, without sunrise", () {
       final alerts = planAlerts(
-        times: (timetable: sampleTimetable(), place: london),
+        times: (timetable: sampleTimetable(), place: london, at: london.point),
         now: lunchtime,
         asr: AsrMethod.standard,
         text: english,
@@ -58,7 +58,11 @@ void main() {
 
     test('uses the Hanafi Asr time when chosen', () {
       final alerts = planAlerts(
-        times: (timetable: sampleTimetable(), place: eastLondonMosque),
+        times: (
+          timetable: sampleTimetable(),
+          place: eastLondonMosque,
+          at: london.point,
+        ),
         now: lunchtime,
         asr: AsrMethod.hanafi,
         text: english,
@@ -81,7 +85,7 @@ void main() {
       );
 
       final alerts = planAlerts(
-        times: (timetable: calculated, place: null),
+        times: (timetable: calculated, place: null, at: london.point),
         now: lunchtime,
         asr: AsrMethod.standard,
         text: english,
@@ -100,7 +104,7 @@ void main() {
       });
 
       final alerts = planAlerts(
-        times: (timetable: adjusted, place: london),
+        times: (timetable: adjusted, place: london, at: london.point),
         now: lunchtime,
         asr: AsrMethod.standard,
         text: english,
@@ -124,6 +128,7 @@ void main() {
         times: (
           timetable: adjustTimetable(calculated, const {Prayer.asr: 2}),
           place: null,
+          at: london.point,
         ),
         now: lunchtime,
         asr: AsrMethod.standard,
@@ -137,7 +142,11 @@ void main() {
     test('speaks Arabic, with the Arabic place name', () {
       // 12:00 in Riyadh, before Asr at 14:53.
       final alerts = planAlerts(
-        times: (timetable: sampleSaudiTimetable(), place: riyadh),
+        times: (
+          timetable: sampleSaudiTimetable(),
+          place: riyadh,
+          at: riyadh.point,
+        ),
         now: DateTime.utc(2026, 10, 25, 9),
         asr: AsrMethod.standard,
         text: arabic,
@@ -151,7 +160,7 @@ void main() {
 
     test('writes the time in 12-hour time when chosen', () {
       final alerts = planAlerts(
-        times: (timetable: sampleTimetable(), place: london),
+        times: (timetable: sampleTimetable(), place: london, at: london.point),
         now: lunchtime,
         asr: AsrMethod.standard,
         text: english,
@@ -168,7 +177,7 @@ void main() {
       Map<Prayer, int> reminders = const {},
       DateTime? now,
     }) => planAlerts(
-      times: (timetable: sampleTimetable(), place: london),
+      times: (timetable: sampleTimetable(), place: london, at: london.point),
       now: now ?? lunchtime,
       asr: AsrMethod.standard,
       text: english,

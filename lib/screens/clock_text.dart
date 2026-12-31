@@ -2,10 +2,19 @@ import 'package:flutter/material.dart';
 
 import 'package:prayer_times/l10n/app_localizations.dart';
 
+/// Digits of one width, so times line up under each other. The app's font has
+/// them for Western and Arabic digits alike (added by
+/// tool/add_even_digits.py; the font as published has none).
+const evenDigits = [FontFeature.tabularFigures()];
+
+/// Digits as wide as their own shapes, for one big clock on its own: in even
+/// widths, a large Arabic ١ stands too far from its neighbours.
+const naturalDigits = <FontFeature>[];
+
 /// A time or range as formatted text ("6:00 AM–7:42 AM", or 24-hour), with
 /// the AM/PM markers (ص/م in Arabic) smaller and fainter so the digits stand
-/// out. Digits keep an even width, so times line up. Screen readers hear the
-/// plain text.
+/// out. Digits keep an even width, so times line up, unless [style] asks for
+/// [naturalDigits]. Screen readers hear the plain text.
 class ClockText extends StatelessWidget {
   const ClockText(this.time, {super.key, this.style});
 
@@ -21,9 +30,8 @@ class ClockText extends StatelessWidget {
 /// [ClockText] shows, and what the times list measures to line up columns.
 TextSpan clockSpan(BuildContext context, String time, TextStyle? style) {
   final text = AppLocalizations.of(context);
-  final base = DefaultTextStyle.of(context).style
-      .merge(style)
-      .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+  final merged = DefaultTextStyle.of(context).style.merge(style);
+  final base = merged.copyWith(fontFeatures: merged.fontFeatures ?? evenDigits);
   final marker = clockMarkerStyle(base);
   final markers = RegExp(
     ' (${RegExp.escape(text.am)}|${RegExp.escape(text.pm)})',

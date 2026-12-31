@@ -446,12 +446,6 @@ abstract class AppLocalizations {
   /// **'Style'**
   String get colour;
 
-  /// No description provided for @colourSky.
-  ///
-  /// In en, this message translates to:
-  /// **'Plain sky'**
-  String get colourSky;
-
   /// No description provided for @colourValley.
   ///
   /// In en, this message translates to:
@@ -475,18 +469,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Al Ghat road'**
   String get colourAlGhatRoad;
-
-  /// No description provided for @colourWarm.
-  ///
-  /// In en, this message translates to:
-  /// **'Warm'**
-  String get colourWarm;
-
-  /// No description provided for @colourWallpaper.
-  ///
-  /// In en, this message translates to:
-  /// **'Wallpaper colours'**
-  String get colourWallpaper;
 
   /// No description provided for @timeFormat.
   ///
@@ -824,6 +806,90 @@ abstract class AppLocalizations {
   /// **'Alerts'**
   String get tabAlerts;
 
+  /// Top tab: the Qibla compass. Also shown large on it when the user faces the Qibla.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla'**
+  String get tabQibla;
+
+  /// Over how far to turn, such as 34°.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn right'**
+  String get qiblaTurnRight;
+
+  /// No description provided for @qiblaTurnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn left'**
+  String get qiblaTurnLeft;
+
+  /// Small, over the large word Qibla, when the user faces it.
+  ///
+  /// In en, this message translates to:
+  /// **'Facing'**
+  String get qiblaAhead;
+
+  /// Over the Qibla's direction, such as 119°, on a phone with no compass.
+  ///
+  /// In en, this message translates to:
+  /// **'From north'**
+  String get qiblaFromNorth;
+
+  /// No description provided for @qiblaDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'{degrees}° from north, {distance} km to Makkah'**
+  String qiblaDetails(String degrees, String distance);
+
+  /// Shown when the compass needs calibrating.
+  ///
+  /// In en, this message translates to:
+  /// **'Move your device in a figure of eight'**
+  String get compassWeak;
+
+  /// Shown when something magnetic near the phone turns its compass.
+  ///
+  /// In en, this message translates to:
+  /// **'The compass may be wrong here'**
+  String get compassDisturbed;
+
+  /// No description provided for @compassDisturbedAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Metal nearby is pulling it'**
+  String get compassDisturbedAdvice;
+
+  /// No description provided for @compassMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no compass'**
+  String get compassMissing;
+
+  /// One letter on the compass ring.
+  ///
+  /// In en, this message translates to:
+  /// **'N'**
+  String get compassNorth;
+
+  /// No description provided for @compassEast.
+  ///
+  /// In en, this message translates to:
+  /// **'E'**
+  String get compassEast;
+
+  /// No description provided for @compassSouth.
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get compassSouth;
+
+  /// No description provided for @compassWest.
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get compassWest;
+
   /// Under a prayer's times: its congregation time.
   ///
   /// In en, this message translates to:
@@ -881,7 +947,7 @@ abstract class AppLocalizations {
   /// Top of the privacy policy. Update the date whenever the policy changes, here and in docs/privacy.md.
   ///
   /// In en, this message translates to:
-  /// **'Last updated 2 December 2026'**
+  /// **'Last updated 31 December 2026'**
   String get privacyUpdated;
 
   /// No description provided for @privacyIntro.
@@ -911,7 +977,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyLocation.
   ///
   /// In en, this message translates to:
-  /// **'If you choose \"Use my location\", the app asks your phone for your approximate location. It\'s used only on your phone, to find the nearest city or work out the prayer times, and it never leaves your phone. You can turn location off at any time in your phone\'s settings and choose a city instead.'**
+  /// **'If you choose \"Use my location\", the app asks your phone for your approximate location. It\'s used only on your phone, to find the nearest city or work out the prayer times and the Qibla, and it never leaves your phone. You can turn location off at any time in your phone\'s settings and choose a city instead.'**
   String get privacyLocation;
 
   /// No description provided for @privacyDeviceTitle.
@@ -935,7 +1001,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyInternet.
   ///
   /// In en, this message translates to:
-  /// **'To keep timetables up to date, the app downloads files from our website, hosted on GitHub Pages (m15uk.github.io). Like any website, GitHub receives your IP address and the name of the file requested, which shows the city chosen. GitHub\'s privacy statement covers this: docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'**
+  /// **'To keep timetables up to date, the app downloads files from our website, hosted on GitHub Pages (m15uk.github.io). Like any website, GitHub receives your IP address and the name of the file requested, which shows the city chosen. About once a day it also asks GitHub (api.github.com) whether a newer version of the app is out; GitHub receives your IP address then too. GitHub\'s privacy statement covers this: docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'**
   String get privacyInternet;
 
   /// No description provided for @privacyPermissionsTitle.
@@ -947,7 +1013,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPermissions.
   ///
   /// In en, this message translates to:
-  /// **'Approximate location, only for \"Use my location\". Notifications and alarms, for prayer alerts on time, set again after the phone restarts. Do Not Disturb access and full screen alerts, only if you turn them on. Internet, for timetable downloads. You can refuse or withdraw any of these in your phone\'s settings.'**
+  /// **'Approximate location, only for \"Use my location\". Notifications and alarms, for prayer alerts on time, set again after the phone restarts. Do Not Disturb access and full screen alerts, only if you turn them on. Internet, for timetable downloads and to look for a newer version. You can refuse or withdraw any of these in your phone\'s settings.'**
   String get privacyPermissions;
 
   /// No description provided for @privacySharingTitle.
@@ -1009,6 +1075,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For questions about this policy, open an issue at github.com/M15UK/prayer-times/issues'**
   String get privacyContact;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateAvailable;
+
+  /// Button: downloads the newer version of the app
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateNow;
+
+  /// Button: closes the update pop-up until tomorrow
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
 }
 
 class _AppLocalizationsDelegate

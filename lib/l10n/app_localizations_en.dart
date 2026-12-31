@@ -273,9 +273,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colour => 'Style';
 
   @override
-  String get colourSky => 'Plain sky';
-
-  @override
   String get colourValley => 'Valley';
 
   @override
@@ -286,12 +283,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get colourAlGhatRoad => 'Al Ghat road';
-
-  @override
-  String get colourWarm => 'Warm';
-
-  @override
-  String get colourWallpaper => 'Wallpaper colours';
 
   @override
   String get timeFormat => 'Time format';
@@ -485,6 +476,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabAlerts => 'Alerts';
 
   @override
+  String get tabQibla => 'Qibla';
+
+  @override
+  String get qiblaTurnRight => 'Turn right';
+
+  @override
+  String get qiblaTurnLeft => 'Turn left';
+
+  @override
+  String get qiblaAhead => 'Facing';
+
+  @override
+  String get qiblaFromNorth => 'From north';
+
+  @override
+  String qiblaDetails(String degrees, String distance) {
+    return '$degrees° from north, $distance km to Makkah';
+  }
+
+  @override
+  String get compassWeak => 'Move your device in a figure of eight';
+
+  @override
+  String get compassDisturbed => 'The compass may be wrong here';
+
+  @override
+  String get compassDisturbedAdvice => 'Metal nearby is pulling it';
+
+  @override
+  String get compassMissing => 'This device has no compass';
+
+  @override
+  String get compassNorth => 'N';
+
+  @override
+  String get compassEast => 'E';
+
+  @override
+  String get compassSouth => 'S';
+
+  @override
+  String get compassWest => 'W';
+
+  @override
   String jamaahAt(String time) {
     return 'Jama\'ah $time';
   }
@@ -518,7 +553,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get privacyUpdated => 'Last updated 2 December 2026';
+  String get privacyUpdated => 'Last updated 31 December 2026';
 
   @override
   String get privacyIntro =>
@@ -536,7 +571,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyLocation =>
-      'If you choose \"Use my location\", the app asks your phone for your approximate location. It\'s used only on your phone, to find the nearest city or work out the prayer times, and it never leaves your phone. You can turn location off at any time in your phone\'s settings and choose a city instead.';
+      'If you choose \"Use my location\", the app asks your phone for your approximate location. It\'s used only on your phone, to find the nearest city or work out the prayer times and the Qibla, and it never leaves your phone. You can turn location off at any time in your phone\'s settings and choose a city instead.';
 
   @override
   String get privacyDeviceTitle => 'Information kept on your phone';
@@ -550,14 +585,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyInternet =>
-      'To keep timetables up to date, the app downloads files from our website, hosted on GitHub Pages (m15uk.github.io). Like any website, GitHub receives your IP address and the name of the file requested, which shows the city chosen. GitHub\'s privacy statement covers this: docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
+      'To keep timetables up to date, the app downloads files from our website, hosted on GitHub Pages (m15uk.github.io). Like any website, GitHub receives your IP address and the name of the file requested, which shows the city chosen. About once a day it also asks GitHub (api.github.com) whether a newer version of the app is out; GitHub receives your IP address then too. GitHub\'s privacy statement covers this: docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
 
   @override
   String get privacyPermissionsTitle => 'Permissions';
 
   @override
   String get privacyPermissions =>
-      'Approximate location, only for \"Use my location\". Notifications and alarms, for prayer alerts on time, set again after the phone restarts. Do Not Disturb access and full screen alerts, only if you turn them on. Internet, for timetable downloads. You can refuse or withdraw any of these in your phone\'s settings.';
+      'Approximate location, only for \"Use my location\". Notifications and alarms, for prayer alerts on time, set again after the phone restarts. Do Not Disturb access and full screen alerts, only if you turn them on. Internet, for timetable downloads and to look for a newer version. You can refuse or withdraw any of these in your phone\'s settings.';
 
   @override
   String get privacySharingTitle => 'Sharing';
@@ -593,4 +628,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyContact =>
       'For questions about this policy, open an issue at github.com/M15UK/prayer-times/issues';
+
+  @override
+  String get updateAvailable => 'Update available';
+
+  @override
+  String get updateNow => 'Update';
+
+  @override
+  String get updateLater => 'Later';
 }

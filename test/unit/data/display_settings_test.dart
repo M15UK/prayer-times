@@ -25,77 +25,14 @@ void main() {
   const partsOfTheDay = <Prayer?>[null, ...Prayer.values];
 
   group('appTheme', () {
-    final wallpaper = ColorScheme.fromSeed(seedColor: Colors.pink);
-
-    test("Wallpaper colours use the phone's own colours when it gives "
-        'them', () {
-      final theme = appTheme(AppColour.wallpaper, Brightness.light, wallpaper);
-
-      expect(theme.colorScheme.primary, wallpaper.primary);
-    });
-
-    test('Wallpaper colours look like Warm where the phone gives none', () {
+    test('every style has its own painting, in both themes', () {
       for (final brightness in Brightness.values) {
-        expect(
-          appTheme(AppColour.wallpaper, brightness, null).colorScheme,
-          appTheme(AppColour.warm, brightness, null).colorScheme,
-        );
-      }
-    });
+        final paintings = {
+          for (final style in AppColour.values)
+            appTheme(style, brightness).extension<SkyColours>()!.painting,
+        };
 
-    test('Warm: white cards on a warm grey ground, and one green for what '
-        'you can tap', () {
-      final light = appTheme(AppColour.warm, Brightness.light, wallpaper);
-      final dark = appTheme(AppColour.warm, Brightness.dark, wallpaper);
-
-      expect(light.colorScheme.surface, const Color(0xFFF3F1EE));
-      expect(light.colorScheme.surfaceContainerLow, const Color(0xFFFFFFFF));
-      expect(light.colorScheme.primary, const Color(0xFF0F7A62));
-      expect(dark.colorScheme.surface, const Color(0xFF141312));
-      expect(dark.colorScheme.surfaceContainerLow, const Color(0xFF1F1E1C));
-      expect(dark.colorScheme.primary, const Color(0xFF4FBF9F));
-    });
-
-    test('ink and the tap colour are easy to read in both Warm themes', () {
-      for (final brightness in Brightness.values) {
-        final colours = appTheme(AppColour.warm, brightness, null).colorScheme;
-
-        expect(contrast(colours.onSurface, colours.surface), greaterThan(4.5));
-        expect(
-          contrast(colours.primary, colours.surfaceContainerLow),
-          greaterThan(4.5),
-        );
-        expect(contrast(colours.onPrimary, colours.primary), greaterThan(4.5));
-      }
-    });
-
-    test('only the sky styles have sky colours, and only the painted styles a '
-        'painting', () {
-      for (final brightness in Brightness.values) {
-        expect(
-          appTheme(AppColour.sky, brightness, null).extension<SkyColours>(),
-          isA<SkyColours>().having((sky) => sky.painting, 'painting', isNull),
-        );
-        expect(
-          appTheme(AppColour.valley, brightness, null).extension<SkyColours>(),
-          isA<SkyColours>().having(
-            (sky) => sky.painting,
-            'painting',
-            valleyPainting,
-          ),
-        );
-        expect(
-          appTheme(AppColour.warm, brightness, null).extension<SkyColours>(),
-          isNull,
-        );
-        expect(
-          appTheme(
-            AppColour.wallpaper,
-            brightness,
-            wallpaper,
-          ).extension<SkyColours>(),
-          isNull,
-        );
+        expect(paintings, hasLength(AppColour.values.length));
       }
     });
 
@@ -103,9 +40,8 @@ void main() {
         'is easy to read on every one, light or dark', () {
       for (final brightness in Brightness.values) {
         final sky = appTheme(
-          AppColour.sky,
+          AppColour.valley,
           brightness,
-          null,
         ).extension<SkyColours>()!;
         final fields = [for (final part in partsOfTheDay) sky.at(part)];
 
@@ -119,7 +55,7 @@ void main() {
     test("Sky's dark theme is darker than its light one at every part of "
         'the day', () {
       SkyColours sky(Brightness brightness) =>
-          appTheme(AppColour.sky, brightness, null).extension<SkyColours>()!;
+          appTheme(AppColour.valley, brightness).extension<SkyColours>()!;
 
       for (final part in partsOfTheDay) {
         expect(
@@ -130,8 +66,8 @@ void main() {
     });
 
     test("Sky's ground is a quiet neutral, easy to read on", () {
-      final light = appTheme(AppColour.sky, Brightness.light, null);
-      final dark = appTheme(AppColour.sky, Brightness.dark, null);
+      final light = appTheme(AppColour.valley, Brightness.light);
+      final dark = appTheme(AppColour.valley, Brightness.dark);
 
       expect(light.colorScheme.surface, const Color(0xFFF3F6F9));
       expect(dark.colorScheme.surface, const Color(0xFF0E121A));
@@ -146,9 +82,8 @@ void main() {
     test("keeps the phone's own font for English, and uses Readex Pro only "
         'for the Arabic letters it lacks', () {
       final body = appTheme(
-        AppColour.sky,
+        AppColour.valley,
         Brightness.dark,
-        null,
       ).textTheme.bodyMedium;
 
       expect(body?.fontFamily, isNot(appFont));
@@ -157,7 +92,7 @@ void main() {
 
     test("follows the phone's Bold Text setting, which the Arabic font only "
         'shows when told', () {
-      final bold = withBoldText(appTheme(AppColour.sky, Brightness.dark, null));
+      final bold = withBoldText(appTheme(AppColour.valley, Brightness.dark));
 
       for (final style in [
         bold.textTheme.bodyMedium,
@@ -189,26 +124,24 @@ void main() {
       }
     });
 
-    test('a colour saved before the styles (such as teal) starts in '
-        'Valley, and Plain sky and wallpaper colours are kept', () async {
-      expect(
-        DisplaySettings.saved(await storageWith({'appColour': 'teal'}))
-            .colour
-            .value,
-        AppColour.valley,
-      );
-      expect(
-        DisplaySettings.saved(await storageWith({'appColour': 'sky'}))
-            .colour
-            .value,
-        AppColour.sky,
-      );
-      expect(
-        DisplaySettings.saved(await storageWith({'appColour': 'wallpaper'}))
-            .colour
-            .value,
-        AppColour.wallpaper,
-      );
+    test('a style the app no longer has starts in Valley, and the ones it '
+        'has are kept', () async {
+      for (final (saved, starts) in [
+        ('teal', AppColour.valley),
+        ('sky', AppColour.valley),
+        ('warm', AppColour.valley),
+        ('wallpaper', AppColour.valley),
+        ('riyadh', AppColour.riyadh),
+        ('alGhatRoad', AppColour.alGhatRoad),
+      ]) {
+        final storage = await storageWith({'appColour': saved});
+
+        expect(
+          DisplaySettings.saved(storage).colour.value,
+          starts,
+          reason: saved,
+        );
+      }
     });
 
     test('keeps showing every worked-out time once the user has chosen '
@@ -223,7 +156,7 @@ void main() {
       final storage = await storageWith({});
       DisplaySettings.saved(storage)
         ..themeMode.value = ThemeMode.dark
-        ..colour.value = AppColour.warm
+        ..colour.value = AppColour.riyadh
         ..clock.value = ClockFormat.twelveHour
         ..hiddenTimes.value = {Prayer.sunrise}
         ..hiddenExtras.value = {ExtraTime.imsak};
@@ -231,7 +164,7 @@ void main() {
       final again = DisplaySettings.saved(storage);
 
       expect(again.themeMode.value, ThemeMode.dark);
-      expect(again.colour.value, AppColour.warm);
+      expect(again.colour.value, AppColour.riyadh);
       expect(again.clock.value, ClockFormat.twelveHour);
       expect(again.hiddenTimes.value, {Prayer.sunrise});
       expect(again.hiddenExtras.value, {ExtraTime.imsak});
