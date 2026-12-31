@@ -18,7 +18,7 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
     <application
-        android:label="prayer_times"
+        android:label="Prayer Times"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
