@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:prayer_times/data/alert_settings.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/display_settings.dart';
 import 'package:prayer_times/data/phone_notifications.dart';
@@ -10,6 +11,7 @@ import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/alert_permission.dart';
+import 'package:prayer_times/screens/alerts_screen.dart';
 import 'package:prayer_times/screens/calculation_screen.dart';
 import 'package:prayer_times/screens/choice_section.dart';
 import 'package:prayer_times/screens/display_screen.dart';
@@ -25,6 +27,7 @@ class SettingsScreen extends StatelessWidget {
     required this.notifications,
     required this.display,
     required this.calculation,
+    required this.alertSettings,
     required this.timetable,
   });
 
@@ -42,6 +45,9 @@ class SettingsScreen extends StatelessWidget {
   /// Method, high latitudes and minute changes (with [asrMethod], the
   /// Prayer calculation page).
   final CalculationSettings calculation;
+
+  /// Each time's alert, reminders, Snooze, Do Not Disturb and full screen.
+  final AlertSettings alertSettings;
 
   /// The times on screen, for their source (null: none loaded yet). Followed
   /// as they change, e.g. after a change on the Prayer calculation page.
@@ -68,6 +74,19 @@ class SettingsScreen extends StatelessWidget {
                       alerts: alerts,
                     )
                   : alerts.value = PrayerAlerts.off,
+            ),
+          ),
+          ListTile(
+            title: Text(text.alertSettings),
+            subtitle: Text(text.alertSettingsHint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AlertsScreen(
+                  settings: alertSettings,
+                  notifications: notifications,
+                ),
+              ),
             ),
           ),
           const Divider(),

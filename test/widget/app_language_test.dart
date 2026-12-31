@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
+import 'package:prayer_times/data/alert_settings.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/display_settings.dart';
 import 'package:prayer_times/data/place.dart';
@@ -33,6 +34,7 @@ Future<void> pumpApp(
       places: samplePlaces,
       display: display ?? DisplaySettings(),
       calculation: CalculationSettings(),
+      alertSettings: AlertSettings(),
       asrMethod: ValueNotifier(AsrMethod.standard),
       language: ValueNotifier(chosen),
       alerts: ValueNotifier(PrayerAlerts.on),

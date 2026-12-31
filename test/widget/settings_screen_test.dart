@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:prayer_times/data/adjusted_timetable.dart';
+import 'package:prayer_times/data/alert_settings.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/display_settings.dart';
 import 'package:prayer_times/data/prayer_alerts.dart';
@@ -41,6 +42,7 @@ void main() {
           notifications: phone,
           display: DisplaySettings(),
           calculation: CalculationSettings(),
+          alertSettings: AlertSettings(),
           timetable: shown ?? ValueNotifier(timetable),
         ),
       ),
@@ -59,6 +61,20 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('Time format'), findsOneWidget);
+  });
+
+  testWidgets('opens the alert settings page', (tester) async {
+    await pumpSettings(
+      tester,
+      ValueNotifier(PrayerAlerts.on),
+      FakeNotifications(),
+    );
+
+    await tester.tap(find.text('Alert settings'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Do Not Disturb at prayer'), findsOneWidget);
   });
 
   testWidgets('opens the Prayer calculation page, which now has the Asr '

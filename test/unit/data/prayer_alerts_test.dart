@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'package:prayer_times/data/adjusted_timetable.dart';
+import 'package:prayer_times/data/alert_settings.dart';
 import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/place.dart';
 import 'package:prayer_times/data/prayer_alerts.dart';
@@ -25,7 +26,7 @@ void main() {
     final ids = upcoming.map(alertId).toSet();
 
     expect(ids, hasLength(upcoming.length));
-    expect(alertId(upcoming.first), 202610253);
+    expect(alertId(upcoming.first), 2026102503);
     // The last day of 2099 still fits in the 32 bits Android allows.
     expect(
       alertId((
@@ -160,6 +161,86 @@ void main() {
       );
 
       expect(alerts.first.body, '2:17 PM · London');
+    });
+  });
+
+  group('the choices on the Prayer alerts page', () {
+    List<PrayerAlert> plan({
+      Map<Prayer, AlertKind> kinds = const {},
+      Map<Prayer, int> reminders = const {},
+      DateTime? now,
+    }) => planAlerts(
+      times: (timetable: sampleTimetable(), place: london),
+      now: now ?? lunchtime,
+      asr: AsrMethod.standard,
+      text: english,
+      is24Hour: true,
+      kinds: kinds,
+      reminders: reminders,
+    );
+
+    test('a sound for every prayer by default', () {
+      expect(plan().map((alert) => alert.kind), everyElement(AlertKind.sound));
+      expect(plan().map((alert) => alert.reminder), everyElement(isFalse));
+    });
+
+    test('a silent alert where chosen, and none where switched off', () {
+      final alerts = plan(
+        kinds: {Prayer.asr: AlertKind.silent, Prayer.maghrib: AlertKind.off},
+      );
+
+      final asr = alerts.where((alert) => alert.title == 'Asr');
+      expect(asr.map((alert) => alert.kind), everyElement(AlertKind.silent));
+      expect(alerts.map((alert) => alert.title), isNot(contains('Maghrib')));
+    });
+
+    test('sunrise too, when switched on', () {
+      final alerts = plan(kinds: {Prayer.sunrise: AlertKind.sound});
+
+      expect(
+        alerts.where((alert) => alert.title == 'Sunrise').single.body,
+        '06:41 · London', // tomorrow's
+      );
+    });
+
+    test('a reminder the chosen minutes before, with its own id', () {
+      final alerts = plan(reminders: {Prayer.asr: 15});
+
+      final reminder = alerts.firstWhere((alert) => alert.reminder);
+      expect(reminder.title, 'Asr in 15 min');
+      expect(reminder.body, '14:17 · London');
+      expect(reminder.at.toUtc(), DateTime.utc(2026, 10, 25, 14, 2));
+      expect(reminder.kind, AlertKind.sound);
+      final ids = alerts.map((alert) => alert.id).toList();
+      expect(ids.toSet(), hasLength(ids.length));
+    });
+
+    test('a reminder follows its prayer: silent if it is, none if off', () {
+      expect(
+        plan(
+          kinds: {Prayer.asr: AlertKind.silent},
+          reminders: {Prayer.asr: 15},
+        ).firstWhere((alert) => alert.reminder).kind,
+        AlertKind.silent,
+      );
+      expect(
+        plan(
+          kinds: {Prayer.asr: AlertKind.off},
+          reminders: {Prayer.asr: 15},
+        ).where((alert) => alert.title.startsWith('Asr')),
+        isEmpty,
+      );
+    });
+
+    test('no reminder once its time has passed', () {
+      // 14:10: the 15-minute reminder for 14:17 was due at 14:02.
+      final alerts = plan(
+        reminders: {Prayer.asr: 15},
+        now: DateTime.utc(2026, 10, 25, 14, 10),
+      );
+
+      expect(alerts.first.title, 'Asr');
+      expect(alerts.first.reminder, isFalse);
     });
   });
 }

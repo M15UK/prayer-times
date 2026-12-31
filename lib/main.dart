@@ -9,9 +9,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
+import 'package:prayer_times/data/alert_channel.dart';
+import 'package:prayer_times/data/alert_settings.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/device_location.dart';
 import 'package:prayer_times/data/display_settings.dart';
+import 'package:prayer_times/data/dnd_plan.dart';
 import 'package:prayer_times/data/phone_notifications.dart';
 import 'package:prayer_times/data/place.dart';
 import 'package:prayer_times/data/place_times.dart';
@@ -25,6 +28,7 @@ import 'package:prayer_times/data/widget_publisher.dart';
 import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/app_theme.dart';
+import 'package:prayer_times/screens/full_screen_alert.dart';
 import 'package:prayer_times/screens/home_screen.dart';
 
 Future<void> main() async {
@@ -45,8 +49,15 @@ Future<void> main() async {
   final place = SavedPlace(storage, places: places);
   final calculation = CalculationSettings.saved(storage);
   final notifications = PhoneNotifications();
+  // A prayer alert opened over the lock screen shows only its own page.
+  void showAlert(OpenedAlert alert) => _navigator.currentState?.push(
+    fullScreenAlertRoute(alert, notifications: notifications),
+  );
+  OpenedAlert? openedWith;
   try {
-    await notifications.start();
+    await notifications.start(onOpen: showAlert);
+    // Only while locked: a later relaunch can still carry an old alert.
+    if (await isPhoneLocked()) openedWith = await notifications.openedFrom();
   } on PlatformException catch (error, stack) {
     // The prayer times matter more than the alerts: open the app anyway.
     log('Starting notifications failed', error: error, stackTrace: stack);
@@ -87,9 +98,16 @@ Future<void> main() async {
       publishWidgets: publishToAndroidWidgets,
       display: DisplaySettings.saved(storage),
       calculation: calculation,
+      alertSettings: AlertSettings.saved(storage),
+      replaceDnd: replaceDndWindows,
+      navigatorKey: _navigator,
+      openedWith: openedWith,
     ),
   );
 }
+
+/// The app's page stack, so an alert can open its page from outside.
+final _navigator = GlobalKey<NavigatorState>();
 
 class PrayerTimesApp extends StatelessWidget {
   const PrayerTimesApp({
@@ -103,8 +121,12 @@ class PrayerTimesApp extends StatelessWidget {
     required this.notifications,
     required this.display,
     required this.calculation,
+    required this.alertSettings,
     this.publishWidgets = noWidgets,
+    this.replaceDnd = noDnd,
     this.isFirstLaunch = false,
+    this.navigatorKey,
+    this.openedWith,
   });
 
   /// Loads the times for a chosen place (null: automatic) at a moment.
@@ -134,6 +156,18 @@ class PrayerTimesApp extends StatelessWidget {
   /// How the times are worked out (the Prayer calculation page).
   final CalculationSettings calculation;
 
+  /// Each time's alert, reminders, Snooze, Do Not Disturb and full screen.
+  final AlertSettings alertSettings;
+
+  /// Hands Android the times to switch Do Not Disturb on and off.
+  final Future<void> Function(List<DndWindow> windows) replaceDnd;
+
+  /// The app's page stack, for alerts that open their own page.
+  final GlobalKey<NavigatorState>? navigatorKey;
+
+  /// The prayer alert that started the app over the lock screen, if any.
+  final OpenedAlert? openedWith;
+
   @override
   Widget build(BuildContext context) {
     // Always inside the wallpaper-colour builder, so choosing wallpaper
@@ -148,6 +182,7 @@ class PrayerTimesApp extends StatelessWidget {
           display.colour,
         ]),
         builder: (context, _) => MaterialApp(
+          navigatorKey: navigatorKey,
           // The title is translated, so it is built once the language is
           // known.
           onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -168,7 +203,19 @@ class PrayerTimesApp extends StatelessWidget {
           ),
           // System: the phone's own light/dark setting picks between them.
           themeMode: display.themeMode.value,
-          home: _home(),
+          // Started by a full-screen alert: its page on top from the first
+          // frame, so the home screen is never shown over the lock screen.
+          // (Flutter takes either a home page or a list of first pages.)
+          home: openedWith == null ? _home() : null,
+          onGenerateRoute: (_) =>
+              MaterialPageRoute<void>(builder: (_) => _home()),
+          onGenerateInitialRoutes: switch (openedWith) {
+            final opened? => (_) => [
+              MaterialPageRoute<void>(builder: (_) => _home()),
+              fullScreenAlertRoute(opened, notifications: notifications),
+            ],
+            null => null,
+          },
         ),
       ),
     );
@@ -186,5 +233,7 @@ class PrayerTimesApp extends StatelessWidget {
     publishWidgets: publishWidgets,
     display: display,
     calculation: calculation,
+    alertSettings: alertSettings,
+    replaceDnd: replaceDnd,
   );
 }

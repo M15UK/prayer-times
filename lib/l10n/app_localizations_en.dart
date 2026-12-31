@@ -504,4 +504,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get extraTimesShown => 'Worked-out times shown';
+
+  @override
+  String reminderTitle(String prayer, int minutes) {
+    return '$prayer in $minutes min';
+  }
+
+  @override
+  String get alertStop => 'Stop';
+
+  @override
+  String get alertSnooze => 'Snooze';
+
+  @override
+  String get channelSound => 'Prayer alerts';
+
+  @override
+  String get channelSilent => 'Silent prayer alerts';
+
+  @override
+  String get channelReminder => 'Prayer reminders';
+
+  @override
+  String get alertSettings => 'Alert settings';
+
+  @override
+  String get alertSettingsHint =>
+      'Sound, reminders, Snooze, Do Not Disturb and full screen';
+
+  @override
+  String get alertSound => 'Sound';
+
+  @override
+  String get alertSilent => 'Silent';
+
+  @override
+  String get alertOff => 'Off';
+
+  @override
+  String get noReminder => 'No reminder';
+
+  @override
+  String minutesBefore(int minutes) {
+    return '$minutes min before';
+  }
+
+  @override
+  String get snoozeFor => 'Snooze for';
+
+  @override
+  String get dndAtPrayer => 'Do Not Disturb at prayer';
+
+  @override
+  String get dndHint =>
+      'Silences the phone after each prayer starts. Your own Do Not Disturb is never undone.';
+
+  @override
+  String get dndFor => 'Do Not Disturb for';
+
+  @override
+  String get dndRefused =>
+      'Do Not Disturb access wasn\'t allowed, so it stays off.';
+
+  @override
+  String get fullScreenAlert => 'Full-screen alert';
+
+  @override
+  String get fullScreenHint => 'Over the lock screen, where Android allows it';
+
+  @override
+  String get fullScreenRefused =>
+      'Android didn\'t allow full-screen alerts. You\'ll still get the normal alert.';
 }

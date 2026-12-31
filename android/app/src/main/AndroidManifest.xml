@@ -11,6 +11,12 @@
          POST_NOTIFICATIONS and VIBRATE itself.) -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- Optional, both off until the user switches them on and allows
+         them in Android's settings: prayer alerts over the lock screen
+         (Google Play doesn't grant this to prayer apps by default), and
+         Do Not Disturb at prayer. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
     <application
         android:label="prayer_times"
         android:name="${applicationName}"
@@ -41,6 +47,18 @@
              restart or an app update. Not exported: other apps can't
              trigger them. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <!-- The Stop and Snooze buttons on a prayer alert. -->
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
+        <!-- Switches Do Not Disturb at the planned times, and plans again
+             after a restart, an app update or a change of the clock. -->
+        <receiver android:name=".dnd.DndReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
+            </intent-filter>
+        </receiver>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
