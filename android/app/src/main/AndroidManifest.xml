@@ -43,6 +43,13 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- The way in for the app's own prayer alerts, the only one that may
+             show over the lock screen (alerts/LockScreen.kt). Not exported:
+             other apps can't use it. -->
+        <activity-alias
+            android:name=".OpenAlert"
+            android:targetActivity=".MainActivity"
+            android:exported="false"/>
         <!-- Shows each prayer alert at its time in the app's own layout,
              quietens it after a minute, hears its Stop and Snooze buttons,
              and plans again after a restart, an app update or a change of

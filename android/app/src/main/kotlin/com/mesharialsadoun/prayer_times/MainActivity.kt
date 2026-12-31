@@ -32,11 +32,10 @@ class MainActivity : FlutterActivity() {
         showOverLockScreen(false)
     }
 
-    private fun showOverLockScreenFor(intent: Intent?) {
-        if (isOverLockScreenAlert(intent?.action, intent?.getStringExtra("payload"))) {
-            showOverLockScreen(true)
-        }
-    }
+    // Off as well as on: another app's intent, sent while an alert's page is
+    // over the lock screen, must not show there in its place.
+    private fun showOverLockScreenFor(intent: Intent?) =
+        showOverLockScreen(isOverLockScreenAlert(intent?.component?.className, intent?.getStringExtra("payload")))
 
     private fun showOverLockScreen(on: Boolean) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {

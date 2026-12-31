@@ -19,7 +19,6 @@ import android.text.Spanned
 import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.widget.RemoteViews
-import com.mesharialsadoun.prayer_times.MainActivity
 import com.mesharialsadoun.prayer_times.R
 
 /**
@@ -169,8 +168,8 @@ object AlertNotifier {
     private fun openApp(context: Context, alert: StoredAlert): PendingIntent = PendingIntent.getActivity(
         context,
         alert.id,
-        Intent(context, MainActivity::class.java)
-            .setAction(OPENED_FROM_NOTIFICATION)
+        Intent(OPENED_FROM_NOTIFICATION)
+            .setClassName(context, OPEN_ALERT)
             .putExtra(NOTIFICATION_ID, alert.id)
             .putExtra(PAYLOAD, alert.payload),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
