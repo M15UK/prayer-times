@@ -1,9 +1,12 @@
 # Prayer Times
 
-**Status: the Android app is being tested. Next up is the Qibla compass.**
+**Get the Android app: https://github.com/M15UK/prayer-times/releases/latest**
 
-A prayer times app with accurate times for every country. It uses the official timetable where
-one exists, such as London and Saudi Arabia, and works the times out carefully everywhere else.
+A free prayer times app for every country, in English and Arabic. It uses the official timetable
+where one exists, such as London and Saudi Arabia, and works the times out carefully everywhere
+else. There are no accounts, ads or tracking.
+
+It is still being tested, so please tell me if something looks wrong.
 
 ## What it does
 
@@ -11,17 +14,22 @@ one exists, such as London and Saudi Arabia, and works the times out carefully e
   * London: the London Unified Prayer Timetable, with jama'ah times
   * Saudi Arabia: the Umm al Qura Calendar, for all 173 cities
   * Anywhere else: worked out on your phone, and the app names the method it used
-* **Times:** the prayer now, the next one with a countdown, and each prayer from start to end.
+* **Times:** a big countdown to the next prayer, then today's times in one clear list.
   * The Hijri and Gregorian dates
-  * Extra times you can switch on: Imsak, the end of Suhoor, the forbidden times and the last
-    third of the night
+  * Extra times you can switch on: Imsak, the end of Suhoor, the forbidden times, midnight and
+    the last third of the night
+* **Qibla:** a compass that points you to the Qibla, with the distance to Makkah.
+  * Your phone buzzes once when you face it
+  * The app warns you when metal nearby is pulling the compass
 * **Alerts:** a card for each prayer.
   * Sound, silent or off, with a reminder up to 45 minutes before
   * Snooze, Do Not Disturb at prayer, and a full screen alert that closes itself after a minute
-  * The prayer's name in Arabic calligraphy, on the colours of that prayer's sky
+  * The prayer's name in Arabic calligraphy, over a painting of that prayer's sky
 * **Calculation:** 27 methods, or your own angles.
   * Standard or Hanafi Asr, rules for places far north, and changes of a few minutes
-* **Extras:** home screen widgets, saved timetables so it works offline, and English and Arabic.
+* **Styles:** four paintings to choose from: Valley, Riyadh, Al Ghat and Al Ghat road.
+* **Extras:** six home screen widgets, saved timetables so it works offline, and a reminder when a
+  newer version is out.
 
 ## Results
 
@@ -44,16 +52,28 @@ browsers.
 3. Anywhere else, it works the times out on the phone with a well known calculation library.
 4. Alerts, Do Not Disturb and the widgets are all set on the phone itself.
 
-Your location stays on your phone, and there are no accounts, ads or tracking.
+Your exact location stays on your phone. The
+[privacy page](https://github.com/M15UK/prayer-times/blob/v1.1.0/docs/privacy.md) lists the few
+things the app asks the internet for.
+
+## Install it on your phone
+
+1. Open the [download page](https://github.com/M15UK/prayer-times/releases/latest) on your phone and
+   tap **PrayerTimes.apk**.
+2. Open the file when it finishes downloading.
+3. Allow your browser to install apps if your phone asks, then tap **Install**.
+4. Open the app, choose your place, and allow notifications and alarms so the alerts come on time.
+
+You need Android 7 or newer. The app tells you when there is a new version, and you can install it
+over the old one without losing your settings.
 
 ## Plan
 
-1. Qibla compass
-2. Hijri calendar and a monthly timetable
-3. More home screen widgets
-4. Sundial
-5. A full accuracy check against the official timetables
-6. iPhone app, app icon and release
+1. Hijri calendar and a monthly timetable
+2. More home screen widgets
+3. Sundial
+4. A full accuracy check against the official timetables
+5. iPhone app
 
 ## Built with
 
@@ -67,7 +87,7 @@ You need Flutter 3.47 or newer, and an Android phone or emulator.
 ```bash
 flutter pub get   # downloads the packages
 flutter run       # starts the app on your phone
-flutter test      # runs the 378 tests
+flutter test      # runs all the tests
 ```
 
 ## Sources
@@ -83,6 +103,7 @@ flutter test      # runs the 378 tests
   each one.
 * How long Imsak and the forbidden times last are scholars' estimates, so the app marks them as
   worked out.
+* The Qibla tab needs a phone with a compass, and it can be wrong inside some buildings.
 * Alerts use the phone's normal sound for now. A full adhan is planned.
 * Android only for now, and tested on one phone (a Samsung Galaxy).
 
@@ -90,6 +111,10 @@ flutter test      # runs the 378 tests
 
 * [adhan_dart](https://pub.dev/packages/adhan_dart) (MIT) for working out prayer times.
 * [hijri](https://pub.dev/packages/hijri) (BSD 2 Clause) for Hijri dates.
-* [Readex Pro](https://github.com/ThomasJockin/readexpro) (SIL Open Font License) for the Arabic lettering.
+* [Readex Pro](https://github.com/ThomasJockin/readexpro) (SIL Open Font License) for the Arabic text and numbers.
+* [Aref Ruqaa](https://github.com/google/fonts/tree/main/ofl/arefruqaa) (SIL Open Font License) for
+  the calligraphy.
+* [Material Symbols](https://github.com/google/material-design-icons) (Apache License 2.0) for the
+  prayer icons on the widgets.
 
 Not connected to East London Mosque or KACST.
