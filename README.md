@@ -93,7 +93,7 @@ flutter test      # runs all the tests
 ## Sources
 
 * [London Unified Prayer Timetable](https://www.londonprayertimes.com/) (East London Mosque)
-* [Umm al Qura Calendar](https://www.ummulqura.org.sa/en) by KACST
+* [Umm al Qura Calendar](https://ummulqura.org.sa/en) by KACST
 * How every time is checked is written up in [docs/sources.md](docs/sources.md)
 
 ## Limits
