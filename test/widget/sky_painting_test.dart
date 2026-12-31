@@ -107,23 +107,48 @@ void main() {
     expect(palaces, lessThan(marks.timesTop));
   });
 
-  testWidgets('fades into the black page where it stops short of the '
-      'bottom, so no edge shows', (tester) async {
-    final picture = await paintedOn(
-      tester,
-      riyadhPainting,
-      const Size(411, 960),
-      top: 39,
-    );
-    final fade = tester
-        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
-        .map((box) => (box.decoration as BoxDecoration?)?.gradient)
-        .whereType<LinearGradient>()
-        .single;
+  for (final (name, painting) in [
+    ('Riyadh', riyadhPainting),
+    ('Al Ghat road', alGhatRoadPainting),
+  ]) {
+    testWidgets("$name fades into its own ground's colour where it stops short "
+        'of the bottom, so no edge shows', (tester) async {
+      final picture = await paintedOn(
+        tester,
+        painting,
+        const Size(411, 960),
+        top: 39,
+      );
+      final fade = tester
+          .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+          .map((box) => (box.decoration as BoxDecoration?)?.gradient)
+          .whereType<LinearGradient>()
+          .single;
 
-    expect(picture.bottom, lessThan(960)); // stops short
-    expect(fade.colors.first.a, 0);
-    expect(fade.colors.last, Colors.black);
+      expect(picture.bottom, lessThan(960)); // stops short
+      expect(fade.colors.first.a, 0);
+      expect(fade.colors.last, painting.ground);
+      // ...which carries on to the bottom of the page.
+      expect(
+        tester
+            .widget<ColoredBox>(
+              find.descendant(
+                of: find.byType(SkyPainting),
+                matching: find.byType(ColoredBox),
+              ),
+            )
+            .color,
+        painting.ground,
+      );
+    });
+  }
+
+  test("Al Ghat road's ground is evening asphalt, never black, and white "
+      'words read on it', () {
+    final ground = alGhatRoadPainting.ground;
+
+    expect(ground.computeLuminance(), greaterThan(0.01));
+    expect(1.05 / (ground.computeLuminance() + 0.05), greaterThan(7));
   });
 
   testWidgets('with large text, the town moves down with the bigger '

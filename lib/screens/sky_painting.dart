@@ -2,10 +2,16 @@ import 'dart:math' show max, min;
 
 import 'package:flutter/material.dart';
 
-/// A painting behind the Times tab: its file, and where its subject (the
-/// town, the skyline) starts and ends, as shares of its height from the top,
-/// measured on the file.
-typedef Painting = ({String asset, double subjectTop, double subjectBottom});
+/// A painting behind the Times tab: its file, where its subject (the town,
+/// the skyline) starts and ends, as shares of its height from the top,
+/// measured on the file, and the colour of its ground at the bottom, which
+/// carries on down the page where the painting stops short.
+typedef Painting = ({
+  String asset,
+  double subjectTop,
+  double subjectBottom,
+  Color ground,
+});
 
 /// Marks the painting's picture.
 const paintingKey = ValueKey('painting');
@@ -29,7 +35,7 @@ const timesTopBelowStatusBar = 355.0;
 const paintingSubjectBelowStatusBar =
     countdownFootBelowStatusBar + _subjectBelowCountdown;
 
-/// The bottom share of a painting that fades into the black page, so no
+/// The bottom share of a painting that fades into its ground's colour, so no
 /// edge shows where it stops short of the screen's bottom.
 const _fade = 0.15;
 
@@ -46,7 +52,7 @@ const _textPartOfCountdown = 109.0;
 /// countdown. A tall subject (Riyadh's skyline) moves up rather than run
 /// into the times, but never into the countdown; and the painting only grows
 /// to reach the bottom of the screen while its subject still clears the
-/// times; otherwise the black page shows below it.
+/// times; otherwise its ground's colour carries on below it.
 class SkyPainting extends StatelessWidget {
   const SkyPainting({super.key, required this.painting, this.marks});
 
@@ -58,7 +64,7 @@ class SkyPainting extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, screen) {
-      final (:asset, :subjectTop, :subjectBottom) = painting;
+      final (:asset, :subjectTop, :subjectBottom, :ground) = painting;
       final textGrowth = MediaQuery.textScalerOf(context).scale(1) - 1;
       final shift =
           MediaQuery.paddingOf(context).top + _textPartOfCountdown * textGrowth;
@@ -89,6 +95,7 @@ class SkyPainting extends StatelessWidget {
       return Stack(
         clipBehavior: Clip.hardEdge,
         children: [
+          Positioned.fill(child: ColoredBox(color: ground)),
           Positioned(
             top: top,
             left: (screen.maxWidth - width) / 2,
@@ -110,12 +117,12 @@ class SkyPainting extends StatelessWidget {
               left: 0,
               right: 0,
               height: _fade * height + 1,
-              child: const DecoratedBox(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0x00000000), Colors.black],
+                    colors: [ground.withValues(alpha: 0), ground],
                   ),
                 ),
               ),

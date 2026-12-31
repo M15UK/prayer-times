@@ -12,6 +12,7 @@ const _styles = [
   AppColour.valley,
   AppColour.riyadh,
   AppColour.alGhat,
+  AppColour.alGhatRoad,
   AppColour.sky,
   AppColour.warm,
   AppColour.wallpaper,
@@ -28,6 +29,7 @@ String styleName(AppLocalizations text, AppColour colour) => switch (colour) {
   AppColour.valley => text.colourValley,
   AppColour.riyadh => text.colourRiyadh,
   AppColour.alGhat => text.colourAlGhat,
+  AppColour.alGhatRoad => text.colourAlGhatRoad,
   AppColour.sky => text.colourSky,
   AppColour.warm => text.colourWarm,
   AppColour.wallpaper => text.colourWallpaper,
@@ -216,9 +218,7 @@ class StylePreview extends StatelessWidget {
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  ColoredBox(
-                    color: picture != null ? Colors.black : colours.surface,
-                  ),
+                  ColoredBox(color: picture?.ground ?? colours.surface),
                   if (picture != null)
                     Image.asset(
                       picture.asset,

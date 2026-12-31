@@ -14,6 +14,10 @@ enum AppColour {
   /// day: the Tuwaiq escarpment, the wind farm and the palms, over dunes.
   alGhat,
 
+  /// Sky's colours, with the road climbing through the cut in the ridge above
+  /// Al Ghat behind the Times tab all day.
+  alGhatRoad,
+
   /// Plain sky: the countdown sits on the colour of the sky at the current
   /// prayer.
   sky,

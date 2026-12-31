@@ -41,7 +41,9 @@ void main() {
   });
 
   testWidgets('chooses a style from a preview of each: Valley, Riyadh, Al '
-      'Ghat, Plain sky, Warm or wallpaper colours', (tester) async {
+      'Ghat, Al Ghat road, Plain sky, Warm or wallpaper colours', (
+    tester,
+  ) async {
     final display = await pumpDisplay(tester);
 
     expect(find.text('Style'), findsOneWidget);
@@ -49,20 +51,21 @@ void main() {
       'Valley',
       'Riyadh',
       'Al Ghat',
+      'Al Ghat road',
       'Plain sky',
       'Warm',
       'Wallpaper colours',
     ]) {
       expect(find.text(name), findsOneWidget);
     }
-    expect(find.byType(StylePreview), findsNWidgets(6));
-    // The three paintings' previews show them; the others have none.
+    expect(find.byType(StylePreview), findsNWidgets(7));
+    // The four paintings' previews show them; the others have none.
     expect(
       find.descendant(
         of: find.byType(StylePreview),
         matching: find.byType(Image),
       ),
-      findsNWidgets(3),
+      findsNWidgets(4),
     );
     expect(find.text('Teal'), findsNothing); // the old colours are gone
     expect(find.textContaining('Android 12'), findsNothing);

@@ -224,6 +224,7 @@ void main() {
       (AppColour.valley, valleyPainting, 'town'),
       (AppColour.riyadh, riyadhPainting, 'skyline and palaces'),
       (AppColour.alGhat, alGhatPainting, 'escarpment and palms'),
+      (AppColour.alGhatRoad, alGhatRoadPainting, 'ridge and bridge'),
     ]) {
       testWidgets("on ${style.name}, your phone shows the painting's whole "
           '$what under the countdown, clear of the times', (tester) async {

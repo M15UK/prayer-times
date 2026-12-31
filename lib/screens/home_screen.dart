@@ -418,7 +418,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ? SystemUiOverlayStyle.light
               : SystemUiOverlayStyle.dark,
           child: Scaffold(
-            backgroundColor: picture == null ? null : Colors.black,
+            backgroundColor: picture?.ground,
             body: Stack(
               key: _body,
               children: [

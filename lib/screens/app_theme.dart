@@ -24,7 +24,8 @@ ThemeData appTheme(
     AppColour.sky ||
     AppColour.valley ||
     AppColour.riyadh ||
-    AppColour.alGhat => _skyScheme(dark: dark),
+    AppColour.alGhat ||
+    AppColour.alGhatRoad => _skyScheme(dark: dark),
     AppColour.wallpaper when wallpaper != null => wallpaper,
     AppColour.warm || AppColour.wallpaper => _warmScheme(dark: dark),
   };
@@ -43,7 +44,8 @@ ThemeData appTheme(
           case AppColour.sky ||
               AppColour.valley ||
               AppColour.riyadh ||
-              AppColour.alGhat)
+              AppColour.alGhat ||
+              AppColour.alGhatRoad)
         (dark ? _darkSky : _lightSky).copyWith(painting: stylePainting(colour)),
     ],
   );
@@ -59,6 +61,7 @@ const Painting valleyPainting = (
   asset: 'assets/backgrounds/valley.jpg',
   subjectTop: 0.433,
   subjectBottom: 0.49,
+  ground: Colors.black,
 );
 
 /// Riyadh's painting at dusk, drawn zoomed out: from the Kingdom Centre's
@@ -67,6 +70,7 @@ const Painting riyadhPainting = (
   asset: 'assets/backgrounds/riyadh.jpg',
   subjectTop: 0.4263,
   subjectBottom: 0.6042,
+  ground: Colors.black,
 );
 
 /// Al Ghat's desert at sunset: from the top of the Tuwaiq escarpment to the
@@ -75,6 +79,19 @@ const Painting alGhatPainting = (
   asset: 'assets/backgrounds/al_ghat.jpg',
   subjectTop: 0.453,
   subjectBottom: 0.53,
+  ground: Colors.black,
+);
+
+/// The road up through the cut in the ridge above Al Ghat, just after
+/// sunset: from the ridge's flat top (its masts stand up beside the
+/// countdown) to a strip of ground below the bridge, so the bridge keeps
+/// clear of the words under it (measured on the file). Its road carries on
+/// down the page.
+const Painting alGhatRoadPainting = (
+  asset: 'assets/backgrounds/al_ghat_road.jpg',
+  subjectTop: 0.4622,
+  subjectBottom: 0.644,
+  ground: Color(0xFF22263A),
 );
 
 /// [colour]'s painting behind the Times tab, all day; null for a style with
@@ -83,6 +100,7 @@ Painting? stylePainting(AppColour colour) => switch (colour) {
   AppColour.valley => valleyPainting,
   AppColour.riyadh => riyadhPainting,
   AppColour.alGhat => alGhatPainting,
+  AppColour.alGhatRoad => alGhatRoadPainting,
   AppColour.sky || AppColour.warm || AppColour.wallpaper => null,
 };
 
