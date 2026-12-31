@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/clock_format.dart';
+import 'package:prayer_times/data/extra_times.dart';
 import 'package:prayer_times/data/saved_set.dart';
 import 'package:prayer_times/data/saved_setting.dart';
 import 'package:prayer_times/data/timetable.dart';
@@ -16,10 +17,12 @@ class DisplaySettings {
     ValueNotifier<AppColour>? colour,
     ValueNotifier<ClockFormat>? clock,
     ValueNotifier<Set<Prayer>>? hiddenTimes,
+    ValueNotifier<Set<ExtraTime>>? hiddenExtras,
   }) : themeMode = themeMode ?? ValueNotifier(ThemeMode.system),
        colour = colour ?? ValueNotifier(AppColour.teal),
        clock = clock ?? ValueNotifier(ClockFormat.phone),
-       hiddenTimes = hiddenTimes ?? ValueNotifier(const {});
+       hiddenTimes = hiddenTimes ?? ValueNotifier(const {}),
+       hiddenExtras = hiddenExtras ?? ValueNotifier(const {});
 
   /// The choices saved on the phone. Never rename these keys.
   factory DisplaySettings.saved(SharedPreferences storage) => DisplaySettings(
@@ -42,6 +45,11 @@ class DisplaySettings {
       fallback: ClockFormat.phone,
     ),
     hiddenTimes: SavedSet(storage, key: 'hiddenTimes', values: Prayer.values),
+    hiddenExtras: SavedSet(
+      storage,
+      key: 'hiddenExtraTimes',
+      values: ExtraTime.values,
+    ),
   );
 
   /// Light, dark, or as the phone.
@@ -53,4 +61,7 @@ class DisplaySettings {
 
   /// Times left out of the list and the widgets (still counted down to).
   final ValueNotifier<Set<Prayer>> hiddenTimes;
+
+  /// Worked-out times left out of the home screen.
+  final ValueNotifier<Set<ExtraTime>> hiddenExtras;
 }

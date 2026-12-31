@@ -30,6 +30,32 @@ tz.TZDateTime momentOf(tz.Location zone, String date, String clockTime) {
   return tz.TZDateTime(zone, day.year, day.month, day.day, hour, minute);
 }
 
+/// "HH:mm" for [moment] on its own zone's clock.
+String clockTimeOf(tz.TZDateTime moment) {
+  String twoDigits(int value) => value.toString().padLeft(2, '0');
+  return '${twoDigits(moment.hour)}:${twoDigits(moment.minute)}';
+}
+
+/// The calendar date ("yyyy-mm-dd") after [date].
+String nextDate(String date) {
+  final day = DateTime.parse(date);
+  return DateTime.utc(
+    day.year,
+    day.month,
+    day.day + 1,
+  ).toIso8601String().substring(0, 10);
+}
+
+/// The calendar date ("yyyy-mm-dd") before [date].
+String previousDate(String date) {
+  final day = DateTime.parse(date);
+  return DateTime.utc(
+    day.year,
+    day.month,
+    day.day - 1,
+  ).toIso8601String().substring(0, 10);
+}
+
 /// One prayer still to come: its [date] and clock [time] as the timetable
 /// shows them, and the real moment [at] which it starts.
 typedef UpcomingPrayer = ({
