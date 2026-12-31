@@ -5,19 +5,77 @@
   "place": "London",
   "calculated": "",
   "openApp": "Open the app to update the times",
+  "weekdays": [
+    "Sun",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat"
+  ],
   "days": [
     {
       "start": 1792882800000,
       "end": 1792972800000,
       "date": "Sun 25 Oct",
       "hijri": "14 Jum I",
+      "longDate": "Sun 25 October",
+      "hijriDate": {
+        "day": 14,
+        "dayText": "14",
+        "month": "Jumada al-Ula",
+        "year": "1448",
+        "length": 30,
+        "startsOn": 1
+      },
+      "ramadan": {
+        "title": "Ramadan",
+        "detail": "in 106 days"
+      },
       "rows": [
-        {"name": "Fajr", "time": "05:04", "at": 1792904640000, "counts": true},
-        {"name": "Sunrise", "time": "06:39", "at": 1792910340000, "counts": false},
-        {"name": "Dhuhr", "time": "11:50", "at": 1792929000000, "counts": true},
-        {"name": "Asr", "time": "14:17", "at": 1792937820000, "counts": true},
-        {"name": "Maghrib", "time": "16:50", "at": 1792947000000, "counts": true},
-        {"name": "Isha", "time": "18:17", "at": 1792952220000, "counts": true}
+        {
+          "name": "Fajr",
+          "time": "05:04",
+          "at": 1792904640000,
+          "counts": true,
+          "slot": 0
+        },
+        {
+          "name": "Sunrise",
+          "time": "06:39",
+          "at": 1792910340000,
+          "counts": false,
+          "slot": 1
+        },
+        {
+          "name": "Dhuhr",
+          "time": "11:50",
+          "at": 1792929000000,
+          "counts": true,
+          "slot": 2
+        },
+        {
+          "name": "Asr",
+          "time": "14:17",
+          "at": 1792937820000,
+          "counts": true,
+          "slot": 3
+        },
+        {
+          "name": "Maghrib",
+          "time": "16:50",
+          "at": 1792947000000,
+          "counts": true,
+          "slot": 4
+        },
+        {
+          "name": "Isha",
+          "time": "18:17",
+          "at": 1792952220000,
+          "counts": true,
+          "slot": 5
+        }
       ]
     },
     {
@@ -25,13 +83,62 @@
       "end": 1793059200000,
       "date": "Mon 26 Oct",
       "hijri": "15 Jum I",
+      "longDate": "Mon 26 October",
+      "hijriDate": {
+        "day": 15,
+        "dayText": "15",
+        "month": "Jumada al-Ula",
+        "year": "1448",
+        "length": 30,
+        "startsOn": 1
+      },
+      "ramadan": {
+        "title": "Ramadan",
+        "detail": "in 105 days"
+      },
       "rows": [
-        {"name": "Fajr", "time": "05:05", "at": 1792991100000, "counts": true},
-        {"name": "Sunrise", "time": "06:41", "at": 1792996860000, "counts": false},
-        {"name": "Dhuhr", "time": "11:50", "at": 1793015400000, "counts": true},
-        {"name": "Asr", "time": "14:15", "at": 1793024100000, "counts": true},
-        {"name": "Maghrib", "time": "16:48", "at": 1793033280000, "counts": true},
-        {"name": "Isha", "time": "18:15", "at": 1793038500000, "counts": true}
+        {
+          "name": "Fajr",
+          "time": "05:05",
+          "at": 1792991100000,
+          "counts": true,
+          "slot": 0
+        },
+        {
+          "name": "Sunrise",
+          "time": "06:41",
+          "at": 1792996860000,
+          "counts": false,
+          "slot": 1
+        },
+        {
+          "name": "Dhuhr",
+          "time": "11:50",
+          "at": 1793015400000,
+          "counts": true,
+          "slot": 2
+        },
+        {
+          "name": "Asr",
+          "time": "14:15",
+          "at": 1793024100000,
+          "counts": true,
+          "slot": 3
+        },
+        {
+          "name": "Maghrib",
+          "time": "16:48",
+          "at": 1793033280000,
+          "counts": true,
+          "slot": 4
+        },
+        {
+          "name": "Isha",
+          "time": "18:15",
+          "at": 1793038500000,
+          "counts": true,
+          "slot": 5
+        }
       ]
     }
   ]

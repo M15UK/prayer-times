@@ -11,6 +11,7 @@ import 'package:prayer_times/data/calculated_timetable.dart';
 import 'package:prayer_times/data/clock_format.dart';
 import 'package:prayer_times/data/place.dart';
 import 'package:prayer_times/data/timetable.dart';
+import 'package:prayer_times/data/widget_looks.dart';
 import 'package:prayer_times/data/widget_payload.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 
@@ -66,6 +67,7 @@ void main() {
       text: english,
       hidden: {Prayer.sunrise},
       clock: ClockFormat.twelveHour,
+      looks: {HomeWidget.strip: lookGlass, HomeWidget.ring: '#2F62A0'},
     );
 
     expect(
@@ -87,7 +89,53 @@ void main() {
       'time': '14:57',
       'at': DateTime.utc(2026, 10, 25, 14, 57).millisecondsSinceEpoch,
       'counts': true,
+      'slot': 3,
     });
+  });
+
+  /// What the Ramadan widget says at London's midday on a date.
+  Map<String, Object?> ramadanOn(
+    int year,
+    int month,
+    int day, [
+    AppLocalizations? text,
+  ]) {
+    final payload = widgetPayload(
+      times: (
+        timetable: calculateTimetable(
+          latitude: london.point.latitude,
+          longitude: london.point.longitude,
+          timeZone: 'Europe/London',
+          year: year,
+          method: CalculatedMethod.muslimWorldLeague,
+        ),
+        place: london,
+        at: london.point,
+      ),
+      now: DateTime.utc(year, month, day, 12),
+      asr: AsrMethod.standard,
+      text: text ?? english,
+    );
+    return ((payload['days']! as List).first as Map)['ramadan']
+        as Map<String, Object?>;
+  }
+
+  test('counts the days to Ramadan, then its days, then to the next one', () {
+    expect(ramadanOn(2027, 2, 6)['detail'], 'in 2 days');
+    expect(ramadanOn(2027, 2, 7)['detail'], 'tomorrow');
+    expect(ramadanOn(2027, 2, 8)['detail'], 'day 1');
+    expect(ramadanOn(2027, 3, 8)['detail'], 'day 29');
+    expect(ramadanOn(2027, 3, 9)['detail'], 'in 325 days'); // Eid al-Fitr
+  });
+
+  test('says the way to Ramadan as Arabic counts days', () {
+    expect(ramadanOn(2027, 1, 1, arabic), {
+      'title': 'رمضان',
+      'detail': 'بعد ٣٨ يوما',
+    });
+    expect(ramadanOn(2027, 2, 1, arabic)['detail'], 'بعد ٧ أيام');
+    expect(ramadanOn(2027, 2, 6, arabic)['detail'], 'بعد يومين');
+    expect(ramadanOn(2027, 2, 7, arabic)['detail'], 'غدا');
   });
 
   test('marks adjusted times too', () {

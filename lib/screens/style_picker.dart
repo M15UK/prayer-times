@@ -50,12 +50,12 @@ class StylePicker extends StatelessWidget {
                   runSpacing: _gap,
                   children: [
                     for (final style in AppColour.values)
-                      _StyleOption(
-                        style: style,
+                      PictureOption(
                         name: styleName(text, style),
                         chosen: style == chosen,
                         width: width,
                         onTap: () => setting.value = style,
+                        child: StylePreview(style: style),
                       ),
                   ],
                 );
@@ -68,21 +68,24 @@ class StylePicker extends StatelessWidget {
   }
 }
 
-/// One style: its preview, ringed when chosen, and its name.
-class _StyleOption extends StatelessWidget {
-  const _StyleOption({
-    required this.style,
+/// One of several looks: its picture, ringed when chosen, and its name.
+class PictureOption extends StatelessWidget {
+  const PictureOption({
+    super.key,
     required this.name,
     required this.chosen,
     required this.width,
     required this.onTap,
+    required this.child,
   });
 
-  final AppColour style;
   final String name;
   final bool chosen;
   final double width;
   final VoidCallback onTap;
+
+  /// The picture, its corners 14 round.
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +120,7 @@ class _StyleOption extends StatelessWidget {
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(3),
-                          child: StylePreview(style: style),
+                          child: child,
                         ),
                       ),
                       // A tick as well as the ring, so the choice never rests

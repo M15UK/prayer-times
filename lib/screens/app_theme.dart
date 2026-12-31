@@ -215,6 +215,9 @@ TextStyle? withWeight(TextStyle? style, FontWeight weight) => style?.copyWith(
 const glass = Color(0x66101A33);
 const solidGlass = Color(0xFF101A33);
 
+/// The sun's gold, for what stands out on [glass].
+const goldOnGlass = Color(0xFFFFD58A);
+
 /// [size] for words on [glass]: the app's own font in both languages, at
 /// [weight], or bold when the phone asks for bold text.
 TextStyle? onGlass(

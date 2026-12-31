@@ -166,6 +166,7 @@ class _FullScreenAlertState extends State<_FullScreenAlert>
           if (!didPop) _close();
         },
         child: Scaffold(
+          resizeToAvoidBottomInset: false, // see stale_keyboard_test.dart
           backgroundColor: sky.ground.last,
           body: LayoutBuilder(
             builder: (context, box) {

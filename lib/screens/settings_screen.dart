@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:prayer_times/data/calculation_settings.dart';
 import 'package:prayer_times/data/display_settings.dart';
 import 'package:prayer_times/data/timetable.dart';
+import 'package:prayer_times/data/widget_channel.dart';
 import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/calculation_screen.dart';
 import 'package:prayer_times/screens/display_screen.dart';
 import 'package:prayer_times/screens/privacy_screen.dart';
+import 'package:prayer_times/screens/widgets_screen.dart';
 
 /// The Settings tab: two groups of rows, each with a round icon. The first
 /// changes how the times are worked out and shown; the second shares the
@@ -21,6 +23,7 @@ class SettingsScreen extends StatelessWidget {
     required this.calculation,
     required this.onChangePlace,
     this.onShare,
+    this.widgetTools,
   });
 
   /// Setting any of these saves it and updates the whole app at once.
@@ -40,6 +43,10 @@ class SettingsScreen extends StatelessWidget {
   /// Opens the phone's share sheet with the app's link (null: the phone
   /// can't share yet, so the row is left out).
   final VoidCallback? onShare;
+
+  /// The phone's drawing and adding of home-screen widgets (null: it has
+  /// none, so the row is left out).
+  final WidgetTools? widgetTools;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +76,13 @@ class SettingsScreen extends StatelessWidget {
             onTap: () =>
                 open(DisplayScreen(display: display, language: language)),
           ),
+          if (widgetTools case final tools?)
+            _Row(
+              icon: Icons.widgets_outlined,
+              title: text.widgets,
+              onTap: () =>
+                  open(WidgetsScreen(looks: display.widgetLooks, tools: tools)),
+            ),
         ]),
         const SizedBox(height: 16),
         _Group([

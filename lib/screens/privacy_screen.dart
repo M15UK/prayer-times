@@ -27,6 +27,7 @@ class PrivacyScreen extends StatelessWidget {
       (text.sourcesTitle, text.sources),
     ];
     return Scaffold(
+      resizeToAvoidBottomInset: false, // see stale_keyboard_test.dart
       appBar: AppBar(title: Text(text.privacyPolicy)),
       body: SelectionArea(
         child: ListView(

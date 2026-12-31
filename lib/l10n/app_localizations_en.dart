@@ -476,16 +476,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabAlerts => 'Alerts';
 
   @override
+  String get tabCalendar => 'Calendar';
+
+  @override
+  String get monthlyTimetable => 'Monthly timetable';
+
+  @override
+  String get monthView => 'Month view';
+
+  @override
+  String monthsSpanned(String first, String last) {
+    return '$first to $last';
+  }
+
+  @override
+  String occasion(String occasion) {
+    String _temp0 = intl.Intl.selectLogic(occasion, {
+      'ramadan': 'First day of Ramadan',
+      'eidAlFitr': 'Eid al-Fitr',
+      'eidAlAdha': 'Eid al-Adha',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noTimesThatDay => 'No times for this day';
+
+  @override
+  String get noTimesThatMonth => 'No times for this month';
+
+  @override
   String get tabQibla => 'Qibla';
 
   @override
-  String get qiblaTurnRight => 'Turn right';
+  String get qiblaTurnRight => 'To your right';
 
   @override
-  String get qiblaTurnLeft => 'Turn left';
+  String get qiblaTurnLeft => 'To your left';
 
   @override
-  String get qiblaAhead => 'Facing';
+  String get qiblaAhead => 'You\'re facing the';
 
   @override
   String get qiblaFromNorth => 'From north';
@@ -496,7 +527,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get compassWeak => 'Move your device in a figure of eight';
+  String get compassWeak => 'Draw an 8 with your device';
 
   @override
   String get compassDisturbed => 'The compass may be wrong here';
@@ -637,4 +668,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateLater => 'Later';
+
+  @override
+  String get widgets => 'Widgets';
+
+  @override
+  String widgetName(String widget) {
+    String _temp0 = intl.Intl.selectLogic(widget, {
+      'day': 'Today\'s prayers',
+      'strip': 'Prayer row',
+      'slim': 'Next prayer strip',
+      'next': 'Next prayer',
+      'hijriDay': 'Hijri date',
+      'sun': 'Sun and prayers',
+      'hijriMonth': 'Hijri month',
+      'ring': 'Ring',
+      'ramadan': 'Ramadan countdown',
+      'list': 'Prayer list',
+      'mini': 'Next prayer (mini)',
+      'dateLocation': 'Date and location',
+      'prayerStrip': 'Prayer strip',
+      'fullHorizontal': 'Full horizontal',
+      'digitalClock': 'Digital clock',
+      'fullVertical': 'Full vertical',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get lookPrayers => 'Paintings';
+
+  @override
+  String get lookGlass => 'Dark glass';
+
+  @override
+  String get lookWhite => 'White';
+
+  @override
+  String get lookClear => 'Clear';
+
+  @override
+  String get lookOwn => 'Pick a colour';
+
+  @override
+  String get lookColour => 'Colour';
+
+  @override
+  String get lookShade => 'Shade';
+
+  @override
+  String get addToHomeScreen => 'Add';
+
+  @override
+  String get addWidgetByHand =>
+      'Add it from your home screen\'s own Widgets list';
+
+  @override
+  String ramadanIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days days',
+      one: 'tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ramadanDay(int day) {
+    return 'day $day';
+  }
 }

@@ -8,17 +8,29 @@ import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.util.SizeF
 import android.view.WindowManager
 import com.mesharialsadoun.prayer_times.alerts.AlertScheduler
 import com.mesharialsadoun.prayer_times.alerts.isOverLockScreenAlert
 import com.mesharialsadoun.prayer_times.compass.Compass
 import com.mesharialsadoun.prayer_times.dnd.DndScheduler
+import com.mesharialsadoun.prayer_times.widget.DrawnWidget
+import com.mesharialsadoun.prayer_times.widget.WIDGET_STYLES
+import com.mesharialsadoun.prayer_times.widget.artMoment
+import com.mesharialsadoun.prayer_times.widget.artViews
+import com.mesharialsadoun.prayer_times.widget.askToAdd
+import com.mesharialsadoun.prayer_times.widget.lookOf
+import com.mesharialsadoun.prayer_times.widget.previewPng
 import com.mesharialsadoun.prayer_times.widget.refreshWidgets
+import com.mesharialsadoun.prayer_times.widget.savedPayload
 import com.mesharialsadoun.prayer_times.widget.storePayload
+import com.mesharialsadoun.prayer_times.widget.stylePng
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.StandardMethodCodec
 
 class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,20 +70,11 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
-        // The app hands the home-screen widgets their times here
-        // (lib/data/widget_channel.dart).
-        MethodChannel(messenger, WIDGET_CHANNEL).setMethodCallHandler { call, result ->
-            val json = call.arguments as? String
-            when {
-                call.method != "publish" -> result.notImplemented()
-                json == null -> result.error("bad_payload", "The widget times must be text", null)
-                else -> {
-                    storePayload(this, json)
-                    refreshWidgets(this)
-                    result.success(null)
-                }
-            }
-        }
+        // The home-screen widgets' times, previews and adding
+        // (lib/data/widget_channel.dart). In the background, one at a time:
+        // drawing them on the screen's own thread would make the app stutter.
+        MethodChannel(messenger, WIDGET_CHANNEL, StandardMethodCodec.INSTANCE, messenger.makeBackgroundTaskQueue())
+            .setMethodCallHandler(::onWidgetCall)
         // The prayer alerts, Do Not Disturb times, and whether the phone is
         // locked (lib/data/alert_channel.dart).
         MethodChannel(messenger, ALERTS_CHANNEL).setMethodCallHandler { call, result ->
@@ -128,6 +131,37 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
             }
+        }
+    }
+
+    private fun onWidgetCall(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method == "publish") {
+            val json = call.arguments as? String
+                ?: return result.error("bad_payload", "The widget times must be text", null)
+            storePayload(this, json)
+            refreshWidgets(this)
+            return result.success(null)
+        }
+        if (call.method != "preview" && call.method != "add") return result.notImplemented()
+        val adding = call.method == "add"
+        val name = call.argument<String>("widget")
+        val look = lookOf(call.argument<String>("look"))
+        val drawn = DrawnWidget.entries.firstOrNull { it.key == name }
+        val style = WIDGET_STYLES.firstOrNull { it.provider.simpleName == name }
+        when {
+            drawn != null && adding -> {
+                val moment = artMoment(this, savedPayload(this), System.currentTimeMillis())
+                val preview = artViews(this, drawn, look, moment, listOf(SizeF(drawn.width, drawn.height)))
+                result.success(askToAdd(this, drawn.provider, preview))
+            }
+            drawn != null -> result.success(previewPng(this, drawn, look))
+            style != null && adding -> result.success(askToAdd(this, style.provider))
+            style != null -> {
+                val (width, height) = listOf("width", "height").map { (call.argument<Double>(it) ?: 0.0).toFloat() }
+                if (width < 1 || height < 1) return result.error("bad_size", "A widget needs a size", null)
+                runOnUiThread { result.success(stylePng(this, style, width, height)) }
+            }
+            else -> result.error("bad_widget", "There is no widget called $name", null)
         }
     }
 

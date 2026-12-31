@@ -474,13 +474,44 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tabAlerts => 'التنبيهات';
 
   @override
+  String get tabCalendar => 'التقويم';
+
+  @override
+  String get monthlyTimetable => 'جدول الشهر';
+
+  @override
+  String get monthView => 'عرض الشهر';
+
+  @override
+  String monthsSpanned(String first, String last) {
+    return '$first إلى $last';
+  }
+
+  @override
+  String occasion(String occasion) {
+    String _temp0 = intl.Intl.selectLogic(occasion, {
+      'ramadan': 'أول أيام رمضان',
+      'eidAlFitr': 'عيد الفطر',
+      'eidAlAdha': 'عيد الأضحى',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noTimesThatDay => 'لا توجد أوقات لهذا اليوم';
+
+  @override
+  String get noTimesThatMonth => 'لا توجد أوقات لهذا الشهر';
+
+  @override
   String get tabQibla => 'القبلة';
 
   @override
-  String get qiblaTurnRight => 'استدر يمينا';
+  String get qiblaTurnRight => 'إلى يمينك';
 
   @override
-  String get qiblaTurnLeft => 'استدر يسارا';
+  String get qiblaTurnLeft => 'إلى يسارك';
 
   @override
   String get qiblaAhead => 'أمامك';
@@ -494,7 +525,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get compassWeak => 'حرك جهازك على شكل الرقم 8';
+  String get compassWeak => 'ارسم الرقم 8 بجهازك';
 
   @override
   String get compassDisturbed => 'قد لا تكون البوصلة دقيقة هنا';
@@ -635,4 +666,77 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateLater => 'لاحقا';
+
+  @override
+  String get widgets => 'الويدجت';
+
+  @override
+  String widgetName(String widget) {
+    String _temp0 = intl.Intl.selectLogic(widget, {
+      'day': 'اليوم',
+      'strip': 'المواقيت الستة',
+      'slim': 'الصلاة القادمة، عريض',
+      'next': 'الصلاة القادمة',
+      'hijriDay': 'التاريخ الهجري',
+      'sun': 'مسار الشمس',
+      'hijriMonth': 'الشهر الهجري',
+      'ring': 'الحلقة',
+      'ramadan': 'كم بقي على رمضان',
+      'list': 'قائمة اليوم',
+      'mini': 'الصلاة القادمة (مصغر)',
+      'dateLocation': 'التاريخ والموقع',
+      'prayerStrip': 'شريط الصلوات',
+      'fullHorizontal': 'أفقي كامل',
+      'digitalClock': 'ساعة رقمية',
+      'fullVertical': 'عمودي كامل',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get lookPrayers => 'لوحات';
+
+  @override
+  String get lookGlass => 'زجاج داكن';
+
+  @override
+  String get lookWhite => 'أبيض';
+
+  @override
+  String get lookClear => 'شفاف';
+
+  @override
+  String get lookOwn => 'اختر لونا';
+
+  @override
+  String get lookColour => 'اللون';
+
+  @override
+  String get lookShade => 'الدرجة';
+
+  @override
+  String get addToHomeScreen => 'إضافة';
+
+  @override
+  String get addWidgetByHand => 'أضفها من قائمة الويدجت في الشاشة الرئيسية';
+
+  @override
+  String ramadanIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بعد $days يوم',
+      many: 'بعد $days يوما',
+      few: 'بعد $days أيام',
+      two: 'بعد يومين',
+      one: 'غدا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ramadanDay(int day) {
+    return 'اليوم $day';
+  }
 }

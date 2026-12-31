@@ -25,6 +25,7 @@ class DisplayScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     return Scaffold(
+      resizeToAvoidBottomInset: false, // see stale_keyboard_test.dart
       appBar: AppBar(title: Text(text.display)),
       body: ListView(
         children: [

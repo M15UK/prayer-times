@@ -106,8 +106,9 @@ void main() {
     expect(find.text('Tehran'), findsNothing); // Sunni methods only
     expect(
       find.text(
-        'Fajr ${isolated('18°')}, Isha ${isolated('18°')}, angles not '
-        'confirmed by the organisation',
+        'Fajr ${isolated('18°')}, Isha ${isolated('18°')}, '
+        'Dhuhr ${isolated('+2')} min, angles not confirmed by the '
+        'organisation',
       ),
       findsOneWidget, // JAKIM
     );

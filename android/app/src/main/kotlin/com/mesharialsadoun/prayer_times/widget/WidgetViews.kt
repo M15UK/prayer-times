@@ -157,7 +157,7 @@ private fun timeText(clock: ClockText, bold: Boolean, marker: Float): CharSequen
     return text
 }
 
-private fun baseViews(context: Context, layout: Int, payload: Payload?) =
+internal fun baseViews(context: Context, layout: Int, payload: Payload?) =
     RemoteViews(context.packageName, layout).apply {
         // The app's language may differ from the phone's, so set either way.
         // With nothing saved yet, the phone's own direction is kept.
@@ -175,7 +175,7 @@ private fun baseViews(context: Context, layout: Int, payload: Payload?) =
         }
     }
 
-private fun RemoteViews.showMessage(context: Context, payload: Payload?): RemoteViews {
+internal fun RemoteViews.showMessage(context: Context, payload: Payload?): RemoteViews {
     setViewVisibility(R.id.content, View.GONE)
     setViewVisibility(R.id.message, View.VISIBLE)
     setTextViewText(R.id.message, payload?.openApp ?: context.getString(R.string.widget_open_app))
@@ -183,10 +183,16 @@ private fun RemoteViews.showMessage(context: Context, payload: Payload?): Remote
 }
 
 /** Counts down to [at], or hides the countdown when it can't be trusted to stop at zero. */
-private fun RemoteViews.countdownTo(at: Long, now: Long, shown: Boolean, format: String) {
-    setViewVisibility(R.id.countdown, if (shown) View.VISIBLE else View.GONE)
+internal fun RemoteViews.countdownTo(
+    at: Long,
+    now: Long,
+    shown: Boolean,
+    format: String,
+    viewId: Int = R.id.countdown,
+) {
+    setViewVisibility(viewId, if (shown) View.VISIBLE else View.GONE)
     if (!shown) return
     // The countdown runs on the phone's uptime clock, so it is set from now.
-    setChronometer(R.id.countdown, SystemClock.elapsedRealtime() + (at - now), format, true)
-    setChronometerCountDown(R.id.countdown, true)
+    setChronometer(viewId, SystemClock.elapsedRealtime() + (at - now), format, true)
+    setChronometerCountDown(viewId, true)
 }

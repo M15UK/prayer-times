@@ -3,7 +3,7 @@ import 'dart:developer' show log;
 import 'dart:io';
 
 import 'package:flutter/foundation.dart'
-    show LicenseEntryWithLineBreaks, LicenseRegistry;
+    show LicenseEntryWithLineBreaks, LicenseRegistry, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -107,6 +107,9 @@ Future<void> main() async {
       ),
       notifications: notifications,
       publishWidgets: publishToAndroidWidgets,
+      widgetTools: defaultTargetPlatform == TargetPlatform.android
+          ? androidWidgetTools
+          : null,
       display: DisplaySettings.saved(storage),
       calculation: calculation,
       alertSettings: AlertSettings.saved(storage),
@@ -138,6 +141,7 @@ class PrayerTimesApp extends StatelessWidget {
     required this.calculation,
     required this.alertSettings,
     this.publishWidgets = noWidgets,
+    this.widgetTools,
     this.replaceDnd = noDnd,
     this.share = noShare,
     this.compass = noCompass,
@@ -165,6 +169,9 @@ class PrayerTimesApp extends StatelessWidget {
 
   /// Hands the home-screen widgets their payload (JSON).
   final Future<void> Function(String json) publishWidgets;
+
+  /// The phone's drawing and adding of widgets, for Settings (null: none).
+  final WidgetTools? widgetTools;
 
   /// True on the app's very first run.
   final bool isFirstLaunch;
@@ -261,6 +268,7 @@ class PrayerTimesApp extends StatelessWidget {
     alerts: alerts,
     notifications: notifications,
     publishWidgets: publishWidgets,
+    widgetTools: widgetTools,
     display: display,
     calculation: calculation,
     alertSettings: alertSettings,
