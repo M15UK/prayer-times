@@ -42,8 +42,11 @@ private val PRAYER_ART = listOf("الفجر", "الشروق", "الظهر", "ا�
  */
 fun artFeatures(word: String): String? = if (word.endsWith("ق")) "'jalt' 1" else null
 
-/** Which time an id is for, as the app's Prayer index: 0 Fajr to 5 Isha. */
-fun slotOf(id: Int): Int = id % SNOOZE_OFFSET
+/**
+ * Which time an id is for, as the app's Prayer index: 0 Fajr to 5 Isha.
+ * Never negative, as in Dart, even for an id another app made up.
+ */
+fun slotOf(id: Int): Int = id.mod(SNOOZE_OFFSET)
 
 fun isReminderId(id: Int): Boolean = id % 100 >= REMINDER_OFFSET
 

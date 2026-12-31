@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 
 /**
  * Shows each prayer alert at its moment, even with the app closed, and makes
@@ -18,6 +19,7 @@ object AlertScheduler {
     const val ACTION_SNOOZE = "com.mesharialsadoun.prayer_times.ALERT_SNOOZE"
     const val EXTRA_ID = "id"
     const val EXTRA_PAYLOAD = "payload"
+    private const val TAG = "PrayerAlerts"
     private const val PREFS = "prayer_alerts"
     private const val KEY_WAITING = "waiting"
     private const val KEY_SHOWING = "showing"
@@ -62,10 +64,15 @@ object AlertScheduler {
     /** Shows what is due, quietens what has been loud for a minute, then waits for the next. */
     fun check(context: Context) {
         val step = alertStep(System.currentTimeMillis(), waiting(context), showing(context))
-        step.loud.forEach { AlertNotifier.show(context, it) }
-        step.quieten.forEach { AlertNotifier.quieten(context, it) }
+        step.loud.forEach { attempt(it) { AlertNotifier.show(context, it) } }
+        step.quieten.forEach { attempt(it) { AlertNotifier.quieten(context, it) } }
         save(context, step.waiting, step.showing)
         wakeAt(context, step.wakeAt)
+    }
+
+    /** One alert that can't be shown must not keep the next alarm from being set below. */
+    private fun attempt(alert: StoredAlert, show: () -> Unit) {
+        runCatching(show).onFailure { Log.e(TAG, "Alert ${alert.id} could not be shown", it) }
     }
 
     private fun addAlert(context: Context, alert: StoredAlert) =

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -168,6 +169,30 @@ void main() {
         () => parseUmmAlQuraCities(jsonDecode('[{"id": 1, "name_en": "X"}]')),
         throwsFormatException,
       );
+    });
+
+    test('rejects a city outside Saudi Arabia, whose times it would give to '
+        'the people there', () {
+      expect(
+        () => parseUmmAlQuraCities(
+          jsonDecode('''[{"id": 1002, "latitude": 51.53, "longitude": -0.03,
+            "name_ar": "الخرج", "name_en": "Al Kharj"}]'''),
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('accepts every city in our published list', () {
+      final published = jsonDecode(
+        File('api/v1/saudi/cities.json').readAsStringSync(),
+      ) as List;
+
+      final cities = parseUmmAlQuraCities([
+        for (final city in published.cast<Map<String, Object?>>())
+          {...city, 'name_en': city['nameEn'], 'name_ar': city['nameAr']},
+      ]);
+
+      expect(cities, published);
     });
   });
 }
