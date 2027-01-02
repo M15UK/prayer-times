@@ -20,7 +20,7 @@ class DisplaySettings {
     ValueNotifier<ClockFormat>? clock,
     ValueNotifier<Set<Prayer>>? hiddenTimes,
     ValueNotifier<Set<ExtraTime>>? hiddenExtras,
-    ValueNotifier<WidgetLooks>? widgetLooks,
+    ValueNotifier<WidgetSetups>? widgetLooks,
   }) : themeMode = themeMode ?? ValueNotifier(ThemeMode.system),
        colour = colour ?? ValueNotifier(AppColour.valley),
        clock = clock ?? ValueNotifier(ClockFormat.phone),
@@ -58,8 +58,8 @@ class DisplaySettings {
     widgetLooks: SavedValue(
       storage,
       key: 'widgetLooks',
-      read: readLooks,
-      write: writeLooks,
+      read: readSetups,
+      write: writeSetups,
       fallback: const {},
     ),
   );
@@ -86,6 +86,6 @@ class DisplaySettings {
   /// Worked-out times left out of the home screen.
   final ValueNotifier<Set<ExtraTime>> hiddenExtras;
 
-  /// What each home-screen widget stands on (the Widgets page).
-  final ValueNotifier<WidgetLooks> widgetLooks;
+  /// What the next of each home-screen widget starts with (the Widgets page).
+  final ValueNotifier<WidgetSetups> widgetLooks;
 }

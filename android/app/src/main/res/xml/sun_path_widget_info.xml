@@ -2,6 +2,8 @@
 <!-- Sun and prayers (4×2), drawn by WidgetArt.kt. The 30-minute update is a safety
      net: the widgets' alarm redraws it at each prayer and at midnight. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:configure="com.mesharialsadoun.prayer_times.widget.WidgetSettingsActivity"
     android:initialLayout="@layout/widget_loading"
     android:minWidth="250dp"
     android:minHeight="110dp"
@@ -10,4 +12,7 @@
     android:targetCellWidth="4"
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional"
+    app:widgetStyle="colorful"
+    app:widgetSize="tiny|small|medium|large" />

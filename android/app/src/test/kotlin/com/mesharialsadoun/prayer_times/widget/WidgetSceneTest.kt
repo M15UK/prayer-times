@@ -41,6 +41,23 @@ class WidgetSceneTest {
     }
 
     @Test
+    fun theTimerNamesThePrayerItCounts() {
+        val during = sceneAt(dhuhr + 10 * 60_000)
+
+        assertTrue(during.timer.since)
+        assertEquals("Dhuhr", during.timed.name)
+        assertEquals(listOf(2), during.cells.indices.filter { during.cells[it]!!.isTimed })
+        assertEquals("Asr", during.next.name)
+        assertEquals("Asr", sceneAt(dhuhr + 31 * 60_000).timed.name)
+    }
+
+    @Test
+    fun timesBeforeTheLastPrayerArePast() {
+        assertEquals(listOf(0, 1), sceneAt(dhuhr).cells.indices.filter { sceneAt(dhuhr).cells[it]!!.isPast })
+        assertTrue(sceneAt(beforeFajr).cells.none { it!!.isPast })
+    }
+
+    @Test
     fun aHiddenTimeLeavesItsPlaceEmpty() {
         val display = parsePayload(File("../../test/unit/data/widget_payload_display_fixture.json").readText())!!
 

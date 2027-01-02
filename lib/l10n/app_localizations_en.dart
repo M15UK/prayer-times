@@ -675,6 +675,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String widgetName(String widget) {
     String _temp0 = intl.Intl.selectLogic(widget, {
+      'glassSmall': 'Timer, small',
+      'glassWide': 'Timer, wide',
+      'glass': 'Timer',
+      'glassDay': 'Timer and prayers',
+      'lockSmall': 'Timer, small',
+      'lockWide': 'Timer, wide',
       'day': 'Today\'s prayers',
       'strip': 'Prayer row',
       'slim': 'Next prayer strip',
@@ -695,6 +701,54 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get widgetsPlaced => 'On your home screen';
+
+  @override
+  String get widgetsLocked => 'On your lock screen';
+
+  @override
+  String get widgetsToAdd => 'Add a widget';
+
+  @override
+  String get widgetShows => 'Show';
+
+  @override
+  String get widgetPartTimer => 'Timer';
+
+  @override
+  String get widgetPartLine => 'Line';
+
+  @override
+  String get widgetPartTime => 'Time of the adhan';
+
+  @override
+  String get widgetPartTimes => 'All six times';
+
+  @override
+  String get widgetPartDate => 'Date';
+
+  @override
+  String get widgetPartPlace => 'City';
+
+  @override
+  String get widgetTextSize => 'Text size';
+
+  @override
+  String get textSmaller => 'Small';
+
+  @override
+  String get textLarger => 'Large';
+
+  @override
+  String get widgetLook => 'Look';
+
+  @override
+  String get lookLiquid => 'Glass';
+
+  @override
+  String get lookLevel => 'Glass level';
 
   @override
   String get lookPrayers => 'Paintings';

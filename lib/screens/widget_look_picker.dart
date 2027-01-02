@@ -4,6 +4,7 @@ import 'package:prayer_times/data/app_colour.dart';
 import 'package:prayer_times/data/widget_looks.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
 import 'package:prayer_times/screens/app_theme.dart';
+import 'package:prayer_times/screens/bar_slider.dart';
 import 'package:prayer_times/screens/style_picker.dart';
 import 'package:prayer_times/screens/widget_preview.dart';
 
@@ -20,8 +21,9 @@ const _lightest = 0.95;
 /// The app's own blue, where a colour of one's own starts.
 const _firstColour = Color(0xFF335F99);
 
-/// What a widget stands on: the prayers' pictures, a painting, dark glass,
-/// white, clear, or a colour of the user's own with its two sliders.
+/// What a widget stands on: glass with a slider for its level, the prayers'
+/// pictures, a painting, dark glass, white, clear, or a colour of the user's
+/// own with its two sliders.
 class WidgetLookPicker extends StatefulWidget {
   const WidgetLookPicker({
     super.key,
@@ -35,7 +37,7 @@ class WidgetLookPicker extends StatefulWidget {
   /// A look was chosen: save it.
   final ValueChanged<WidgetLook> onChosen;
 
-  /// A colour is still being dragged: only show it.
+  /// A slider is still being dragged: only show it.
   final ValueChanged<WidgetLook> onDragged;
 
   @override
@@ -48,6 +50,14 @@ class _WidgetLookPickerState extends State<WidgetLookPicker> {
   late HSLColor _own = HSLColor.fromColor(
     colourOfLook(widget.look) ?? _firstColour,
   );
+
+  /// The glass level, kept while another look is tried.
+  late int _level = levelOfLook(widget.look) ?? startLevel;
+
+  WidgetLook _glassAt(double at) {
+    setState(() => _level = (at * 100).round());
+    return lookOfLevel(_level);
+  }
 
   WidgetLook _ownWith({double? hue, double? shade}) {
     setState(
@@ -66,7 +76,17 @@ class _WidgetLookPickerState extends State<WidgetLookPicker> {
     final text = AppLocalizations.of(context);
     final isOwn = colourOfLook(widget.look) != null;
     final own = _own.toColor();
+    final isLiquid = levelOfLook(widget.look) != null;
     final options = <(WidgetLook, String, Widget)>[
+      (
+        lookOfLevel(_level),
+        text.lookLiquid,
+        const _CardSwatch(
+          card: Color(0x4DFFFFFF),
+          ink: Colors.white,
+          edge: Color(0xB3FFFFFF),
+        ),
+      ),
       (lookPrayers, text.lookPrayers, const _DaySwatch()),
       for (final style in AppColour.values)
         (style.name, styleName(text, style), _PictureSwatch(style)),
@@ -123,9 +143,24 @@ class _WidgetLookPickerState extends State<WidgetLookPicker> {
                   ),
               ],
             ),
+            if (isLiquid) ...[
+              const SizedBox(height: 16),
+              BarSlider(
+                label: text.lookLevel,
+                value: _level / 100,
+                colours: const [
+                  Color(0xFF8C97AC),
+                  Color(0xFFC9D3E2),
+                  Colors.white,
+                ],
+                ends: (text.lookClear, text.lookWhite),
+                onChanged: (at) => widget.onDragged(_glassAt(at)),
+                onChangeEnd: (at) => widget.onChosen(_glassAt(at)),
+              ),
+            ],
             if (isOwn) ...[
               const SizedBox(height: 16),
-              _ColourSlider(
+              BarSlider(
                 label: text.lookColour,
                 value: _own.hue / 360,
                 colours: [
@@ -135,7 +170,7 @@ class _WidgetLookPickerState extends State<WidgetLookPicker> {
                 onChanged: (at) => widget.onDragged(_ownWith(hue: at * 360)),
                 onChangeEnd: (at) => widget.onChosen(_ownWith(hue: at * 360)),
               ),
-              _ColourSlider(
+              BarSlider(
                 label: text.lookShade,
                 value: ((_own.lightness - _darkest) / (_lightest - _darkest))
                     .clamp(0, 1),
@@ -161,75 +196,6 @@ class _WidgetLookPickerState extends State<WidgetLookPicker> {
   }
 
   double _shadeAt(double at) => _darkest + (_lightest - _darkest) * at;
-}
-
-/// A slider over a bar of the [colours] it chooses between.
-class _ColourSlider extends StatelessWidget {
-  const _ColourSlider({
-    required this.label,
-    required this.value,
-    required this.colours,
-    required this.onChanged,
-    required this.onChangeEnd,
-  });
-
-  final String label;
-  final double value;
-  final List<Color> colours;
-  final ValueChanged<double> onChanged;
-  final ValueChanged<double> onChangeEnd;
-
-  @override
-  Widget build(BuildContext context) {
-    final outline = Theme.of(context).colorScheme.outlineVariant;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ExcludeSemantics(
-          child: Text(label, style: Theme.of(context).textTheme.titleSmall),
-        ),
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              height: 16,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  // The slider runs with the language, so the bar must too.
-                  begin: AlignmentDirectional.centerStart,
-                  end: AlignmentDirectional.centerEnd,
-                  colors: colours,
-                ),
-                border: Border.all(color: outline),
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            Semantics(
-              label: label,
-              child: SliderTheme(
-                data: const SliderThemeData(
-                  trackHeight: 16,
-                  activeTrackColor: Colors.transparent,
-                  inactiveTrackColor: Colors.transparent,
-                  thumbColor: Colors.white,
-                  thumbShape: RoundSliderThumbShape(
-                    enabledThumbRadius: 13,
-                    elevation: 3,
-                  ),
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: Slider(
-                  value: value,
-                  onChanged: onChanged,
-                  onChangeEnd: onChangeEnd,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
 }
 
 /// The valley at dawn, noon, sunset and night, side by side.
@@ -278,10 +244,11 @@ class _Painting extends StatelessWidget {
 
 /// A small plain card with two lines of words, on the wallpaper.
 class _CardSwatch extends StatelessWidget {
-  const _CardSwatch({required this.card, required this.ink});
+  const _CardSwatch({required this.card, required this.ink, this.edge});
 
   final Color card;
   final Color ink;
+  final Color? edge;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -291,6 +258,10 @@ class _CardSwatch extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: card,
+          border: switch (edge) {
+            final edge? => Border.all(color: edge),
+            null => null,
+          },
           borderRadius: BorderRadius.circular(9),
         ),
         child: Padding(

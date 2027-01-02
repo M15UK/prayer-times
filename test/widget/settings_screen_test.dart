@@ -94,7 +94,12 @@ void main() {
 
     await pumpSettings(
       tester,
-      widgetTools: (preview: (_, _) async => null, add: (_, _) async => true),
+      widgetTools: (
+        preview: (_, _) async => null,
+        add: (_, _) async => true,
+        placed: () async => const [],
+        save: (_, _) async {},
+      ),
     );
     await open(tester, 'Widgets');
 

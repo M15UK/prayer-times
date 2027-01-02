@@ -28,6 +28,7 @@ import 'package:prayer_times/data/share_channel.dart';
 import 'package:prayer_times/data/timetable.dart';
 import 'package:prayer_times/data/timetable_repository.dart';
 import 'package:prayer_times/data/widget_channel.dart';
+import 'package:prayer_times/data/widget_looks.dart';
 import 'package:prayer_times/data/widget_publisher.dart';
 import 'package:prayer_times/l10n/app_language.dart';
 import 'package:prayer_times/l10n/app_localizations.dart';
@@ -35,6 +36,7 @@ import 'package:prayer_times/screens/app_theme.dart';
 import 'package:prayer_times/screens/full_screen_alert.dart';
 import 'package:prayer_times/screens/home_screen.dart';
 import 'package:prayer_times/screens/update_reminder.dart';
+import 'package:prayer_times/screens/widget_editor.dart';
 
 Future<void> main() async {
   // Plugins (like the storage folder lookup) need Flutter started first.
@@ -93,12 +95,7 @@ Future<void> main() async {
         values: AsrMethod.values,
         fallback: AsrMethod.standard,
       ),
-      language: SavedSetting(
-        storage,
-        key: 'language',
-        values: AppLanguage.values,
-        fallback: AppLanguage.phone,
-      ),
+      language: _savedLanguage(storage),
       alerts: SavedSetting(
         storage,
         key: 'prayerAlerts',
@@ -123,6 +120,81 @@ Future<void> main() async {
     ),
   );
 }
+
+SavedSetting<AppLanguage> _savedLanguage(SharedPreferences storage) =>
+    SavedSetting(
+      storage,
+      key: 'language',
+      values: AppLanguage.values,
+      fallback: AppLanguage.phone,
+    );
+
+/// Opened from the home screen for one of its widgets, instead of the app
+/// (WidgetSettingsActivity.kt): [args] are Android's number for the widget,
+/// which one it is, and how it is set up.
+@pragma('vm:entry-point')
+Future<void> widgetSettings(List<String> args) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final storage = await SharedPreferences.getInstance();
+  if (args case [final id, final name, final setup]) {
+    final widget = HomeWidget.values.firstWhere((widget) => widget.id == name);
+    runApp(
+      WidgetSettingsApp(
+        id: int.parse(id),
+        widget: widget,
+        setup: readSetup(setup, widget),
+        tools: androidWidgetTools,
+        display: DisplaySettings.saved(storage),
+        locale: _savedLanguage(storage).value.locale,
+      ),
+    );
+  }
+}
+
+/// One widget's settings on their own, in the app's look and language.
+class WidgetSettingsApp extends StatelessWidget {
+  const WidgetSettingsApp({
+    super.key,
+    required this.id,
+    required this.widget,
+    required this.setup,
+    required this.tools,
+    required this.display,
+    required this.locale,
+  });
+
+  final int id;
+  final HomeWidget widget;
+  final WidgetSetup setup;
+  final WidgetTools tools;
+  final DisplaySettings display;
+  final Locale? locale;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateTitle: (context) => AppLocalizations.of(context).widgets,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    theme: appTheme(display.colour.value, Brightness.light),
+    darkTheme: appTheme(display.colour.value, Brightness.dark),
+    themeMode: display.themeMode.value,
+    builder: _withPhonesBoldText,
+    home: WidgetEditor(
+      widget: widget,
+      setup: setup,
+      onChanged: (setup) => tools.save(id, setup),
+      tools: tools,
+      onClose: SystemNavigator.pop,
+    ),
+  );
+}
+
+/// The phone's Bold Text setting reaches the Arabic font too.
+Widget _withPhonesBoldText(BuildContext context, Widget? child) =>
+    MediaQuery.boldTextOf(context)
+    ? Theme(data: withBoldText(Theme.of(context)), child: child!)
+    : child!;
 
 /// The app's page stack, so an alert can open its page from outside.
 final _navigator = GlobalKey<NavigatorState>();
@@ -228,10 +300,7 @@ class PrayerTimesApp extends StatelessWidget {
         darkTheme: appTheme(display.colour.value, Brightness.dark),
         // System: the phone's own light/dark setting picks between them.
         themeMode: display.themeMode.value,
-        // The phone's Bold Text setting reaches the Arabic font too.
-        builder: (context, child) => MediaQuery.boldTextOf(context)
-            ? Theme(data: withBoldText(Theme.of(context)), child: child!)
-            : child!,
+        builder: _withPhonesBoldText,
         // Started by a full-screen alert: its page on top from the first
         // frame, so the home screen is never shown over the lock screen.
         // (Flutter takes either a home page or a list of first pages.)

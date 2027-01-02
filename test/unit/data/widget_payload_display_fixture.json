@@ -16,8 +16,21 @@
   ],
   "is24Hour": false,
   "looks": {
-    "strip": "glass",
-    "ring": "#2F62A0"
+    "strip": {
+      "look": "glass",
+      "parts": [],
+      "size": 100
+    },
+    "ring": {
+      "look": "#2F62A0",
+      "parts": ["timer"],
+      "size": 100
+    },
+    "PrayerStripWidget": {
+      "look": "prayers",
+      "parts": [],
+      "size": 85
+    }
   },
   "days": [
     {

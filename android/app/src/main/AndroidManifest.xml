@@ -88,10 +88,11 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
-        <!-- The home-screen widgets: six styles (WidgetStyles.kt), then the
-             ten drawn as pictures (DrawnWidgets.kt), and last the
-             receiver that redraws them at each prayer and midnight, and after
-             a restart, an app update or a change of the phone's clock. Not
+        <!-- The widgets (DrawnWidgets.kt): the first six, the ten on the app's
+             paintings, the glass timers, and two for Samsung's lock screen.
+             Last, one widget's settings, and the receiver that draws them
+             again at each prayer and midnight, and after a restart, an app
+             update or a change of the phone's clock. The widgets are not
              exported: only Android itself sends to them. -->
         <receiver
             android:name=".widget.MiniWidget"
@@ -269,6 +270,97 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/hijri_month_widget_info" />
         </receiver>
+        <receiver
+            android:name=".widget.GlassSmallWidget"
+            android:exported="false"
+            android:label="@string/widget_glass_small_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_small_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.GlassWideWidget"
+            android:exported="false"
+            android:label="@string/widget_glass_wide_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_wide_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.GlassWidget"
+            android:exported="false"
+            android:label="@string/widget_glass_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.GlassDayWidget"
+            android:exported="false"
+            android:label="@string/widget_glass_day_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_day_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.LockSmallWidget"
+            android:exported="false"
+            android:label="@string/widget_lock_small_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lock_small_widget_info" />
+            <meta-data
+                android:name="samsung.appwidget.monotone.info"
+                android:resource="@xml/lock_small_samsung_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.LockWideWidget"
+            android:exported="false"
+            android:label="@string/widget_lock_wide_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lock_wide_widget_info" />
+            <meta-data
+                android:name="samsung.appwidget.monotone.info"
+                android:resource="@xml/lock_wide_samsung_info" />
+        </receiver>
+        <!-- One widget's settings, opened by the home screen. Exported, as some
+             home screens start it themselves; it only opens for a widget of
+             ours, and only shows its look. -->
+        <activity
+            android:name=".widget.WidgetSettingsActivity"
+            android:exported="true"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme" />
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <receiver android:name=".widget.RefreshReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.TIME_SET" />

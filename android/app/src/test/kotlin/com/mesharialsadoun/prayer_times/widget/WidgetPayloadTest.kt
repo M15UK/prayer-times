@@ -37,7 +37,6 @@ class WidgetPayloadTest {
     @Test
     fun withNoDisplayChoicesEverythingIsAsTheWidgetsDefault() {
         assertNull(payload.is24Hour) // follow the phone
-        assertNull(payload.colours)
         assertFalse(payload.days[0].rows.any { it.hidden })
     }
 
@@ -52,15 +51,20 @@ class WidgetPayloadTest {
     }
 
     @Test
-    fun readsAFixedColoursWidgetColours() {
-        // The app writes colours as unsigned 32-bit numbers, beyond Int.MAX_VALUE.
+    fun readsEachWidgetsChoicesAndTheLooksOfOlderVersions() {
         val json = File("../../test/unit/data/widget_payload_fixture.json").readText()
-            .replaceFirst("\"days\"", "\"colours\": {\"card\": 4278190080, \"pill\": 4294967295, \"onPill\": 4278190335, \"icon\": 4278255360}, \"days\"")
+            .replaceFirst("\"days\"", "\"looks\": {\"strip\": \"white\", \"day\": {\"look\": \"clear\", \"parts\": [\"line\"]}}, \"days\"")
+        val saved = parsePayload(json)!!.looks
 
-        assertEquals(
-            WidgetColours(card = 0xFF000000.toInt(), pill = 0xFFFFFFFF.toInt(), onPill = 0xFF0000FF.toInt(), icon = 0xFF00FF00.toInt()),
-            parsePayload(json)!!.colours,
-        )
+        assertEquals(Setup(Look.Card(WHITE), emptySet()), setupOf(saved["strip"], DrawnWidget.STRIP))
+        assertEquals(Setup(Look.Clear, setOf(Part.LINE)), setupOf(saved["day"], DrawnWidget.DAY))
+    }
+
+    @Test
+    fun theFirstSixFindTheirOwnTextSize() {
+        val saved = parsePayload(File("../../test/unit/data/widget_payload_display_fixture.json").readText())!!.looks
+
+        assertEquals(85, setupOf(saved[DrawnWidget.PRAYER_STRIP.key], DrawnWidget.PRAYER_STRIP).size)
     }
 
     @Test

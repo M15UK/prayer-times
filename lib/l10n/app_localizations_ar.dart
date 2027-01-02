@@ -673,6 +673,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String widgetName(String widget) {
     String _temp0 = intl.Intl.selectLogic(widget, {
+      'glassSmall': 'العداد، صغير',
+      'glassWide': 'العداد، عريض',
+      'glass': 'العداد',
+      'glassDay': 'العداد والمواقيت',
+      'lockSmall': 'العداد، صغير',
+      'lockWide': 'العداد، عريض',
       'day': 'اليوم',
       'strip': 'المواقيت الستة',
       'slim': 'الصلاة القادمة، عريض',
@@ -693,6 +699,54 @@ class AppLocalizationsAr extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get widgetsPlaced => 'على الشاشة الرئيسية';
+
+  @override
+  String get widgetsLocked => 'على شاشة القفل';
+
+  @override
+  String get widgetsToAdd => 'إضافة ويدجت';
+
+  @override
+  String get widgetShows => 'المحتوى';
+
+  @override
+  String get widgetPartTimer => 'العداد';
+
+  @override
+  String get widgetPartLine => 'الخط';
+
+  @override
+  String get widgetPartTime => 'وقت الأذان';
+
+  @override
+  String get widgetPartTimes => 'المواقيت الستة';
+
+  @override
+  String get widgetPartDate => 'التاريخ';
+
+  @override
+  String get widgetPartPlace => 'المدينة';
+
+  @override
+  String get widgetTextSize => 'حجم الخط';
+
+  @override
+  String get textSmaller => 'صغير';
+
+  @override
+  String get textLarger => 'كبير';
+
+  @override
+  String get widgetLook => 'المظهر';
+
+  @override
+  String get lookLiquid => 'زجاج';
+
+  @override
+  String get lookLevel => 'درجة الزجاج';
 
   @override
   String get lookPrayers => 'لوحات';

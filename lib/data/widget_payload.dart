@@ -33,7 +33,7 @@ Map<String, Object> widgetPayload({
   required AppLocalizations text,
   Set<Prayer> hidden = const {},
   ClockFormat clock = ClockFormat.phone,
-  WidgetLooks looks = const {},
+  WidgetSetups looks = const {},
 }) {
   final timetable = times.timetable;
   final zone = tz.getLocation(timetable.timeZone);
@@ -52,11 +52,10 @@ Map<String, Object> widgetPayload({
     // Display choices, left out when they are the defaults. With no
     // 'is24Hour', the widget follows the phone's own setting at each redraw.
     'is24Hour': ?clock.forced24Hour,
-    // The drawn widgets' choices from the widget editor. The first six
-    // widgets keep their own teal.
+    // The widgets' choices from the widget editor.
     if (looks.isNotEmpty)
       'looks': {
-        for (final MapEntry(:key, :value) in looks.entries) key.name: value,
+        for (final MapEntry(:key, :value) in looks.entries) key.id: value,
       },
     'weekdays': weekdayNames(text.localeName),
     'days': [

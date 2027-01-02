@@ -42,9 +42,6 @@ data class Ramadan(val title: String, val detail: String)
 /** What only the drawn widgets show of a day (WidgetArt.kt). */
 data class DrawnDay(val hijri: HijriDate, val longDate: String, val ramadan: Ramadan)
 
-/** The Android 12+ widgets' colours (ARGB) for a fixed colour choice. */
-data class WidgetColours(val card: Int, val pill: Int, val onPill: Int, val icon: Int)
-
 /** One day in the timetable's own time zone, from [start] until [end], with its two dates. */
 data class Day(
     val start: Long,
@@ -59,10 +56,9 @@ data class Day(
 /**
  * Everything the app saved, with the text already in the app's language
  * ([lang]). [calculated] is the mark shown when the times aren't official,
- * and empty when they are. [is24Hour] is null to follow the phone, and
- * [colours] (if any) are a fixed colour's, Android 12+ only. [weekdays] are
- * Sunday to Saturday, and [looks] the widget editor's choice for each drawn
- * widget, by its key.
+ * and empty when they are. [is24Hour] is null to follow the phone.
+ * [weekdays] are Sunday to Saturday, and [looks] the widget editor's choices
+ * (JSON, see setupOf) for each kind of widget, by its key.
  */
 data class Payload(
     val rtl: Boolean,
@@ -72,7 +68,6 @@ data class Payload(
     val openApp: String,
     val days: List<Day>,
     val is24Hour: Boolean? = null,
-    val colours: WidgetColours? = null,
     val weekdays: List<String> = emptyList(),
     val looks: Map<String, String> = emptyMap(),
 )
@@ -96,11 +91,10 @@ fun parsePayload(json: String?): Payload? {
             days = List(days.length()) { parseDay(days.getJSONObject(it)) },
             // Display choices: each left out by the app when it's the default.
             is24Hour = if (payload.has("is24Hour")) payload.getBoolean("is24Hour") else null,
-            colours = payload.optJSONObject("colours")?.let(::parseColours),
             weekdays = payload.optJSONArray("weekdays")?.let { names -> List(names.length()) { names.getString(it) } }
                 .orEmpty(),
             looks = payload.optJSONObject("looks")?.let { looks ->
-                looks.keys().asSequence().associateWith { looks.getString(it) }
+                looks.keys().asSequence().associateWith { parseLook(looks.get(it)) }
             }.orEmpty(),
         )
     } catch (_: JSONException) {
@@ -144,13 +138,8 @@ private fun parseDay(day: JSONObject): Day {
     )
 }
 
-// The app writes ARGB as unsigned 32-bit numbers, so read them as Long.
-private fun parseColours(colours: JSONObject) = WidgetColours(
-    card = colours.getLong("card").toInt(),
-    pill = colours.getLong("pill").toInt(),
-    onPill = colours.getLong("onPill").toInt(),
-    icon = colours.getLong("icon").toInt(),
-)
+/** One widget's choices. Before version 1.3 the app saved only a look, as plain text. */
+private fun parseLook(saved: Any): String = (saved as? JSONObject ?: JSONObject().put("look", saved)).toString()
 
 /**
  * Today and the next prayer at [now] (milliseconds since 1970), or null once
