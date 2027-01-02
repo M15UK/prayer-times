@@ -33,10 +33,10 @@ Researched 25 October 2026. Every claim links to where it came from. Anything no
 
 ## Saudi Arabia: Umm al-Qura Calendar
 
-- **Who:** "Developed and maintained by King Abdulaziz City for Science and Technology (KACST)". It's a registered government website ([ummulqura.org.sa](https://www.ummulqura.org.sa/en)).
-- **Where the times come from**, from its FAQ: "The displayed prayer times are based on astronomical calculations according to Umm Al-Qura calendar standards used in Saudi Arabia." ([prayer times page](https://www.ummulqura.org.sa/en/prayer-times))
+- **Who:** "Developed and maintained by King Abdulaziz City for Science and Technology (KACST)". It's a registered government website ([ummulqura.org.sa](https://ummulqura.org.sa/en)).
+- **Where the times come from**, from its FAQ: "The displayed prayer times are based on astronomical calculations according to Umm Al-Qura calendar standards used in Saudi Arabia." ([prayer times page](https://ummulqura.org.sa/en/prayer-times))
 - **Export:** "you can export the displayed prayer times as PDF or CSV". That's ideal as test reference data.
-- **Terms:** they cover use of the website only and say nothing about reuse in apps ([terms](https://www.ummulqura.org.sa/en/terms-and-conditions)). No API.
+- **Terms:** they cover use of the website only and say nothing about reuse in apps ([terms](https://ummulqura.org.sa/en/terms-and-conditions)). No API.
 - **So:** the official times are themselves a calculation. If our calculation matches their export to the minute across a full year, we can honestly label it **"Umm al-Qura method (Saudi official standard)"** while still saying it was calculated on the phone.
 - **Method:** Fajr 18.5°, Isha 90 minutes after Maghrib, **120 in Ramadan** (confirmed: 1 Ramadan 1447, 18 Feb 2026, Isha moves from Maghrib +90 to +120, and back on 1 Shawwal).
 - **Checked against the whole official 2026 table for Riyadh** (25 October 2026), using the site's own Riyadh point, **24.67° N, 46.69° E** (from its `cities.json`):
@@ -53,6 +53,7 @@ Researched 25 October 2026. Every claim links to where it came from. Anything no
   - Every row is checked: real date, matching weekday (so a wrong year is caught), 24-hour times in order, and a complete year.
   - The page heading must name the right city, because an unknown address silently shows Makkah instead.
 - **Check, 25 October 2026:** the job's Riyadh 2026 table matched the one copied by hand from the site on 364 of 365 days. The one difference, 28 December Dhuhr (11:55 against 11:56), is the site's own calculation landing on a minute boundary: two different browsers round it differently. The job uses a current standard Chrome, like most visitors.
+- **New address, 2 January 2027:** the site dropped the `www.` from its address, and the old one answers 404. The job uses the new one since then, tried on Riyadh and Al 'Is: the city list and every 2027 time are the same as our files.
 - **Jama'ah (iqamah):** no official nationwide schedule found. The rules found were local or temporary: Makkah during Hajj ([Bernama](https://www.bernama.com/en/news.php?id=2559338)), Ramadan Fajr and Isha ([Gulf News](https://gulfnews.com/world/gulf/saudi/saudi-arabia-orders-reduction-of-adhan-iqama-gap-to-10-minutes-for-fajr-and-isha-prayers-in-ramadan-1.94712564)). **Decision: Saudi times show the start (adhan) time only.**
 
 ## Mosque platforms
@@ -96,7 +97,7 @@ What the app shows, or calculates, against the times each organisation publishes
 
 * **London:** 396 days, 1 December 2026 to 31 December 2027, all twelve times a day, against [East London Mosque's own page](https://www.eastlondonmosque.org.uk/prayer-times). No differences.
 * **Saudi Arabia, our files against the live site:** 1 and 2 January 2027 on [ummulqura.org.sa](https://ummulqura.org.sa/en), all 13 cities on its front page. No differences. On 2 January also the files the app downloads (all 173 cities, every day of 2027), what the app shows for those 13 cities, and the fallback in versions 1.1.0 and 1.2.0 (126,290 city days): all the same.
-* **Saudi Arabia, official tables against our own calculation** (the fallback): all 173 cities, every day of 2026 and 2027, 126,290 city days. 99.2% of the 757,740 times are exact and none is more than 1 minute off (`test/built_in/official_saudi_times_test.dart`). With the library's own rules, until 2 January 2027, 85% were exact and the worst was 2 minutes off. Isha moves to 120 minutes after Maghrib for the whole of Ramadan.
+* **Saudi Arabia, official tables against our own calculation** (the fallback): all 173 cities, every day of 2026 and 2027, 126,290 city days. 99.2% of the 757,740 times are exact and none is more than 1 minute off (`test/built_in/official_saudi_times_test.dart`). With the library's own rules, until 2 January 2027, 85% were exact and the worst was 2 minutes off. It also holds in 2028, a year it was not made from: 99% exact in Riyadh and Al 'Is, and never more than 1 minute off. Isha moves to 120 minutes after Maghrib for the whole of Ramadan.
 
 **Calculated methods**
 
