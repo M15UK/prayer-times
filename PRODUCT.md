@@ -29,7 +29,9 @@ Official timetables first, calculation last, and the source is always named. The
 
 * Five tabs: Times, Qibla, Calendar, Alerts, Settings.
 * Calendar tab: the Hijri month (Umm al-Qura) with the chosen day's times under it, and the month's whole timetable from the button beside its name. Only the start of Ramadan and both Eids are marked.
-* Widgets page (Settings, Android only): every home-screen widget as it looks now. A tap opens its editor: what it stands on (the prayer's own picture, one of the paintings, dark glass, white, clear or a colour of one's own) and the button that adds it to the home screen. The first six widgets keep their own look.
+* Widgets page (Settings, Android only): the copies already on the home screen, then every widget that can be added, each as it looks now. A tap opens its editor: which parts it shows (timer, line, times, date, city), what it stands on (glass with a level from clear to white, the prayer's own picture, one of the paintings, dark glass, white, clear or a colour of one's own), how large its text is, and the button that adds it to the home screen. Each copy keeps its own choices; touching and holding it on the home screen opens the same editor. The first six widgets keep their own look, and only their text size can be changed.
+* Widget timers: one on a widget, always naming its prayer. It counts down to the next prayer, and up for the first 30 minutes after one starts. The first six only count down.
+* Two widgets for Samsung's lock screen, added there. Once added, they are on the Widgets page too, with their text size.
 * Times tab: a countdown to the next prayer ("Fajr in 4:58:22"), then where the times come from, then today's list with start and end times and jama'ah times where the mosque publishes them, plus optional extra times (midnight, last third and others) the user can show or hide.
 * Sunni methods only. The method is chosen automatically by country; the user can change it, the Asr school (Shafi'i or Hanafi), the high-latitude rule and minute adjustments.
 * Android first, built in Flutter. iOS later.

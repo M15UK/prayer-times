@@ -32,9 +32,11 @@ It is still being tested, so please tell me if something looks wrong.
 * **Calculation:** 27 methods, or your own angles.
   * Standard or Hanafi Asr, rules for places far north, and changes of a few minutes
 * **Styles:** four paintings to choose from: Valley, Riyadh, Al Ghat and Al Ghat road.
-* **Widgets:** sixteen for your home screen, such as the next prayer, the day's times, the path of
-  the sun and the Hijri month.
-  * Ten of them can stand on a painting, dark glass, white, nothing at all, or a colour you pick
+* **Widgets:** twenty for your home screen, such as the next prayer, the day's times, the path of
+  the sun and the Hijri month, and two small ones for the lock screen of a Samsung phone.
+  * A timer counts down to the next prayer, and up for the first half hour after each one
+  * Fourteen of them can stand on glass, a painting, white, nothing at all, or a colour you pick
+  * You choose what each one shows and how large its text is, and every copy keeps its own look
 * **Extras:** saved timetables so it works offline, and a reminder when a newer version is out.
 
 ## Results
@@ -44,7 +46,7 @@ I checked the Saudi times against the official Umm al Qura website, for Riyadh, 
 | What I checked | Result |
 | :-- | :-- |
 | **The official times our yearly job collects** | **364 of 365 days the same** |
-| The app's own Umm al Qura calculation | Every time within 1 minute, about 85% exact |
+| The app's own Umm al Qura calculation | Every time within 1 minute, about 99% exact |
 | The Hijri dates | All 365 days the same |
 
 The one different day, 28 December, is a time the website itself shows differently in different
@@ -63,8 +65,10 @@ On 31 December 2026 I also compared the app with other official times:
 
 1. Every day, a job on GitHub fetches the London timetable, checks it and publishes it as small
    files. Once a year, another job reads each Saudi city's official table.
-2. The app downloads the file for your place and keeps a copy, so it works offline.
-3. Anywhere else, it works the times out on the phone with a well known calculation library.
+2. The app downloads the file for your place and keeps a copy, so it works offline. The official
+   times of every Saudi city, for 2026 and 2027, are also built into the app.
+3. Anywhere else, it works the times out on the phone with a well known calculation library. In
+   Saudi Arabia it follows the same rules as the official timetable.
 4. Alerts, Do Not Disturb and the widgets are all set on the phone itself.
 
 Your exact location stays on your phone. The
