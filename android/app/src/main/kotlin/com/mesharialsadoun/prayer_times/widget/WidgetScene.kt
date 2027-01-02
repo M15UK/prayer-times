@@ -1,5 +1,6 @@
 package com.mesharialsadoun.prayer_times.widget
 
+import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.exp
@@ -8,16 +9,33 @@ import kotlin.math.pow
 // What the drawn widgets show at one moment. Pure Kotlin with no Android
 // parts, so it is tested on the computer.
 
-/** One of the six times, ready to draw. */
-data class Cell(val name: String, val clock: ClockText, val isNext: Boolean)
+/**
+ * One of the six times, ready to draw. [isPast] ones are before the last
+ * prayer that began, and [isTimed] is the one the timer counts.
+ */
+data class Cell(
+    val name: String,
+    val clock: ClockText,
+    val isNext: Boolean,
+    val isPast: Boolean = false,
+    val isTimed: Boolean = false,
+)
 
 /** Everything a drawn widget may show at one moment, in the app's language. */
 class Scene(
     val rtl: Boolean,
     val locale: Locale,
     val place: String,
+    /** Shown where [place] isn't: that the user moved the times. Empty when they are as published. */
+    val mark: String,
+    /** The time now, as the phone's own clock shows it. */
+    val clock: ClockText,
     val next: Cell,
-    val nextAt: Long,
+    /** What a timer counts, and the prayer it counts from or to. */
+    val timer: Timer,
+    val timed: Cell,
+    /** The countdown to [next], whatever has just begun. */
+    val countdown: Timer,
     /** The next prayer's place among the six, 0 Fajr to 5 Isha. */
     val nextSlot: Int,
     /** The six times in order; null where the user hid one. */
@@ -28,6 +46,9 @@ class Scene(
     val ring: Float,
     val hijri: HijriDate,
     val longDate: String,
+    /** The two dates in short, as the first six widgets show them. */
+    val date: String,
+    val shortHijri: String,
     val ramadan: Ramadan,
     val weekdays: List<String>,
 )
@@ -37,21 +58,31 @@ fun sceneOf(payload: Payload, pick: Pick, now: Long, is24Hour: Boolean): Scene? 
     val drawn = pick.today.drawn ?: return null
     val next = pick.next ?: return null
     val locale = Locale.forLanguageTag(payload.lang)
-    val cell = { row: Row -> Cell(row.name, clockText(row.time, is24Hour, locale), row == next) }
     val rows = pick.today.rows
+    val last = rows.lastOrNull { it.counts && it.at <= now }?.at ?: 0
+    val timer = timerAt(payload, next, now)
+    val cell = { row: Row ->
+        Cell(row.name, clockText(row.time, is24Hour, locale), row == next, row.at < last, row == timer.row)
+    }
     return Scene(
         rtl = payload.rtl,
         locale = locale,
         // Times the user moved say so beside the place, as in the app.
         place = listOf(payload.place, payload.calculated).filter { it.isNotEmpty() }.joinToString(" · "),
+        mark = payload.calculated,
+        clock = clockText(SimpleDateFormat("HH:mm", Locale.ROOT).format(now), is24Hour, locale),
         next = cell(next),
-        nextAt = next.at,
+        timer = timer,
+        timed = cell(timer.row),
+        countdown = Timer(next, since = false),
         nextSlot = next.slot,
         cells = List(SLOTS) { slot -> rows.firstOrNull { it.slot == slot && !it.hidden }?.let(cell) },
         sun = sunAt(rows, now),
         ring = ringAt(rows, next, now),
         hijri = drawn.hijri,
         longDate = drawn.longDate,
+        date = pick.today.date,
+        shortHijri = pick.today.hijri,
         ramadan = drawn.ramadan,
         weekdays = payload.weekdays,
     )

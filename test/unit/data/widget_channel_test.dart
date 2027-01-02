@@ -32,35 +32,71 @@ void main() {
     expect(calls.single.arguments, '{"v":1}');
   });
 
-  test('asks Android to draw a widget on a look, and to add it', () async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async {
-          calls.add(call);
-          return call.method == 'add' ? true : Uint8List.fromList([1, 2]);
-        });
+  void answer(Object? Function(MethodCall call) reply) =>
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            calls.add(call);
+            return reply(call);
+          });
 
-    expect(await previewAndroidWidget(HomeWidget.ring, lookGlass), [1, 2]);
-    expect(await addAndroidWidget(HomeWidget.mini, lookPrayers), isTrue);
+  test('asks Android to draw a widget as set up, and to add it', () async {
+    answer((call) => call.method == 'add' ? true : Uint8List.fromList([1, 2]));
+    final ring = HomeWidget.ring.setup.withLook(lookGlass);
+
+    expect(await previewAndroidWidget(HomeWidget.ring, ring), [1, 2]);
+    expect(
+      await addAndroidWidget(HomeWidget.mini, HomeWidget.mini.setup),
+      isTrue,
+    );
 
     expect(calls.first.arguments, {
       'widget': 'ring',
-      'look': 'glass',
-      'width': 170.0,
-      'height': 170.0,
+      'setup': '{"look":"glass","parts":["timer","time"],"size":100}',
     });
-    expect(calls.last.arguments, {'widget': 'MiniWidget', 'look': 'prayers'});
+    expect((calls.last.arguments as Map)['widget'], 'MiniWidget');
   });
 
-  test('a widget that fails to draw or be added is no crash', () async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          channel,
-          (_) async => throw PlatformException(code: 'broken'),
-        );
+  test('lists the widgets on the home screen, each as it is set up', () async {
+    answer(
+      (_) => [
+        {'id': 7, 'widget': 'glass', 'setup': '{"look":"liquid40"}'},
+        {'id': 8, 'widget': 'day', 'setup': '{}'},
+        {'id': 9, 'widget': 'fromALaterVersion', 'setup': '{}'},
+      ],
+    );
 
-    expect(await previewAndroidWidget(HomeWidget.ring, lookGlass), isNull);
-    expect(await addAndroidWidget(HomeWidget.ring, lookGlass), isFalse);
+    final placed = await placedAndroidWidgets();
+
+    expect(placed.map((copy) => (copy.id, copy.widget)), [
+      (7, HomeWidget.glass),
+      (8, HomeWidget.day),
+    ]);
+    expect(placed.first.setup, HomeWidget.glass.setup.withLook('liquid40'));
+    expect(placed.last.setup, HomeWidget.day.setup);
   });
+
+  test('saves one copy of a widget by its number', () async {
+    await saveAndroidWidget(7, const WidgetSetup(lookWhite, {WidgetPart.date}));
+
+    expect(calls.single.method, 'save');
+    expect(calls.single.arguments, {
+      'id': 7,
+      'setup': '{"look":"white","parts":["date"],"size":100}',
+    });
+  });
+
+  test(
+    'a widget that fails to draw, be added or be saved is no crash',
+    () async {
+      answer((_) => throw PlatformException(code: 'broken'));
+      final setup = HomeWidget.ring.setup;
+
+      expect(await previewAndroidWidget(HomeWidget.ring, setup), isNull);
+      expect(await addAndroidWidget(HomeWidget.ring, setup), isFalse);
+      expect(await placedAndroidWidgets(), isEmpty);
+      await saveAndroidWidget(7, setup);
+    },
+  );
 
   test('does nothing elsewhere: iOS has no widgets yet', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;

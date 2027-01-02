@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A timer (2×1) for Samsung's lock screen, in the one colour it allows.
+     0x2000 is Samsung's own category for it, which no other phone offers. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:initialLayout="@layout/widget_lock_loading"
+    android:minWidth="124dp"
+    android:minHeight="56dp"
+    android:minResizeWidth="124dp"
+    android:minResizeHeight="56dp"
+    android:previewLayout="@layout/lock_wide_preview"
+    android:targetCellWidth="2"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="0x2000"
+    app:initialLayoutSmall="@layout/widget_lock_loading"
+    app:previewLayoutSmall="@layout/lock_wide_preview"
+    app:initialLayoutMedium="@layout/widget_lock_loading"
+    app:previewLayoutMedium="@layout/lock_wide_preview"
+    app:monotonePreviewLayoutSmall="@layout/lock_wide_preview"
+    app:monotonePreviewLayoutMedium="@layout/lock_wide_preview"
+    app:targetHost="lock_and_aod|cover"
+    app:widgetSize="small|medium"
+    app:widgetStyle="monotone" />

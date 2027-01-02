@@ -166,6 +166,55 @@ void main() {
     },
   );
 
+  group('the timetables built into the app', () {
+    Future<Timetable?> loadRiyadh(
+      Future<HttpResult> Function(Uri url) fetch, {
+      String? builtIn,
+    }) => TimetableRepository(
+      cacheDir: cacheDir,
+      fetch: fetch,
+      builtIn: (place, year) async =>
+          place == 'saudi/1001' && year == 2026 ? builtIn : null,
+    ).load(place: 'saudi/1001', year: 2026);
+
+    Future<HttpResult> noInternet(Uri _) =>
+        throw const SocketException('No internet');
+
+    test('are used when offline with nothing saved', () async {
+      final timetable = await loadRiyadh(noInternet, builtIn: validBody);
+
+      expect(timetable?.days['2026-10-25']?.start[Prayer.fajr], '05:04');
+    });
+
+    test('are used when the year is not on our API', () async {
+      final timetable = await loadRiyadh(
+        (_) async => (status: 404, body: ''),
+        builtIn: validBody,
+      );
+
+      expect(timetable, isNotNull);
+    });
+
+    test('never replace a saved copy, which may be newer', () async {
+      await loadRiyadh((_) async => (status: 200, body: validBody));
+      final saved = File('${cacheDir.path}/saudi/1001-2026.json');
+      await saved.setLastModified(
+        DateTime.now().subtract(const Duration(days: 3)),
+      );
+
+      final timetable = await loadRiyadh(
+        noInternet,
+        builtIn: validBody.replaceAll('05:04', '05:03'),
+      );
+
+      expect(timetable?.days['2026-10-25']?.start[Prayer.fajr], '05:04');
+    });
+
+    test('are left out for a place that has none', () async {
+      expect(await loadRiyadh(noInternet), isNull);
+    });
+  });
+
   test('returns null when the year is not published yet', () async {
     final timetable = await load((_) async => (status: 404, body: ''));
 

@@ -67,7 +67,11 @@ void main() {
       text: english,
       hidden: {Prayer.sunrise},
       clock: ClockFormat.twelveHour,
-      looks: {HomeWidget.strip: lookGlass, HomeWidget.ring: '#2F62A0'},
+      looks: {
+        HomeWidget.strip: HomeWidget.strip.setup.withLook(lookGlass),
+        HomeWidget.ring: const WidgetSetup('#2F62A0', {WidgetPart.timer}),
+        HomeWidget.prayerStrip: HomeWidget.prayerStrip.setup.withSize(85),
+      },
     );
 
     expect(

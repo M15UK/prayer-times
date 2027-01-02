@@ -9,6 +9,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'package:prayer_times/data/summer_twilight.dart';
 import 'package:prayer_times/data/timetable.dart';
+import 'package:prayer_times/data/umm_al_qura.dart';
 
 /// The calculation methods the user can choose: the adhan library's Sunni
 /// methods (its two Shia ones, Tehran and Jafari, are left out), the ones in
@@ -238,6 +239,9 @@ Timetable _calculateYear({
     custom,
   ).copyWith(highLatitudeRule: _highLatitudeRule(highLatitude, coordinates));
   final hanafi = standard.copyWith(madhab: adhan.Madhab.hanafi);
+  // Outside its own country, Umm al-Qura is only a set of angles.
+  final asInSaudiArabia =
+      method == CalculatedMethod.ummAlQura && timeZone == 'Asia/Riyadh';
   return Timetable(
     sourceId: '$_calculatedPrefix${method.name}',
     // English fallback only: the app shows a translated "calculated" label.
@@ -249,15 +253,17 @@ Timetable _calculateYear({
         date.year == year;
         date = date.add(const Duration(days: 1))
       )
-        isoDate(date): _calculateDay(
-          date,
-          coordinates: coordinates,
-          zone: zone,
-          standard: standard,
-          hanafi: hanafi,
-          longerRamadanIsha: method == CalculatedMethod.ummAlQura,
-          summerRule: summerRule,
-        ),
+        isoDate(date): asInSaudiArabia
+            ? _ummAlQuraDay(date, coordinates, zone)
+            : _calculateDay(
+                date,
+                coordinates: coordinates,
+                zone: zone,
+                standard: standard,
+                hanafi: hanafi,
+                longerRamadanIsha: method == CalculatedMethod.ummAlQura,
+                summerRule: summerRule,
+              ),
     },
   );
 }
@@ -313,6 +319,31 @@ DayTimes _calculateDay(
   }
   return DayTimes(start: start, asrHanafi: up(timesWith(hanafi).asr));
 }
+
+/// A day in Saudi Arabia, as the official Umm al-Qura timetable works it out.
+DayTimes _ummAlQuraDay(
+  DateTime date,
+  adhan.Coordinates coordinates,
+  tz.Location zone,
+) {
+  final times = ummAlQuraDay(date, coordinates);
+  String up(DateTime moment) => _clockTime(moment, zone, roundUp: true);
+  return DayTimes(
+    start: {
+      Prayer.fajr: up(times.fajr),
+      Prayer.sunrise: _clockTime(times.sunrise, zone, roundUp: false),
+      Prayer.dhuhr: up(times.dhuhr),
+      Prayer.asr: up(times.asr),
+      Prayer.maghrib: up(times.maghrib),
+      Prayer.isha: up(times.maghrib.add(_ummAlQuraIsha(date))),
+    },
+    asrHanafi: up(times.asrHanafi),
+  );
+}
+
+/// How long after Maghrib Umm al-Qura's Isha is: longer in Ramadan.
+Duration _ummAlQuraIsha(DateTime date) =>
+    Duration(minutes: HijriCalendar.fromDate(date).hMonth == 9 ? 120 : 90);
 
 /// [method]'s angles, as the method list shows them.
 MethodAngles anglesOf(

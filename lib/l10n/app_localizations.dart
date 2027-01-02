@@ -1145,8 +1145,104 @@ abstract class AppLocalizations {
   /// A widget's name, by HomeWidget. The phone's own widget list has the same names (android/app/src/main/res/values/strings.xml).
   ///
   /// In en, this message translates to:
-  /// **'{widget, select, day{Today\'s prayers} strip{Prayer row} slim{Next prayer strip} next{Next prayer} hijriDay{Hijri date} sun{Sun and prayers} hijriMonth{Hijri month} ring{Ring} ramadan{Ramadan countdown} list{Prayer list} mini{Next prayer (mini)} dateLocation{Date and location} prayerStrip{Prayer strip} fullHorizontal{Full horizontal} digitalClock{Digital clock} fullVertical{Full vertical} other{}}'**
+  /// **'{widget, select, glassSmall{Timer, small} glassWide{Timer, wide} glass{Timer} glassDay{Timer and prayers} lockSmall{Timer, small} lockWide{Timer, wide} day{Today\'s prayers} strip{Prayer row} slim{Next prayer strip} next{Next prayer} hijriDay{Hijri date} sun{Sun and prayers} hijriMonth{Hijri month} ring{Ring} ramadan{Ramadan countdown} list{Prayer list} mini{Next prayer (mini)} dateLocation{Date and location} prayerStrip{Prayer strip} fullHorizontal{Full horizontal} digitalClock{Digital clock} fullVertical{Full vertical} other{}}'**
   String widgetName(String widget);
+
+  /// Heading on the Widgets page: the widgets already added, each with its own settings.
+  ///
+  /// In en, this message translates to:
+  /// **'On your home screen'**
+  String get widgetsPlaced;
+
+  /// No description provided for @widgetsLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'On your lock screen'**
+  String get widgetsLocked;
+
+  /// Heading on the Widgets page: every widget there is.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a widget'**
+  String get widgetsToAdd;
+
+  /// Heading in a widget's settings: the parts that can be switched on and off.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get widgetShows;
+
+  /// No description provided for @widgetPartTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer'**
+  String get widgetPartTimer;
+
+  /// No description provided for @widgetPartLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get widgetPartLine;
+
+  /// No description provided for @widgetPartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of the adhan'**
+  String get widgetPartTime;
+
+  /// No description provided for @widgetPartTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'All six times'**
+  String get widgetPartTimes;
+
+  /// No description provided for @widgetPartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get widgetPartDate;
+
+  /// No description provided for @widgetPartPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get widgetPartPlace;
+
+  /// No description provided for @widgetTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get widgetTextSize;
+
+  /// No description provided for @textSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get textSmaller;
+
+  /// No description provided for @textLarger.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get textLarger;
+
+  /// Heading in a widget's settings: what it stands on.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get widgetLook;
+
+  /// Widget look: see-through glass over the wallpaper, with its own level.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass'**
+  String get lookLiquid;
+
+  /// Slider: how white the glass is, from Clear to White.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass level'**
+  String get lookLevel;
 
   /// Widget look: the painting changes with the next prayer.
   ///

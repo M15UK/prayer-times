@@ -1,42 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Every drawn widget (WidgetArt.kt): one picture, and over it the ticking
-     countdown, the only part the phone must draw itself. The two countdowns
-     differ only in their shadow, for pictures and for plain cards. -->
+<!-- Every widget (WidgetArtViews.kt): one picture, and over it the parts that
+     must move on their own. Samsung blurs the wallpaper behind the view with
+     Android's own id "background", and rounds the first view inside it. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/root"
+    android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <ImageView
-        android:id="@+id/picture"
+    <!-- The moving parts have their places on the picture, so with them this
+         is exactly the picture's size, and stays in the middle. -->
+    <FrameLayout
+        android:id="@+id/stage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="fitCenter" />
+        android:layout_gravity="center">
 
-    <LinearLayout
-        android:id="@+id/content"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone">
+        <ImageView
+            android:id="@+id/picture"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter" />
 
-        <Chronometer
-            android:id="@+id/countdown"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFeatureSettings="tnum"
-            android:includeFontPadding="false"
-            android:shadowColor="#80000000"
-            android:shadowDy="2"
-            android:shadowRadius="16" />
+        <!-- A timer's seconds (WidgetWheel.kt): a window on a clock's turning
+             hand. On the left in Arabic too, as numbers run that way. -->
+        <FrameLayout
+            android:id="@+id/seconds_window"
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:layout_gravity="left|top"
+            android:clipChildren="true"
+            android:visibility="gone">
 
-        <Chronometer
-            android:id="@+id/countdown_plain"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFeatureSettings="tnum"
-            android:includeFontPadding="false"
-            android:visibility="gone" />
-    </LinearLayout>
+            <AnalogClock
+                android:id="@+id/seconds"
+                android:layout_width="1dp"
+                android:layout_height="1dp"
+                android:layout_gravity="left|center_vertical"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+
+        <!-- The phone's own timer before Android 12, and its own clock while the
+             app may not draw the widget again each minute. -->
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <Chronometer
+                android:id="@+id/chronometer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false" />
+
+            <TextClock
+                android:id="@+id/clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
+        </LinearLayout>
+    </FrameLayout>
 
     <TextView
         android:id="@+id/message"

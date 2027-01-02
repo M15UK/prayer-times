@@ -19,14 +19,16 @@
     <string name="widget_ramadan_name">كم بقي على رمضان</string>
     <string name="widget_day_list_name">قائمة اليوم</string>
     <string name="widget_hijri_month_name">الشهر الهجري</string>
+    <string name="widget_glass_small_name">العداد، صغير</string>
+    <string name="widget_glass_wide_name">العداد، عريض</string>
+    <string name="widget_glass_name">العداد</string>
+    <string name="widget_glass_day_name">العداد والمواقيت</string>
+    <string name="widget_lock_small_name">العداد، صغير</string>
+    <string name="widget_lock_wide_name">العداد، عريض</string>
 
-    <string name="sample_fajr">الفجر</string>
-    <string name="sample_sunrise">الشروق</string>
-    <string name="sample_dhuhr">الظهر</string>
-    <string name="sample_asr">العصر</string>
-    <string name="sample_maghrib">المغرب</string>
-    <string name="sample_isha">العشاء</string>
-    <string name="sample_place">لندن</string>
-    <string name="sample_date">الاثنين 26 أكتوبر</string>
-    <string name="sample_hijri">15 جمادى الأولى</string>
+    <string name="timer_since">مضى على</string>
+    <string name="timer_until">باقي على</string>
+    <string name="timer_ago">مضى</string>
+    <string name="timer_left">باقي</string>
+    <string name="timer_adhan">الأذان</string>
 </resources>

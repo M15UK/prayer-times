@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Text Android shows before the app has run: the widget picker's names and
-     previews, and the widgets' message until the app has saved some times.
-     Everything else on the widgets comes from the app, in its language. -->
+<!-- Text Android shows before the app has run: the widget picker's names,
+     and the widgets' message until the app has saved some times.
+     Everything else on the widgets but a
+     timer's few words comes from the app, in its language. -->
 <resources>
     <string name="widget_open_app">Open the app to show the times</string>
 
@@ -24,14 +25,19 @@
     <string name="widget_day_list_name">Prayer list</string>
     <string name="widget_hijri_month_name">Hijri month</string>
 
-    <!-- Previews only. -->
-    <string name="sample_fajr">Fajr</string>
-    <string name="sample_sunrise">Sunrise</string>
-    <string name="sample_dhuhr">Dhuhr</string>
-    <string name="sample_asr">Asr</string>
-    <string name="sample_maghrib">Maghrib</string>
-    <string name="sample_isha">Isha</string>
-    <string name="sample_place">London</string>
-    <string name="sample_date">Mon 26 Oct</string>
-    <string name="sample_hijri">15 Jum I</string>
+    <!-- Glass timers, for the home screen and Samsung's lock screen. -->
+    <string name="widget_glass_small_name">Timer, small</string>
+    <string name="widget_glass_wide_name">Timer, wide</string>
+    <string name="widget_glass_name">Timer</string>
+    <string name="widget_glass_day_name">Timer and prayers</string>
+    <string name="widget_lock_small_name">Timer, small</string>
+    <string name="widget_lock_wide_name">Timer, wide</string>
+
+    <!-- Around a timer: "Since Maghrib 20:14", "20:14 ago". Read in the
+         app's language, whatever the phone's is. -->
+    <string name="timer_since">Since</string>
+    <string name="timer_until">Until</string>
+    <string name="timer_ago">ago</string>
+    <string name="timer_left">left</string>
+    <string name="timer_adhan">Adhan</string>
 </resources>

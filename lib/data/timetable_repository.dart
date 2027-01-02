@@ -12,10 +12,16 @@ const apiBaseUrl = 'https://m15uk.github.io/prayer-times/v1';
 /// How long a saved timetable counts as up to date. Our API rebuilds daily.
 const _maxSavedAge = Duration(hours: 24);
 
+Future<String?> _noneBuiltIn(String place, int year) async => null;
+
 /// Gets timetables from our API and keeps a copy on the phone, so the app
 /// still works offline.
 class TimetableRepository {
-  const TimetableRepository({required this.cacheDir, this.fetch = httpGet});
+  const TimetableRepository({
+    required this.cacheDir,
+    this.fetch = httpGet,
+    this.builtIn = _noneBuiltIn,
+  });
 
   /// Folder where downloaded timetables are saved.
   final Directory cacheDir;
@@ -23,12 +29,16 @@ class TimetableRepository {
   /// Downloads a URL. Tests pass a fake instead of using the internet.
   final Future<HttpResult> Function(Uri url) fetch;
 
+  /// The timetable the app itself was built with for a place and year, as
+  /// JSON, or null if it has none.
+  final Future<String?> Function(String place, int year) builtIn;
+
   /// Returns [place]'s timetable for [year], or null if there is none to
-  /// show: not published yet, or offline with nothing saved.
+  /// show: not published yet, or offline with nothing saved or built in.
   ///
   /// A saved copy under a day old is used without going online. Otherwise
   /// the app downloads a fresh copy and, if that fails, falls back to the
-  /// saved one, however old.
+  /// saved one, however old, and then to the one it was built with.
   Future<Timetable?> load({required String place, required int year}) async {
     final file = File('${cacheDir.path}/$place-$year.json');
     final saved = await _readSaved(file);
@@ -36,7 +46,9 @@ class TimetableRepository {
 
     try {
       final response = await fetch(Uri.parse('$apiBaseUrl/$place/$year.json'));
-      if (response.status == HttpStatus.notFound) return saved;
+      if (response.status == HttpStatus.notFound) {
+        return saved ?? await _readBuiltIn(place, year);
+      }
       if (response.status != HttpStatus.ok) {
         throw HttpException('HTTP ${response.status}');
       }
@@ -46,17 +58,27 @@ class TimetableRepository {
       await _save(file, response.body);
       return timetable;
     } on IOException catch (error) {
-      return _fallBack(saved, error);
+      return _fallBack(saved, place, year, error);
     } on TimeoutException catch (error) {
-      return _fallBack(saved, error);
+      return _fallBack(saved, place, year, error);
     } on FormatException catch (error) {
-      return _fallBack(saved, error);
+      return _fallBack(saved, place, year, error);
     }
   }
 
-  Timetable? _fallBack(Timetable? saved, Object error) {
+  Future<Timetable?> _fallBack(
+    Timetable? saved,
+    String place,
+    int year,
+    Object error,
+  ) async {
     log('Download failed ($error); using saved copy: ${saved != null}');
-    return saved;
+    return saved ?? await _readBuiltIn(place, year);
+  }
+
+  Future<Timetable?> _readBuiltIn(String place, int year) async {
+    final json = await builtIn(place, year);
+    return json == null ? null : Timetable.fromJson(jsonDecode(json));
   }
 
   Future<Timetable?> _readSaved(File file) async {

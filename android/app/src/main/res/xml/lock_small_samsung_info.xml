@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same for the lock screen's own list (see lock_small_widget_info.xml). -->
+<samsung-appwidget-info xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:allowMultipleSizes="true"
+    app:initialLayoutTiny="@layout/widget_lock_loading"
+    app:previewLayoutTiny="@layout/lock_small_preview"
+    app:targetHost="lock_and_aod|cover"
+    app:widgetSize="tiny" />

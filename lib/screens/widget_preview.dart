@@ -6,10 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:prayer_times/data/widget_channel.dart';
 import 'package:prayer_times/data/widget_looks.dart';
 
-/// The corner of every drawn widget (WidgetArt.kt).
+/// The corner of most widgets (WidgetPen.kt).
 const widgetCorner = 28.0;
 
-/// A stand-in for the phone's own wallpaper, so glass and clear widgets look
+/// A stand-in for the phone's own wallpaper (its lightest colour is
+/// PREVIEW_WALL in WidgetArtViews.kt), so glass and clear widgets look
 /// here as they will on the home screen.
 BoxDecoration homeScreenWall(Brightness brightness) => BoxDecoration(
   gradient: LinearGradient(
@@ -21,18 +22,18 @@ BoxDecoration homeScreenWall(Brightness brightness) => BoxDecoration(
   ),
 );
 
-/// [widget] on [look], drawn by the phone as it will be on the home screen.
-/// While a new look is drawn, the last one stays.
+/// [widget] with [setup], drawn by the phone as it will be on the home
+/// screen. While a new setup is drawn, the last one stays.
 class WidgetPreview extends StatefulWidget {
   const WidgetPreview({
     super.key,
     required this.widget,
-    required this.look,
+    required this.setup,
     required this.tools,
   });
 
   final HomeWidget widget;
-  final WidgetLook look;
+  final WidgetSetup setup;
   final WidgetTools tools;
 
   @override
@@ -52,21 +53,21 @@ class _WidgetPreviewState extends State<WidgetPreview> {
   @override
   void didUpdateWidget(WidgetPreview old) {
     super.didUpdateWidget(old);
-    if (old.look != widget.look) unawaited(_draw());
+    if (old.setup != widget.setup) unawaited(_draw());
   }
 
-  /// Draws the look wanted now. One at a time: a colour being dragged asks
+  /// Draws the setup wanted now. One at a time: a colour being dragged asks
   /// for many, and only the newest one is worth drawing next.
   Future<void> _draw() async {
     if (_drawing) return;
     _drawing = true;
-    var look = widget.look;
+    var setup = widget.setup;
     while (true) {
-      final picture = await widget.tools.preview(widget.widget, look);
+      final picture = await widget.tools.preview(widget.widget, setup);
       if (!mounted) return;
       if (picture != null) setState(() => _picture = picture);
-      if (look == widget.look) break;
-      look = widget.look;
+      if (setup == widget.setup) break;
+      setup = widget.setup;
     }
     _drawing = false;
   }

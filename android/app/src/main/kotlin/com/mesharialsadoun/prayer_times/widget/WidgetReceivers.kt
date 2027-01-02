@@ -9,31 +9,30 @@ import android.content.Intent
 import android.os.Bundle
 
 /**
- * What every style's provider does: redraw all the widgets. When the last
- * widget of a style is removed, redrawing also cancels the alarm if no
- * widget is left at all.
+ * What every widget does (they differ only in DrawnWidgets.kt): redraw them
+ * all. When the last one is removed, redrawing also cancels the alarm.
  */
-abstract class StyleWidget : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =
+abstract class ArtWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = refreshWidgets(context)
+
+    // Each is a picture, so a new size is a new picture.
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
         refreshWidgets(context)
+
+    override fun onDeleted(context: Context, ids: IntArray) = forgetSetups(context, ids)
+
+    override fun onRestored(context: Context, old: IntArray, new: IntArray) = moveSetups(context, old, new)
 
     override fun onDisabled(context: Context) = refreshWidgets(context)
 }
 
-class MiniWidget : StyleWidget()
-class DateLocationWidget : StyleWidget()
-class PrayerStripWidget : StyleWidget()
-class FullHorizontalWidget : StyleWidget()
-class DigitalClockWidget : StyleWidget()
-class FullVerticalWidget : StyleWidget()
-
-/** A widget drawn as a picture (DrawnWidgets.kt), so a new size is a new picture. */
-abstract class ArtWidget : StyleWidget() {
-    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
-        refreshWidgets(context)
-}
-
 // Never rename these: a widget on someone's home screen is known by its class.
+class MiniWidget : ArtWidget()
+class DateLocationWidget : ArtWidget()
+class PrayerStripWidget : ArtWidget()
+class FullHorizontalWidget : ArtWidget()
+class DigitalClockWidget : ArtWidget()
+class FullVerticalWidget : ArtWidget()
 class DayWidget : ArtWidget()
 class SunPathWidget : ArtWidget()
 class SixTimesWidget : ArtWidget()
@@ -44,6 +43,12 @@ class HijriDayWidget : ArtWidget()
 class RamadanWidget : ArtWidget()
 class DayListWidget : ArtWidget()
 class HijriMonthWidget : ArtWidget()
+class GlassSmallWidget : ArtWidget()
+class GlassWideWidget : ArtWidget()
+class GlassWidget : ArtWidget()
+class GlassDayWidget : ArtWidget()
+class LockSmallWidget : ArtWidget()
+class LockWideWidget : ArtWidget()
 
 /**
  * Redraws the widgets when they must change, and after anything that loses
@@ -52,7 +57,7 @@ class HijriMonthWidget : ArtWidget()
  */
 class RefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action in REFRESH_ACTIONS) refreshWidgets(context)
+        if (intent.action in REFRESH_ACTIONS) refreshWidgets(context, tickOf(intent, System.currentTimeMillis()))
     }
 }
 
