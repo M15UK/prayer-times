@@ -23,7 +23,7 @@ import 'package:prayer_times/data/timetable.dart';
 
 import 'build_api.dart' show checkFullYear;
 
-const _site = 'https://www.ummulqura.org.sa';
+const _site = 'https://ummulqura.org.sa';
 
 /// The credit agreed with KACST.
 const _sourceName = 'Umm al-Qura Calendar';
