@@ -53,6 +53,7 @@ Future<void> main() async {
   final supportDir = await getApplicationSupportDirectory();
   final repository = TimetableRepository(
     cacheDir: Directory('${supportDir.path}/timetables'),
+    builtIn: _builtInTimetable,
   );
   // The Saudi city list is built into the app, so choosing works offline.
   final places = parsePlaces(
@@ -119,6 +120,19 @@ Future<void> main() async {
       openedWith: openedWith,
     ),
   );
+}
+
+/// The official timetable the app was built with for [place]: every Saudi city
+/// has one (pubspec.yaml), London's changes too often.
+Future<String?> _builtInTimetable(String place, int year) async {
+  try {
+    return await rootBundle.loadString(
+      'api/v1/$place/$year.json',
+      cache: false,
+    );
+  } on FlutterError {
+    return null; // Not among the app's files: another place, or a later year.
+  }
 }
 
 SavedSetting<AppLanguage> _savedLanguage(SharedPreferences storage) =>
